@@ -51,7 +51,7 @@ INSTRUCTIONS: Mapping[str, JudgeInstructions] = MappingProxyType(
             ),
         ),
         "judge_evidence": JudgeInstructions(
-            revision="judge_evidence/4",
+            revision="judge_evidence/5",
             text=_GROUNDING
             + _FROZEN_REFERENCE
             + (
@@ -60,7 +60,11 @@ INSTRUCTIONS: Mapping[str, JudgeInstructions] = MappingProxyType(
                 "candidate quote fully establishes at least one required fact within its applicable constraints. "
                 "A later or differently worded mention can qualify if it explicitly establishes the same requested "
                 "event. Grade partial 1 for concrete incomplete support for a required fact. Grade supporting 1 "
-                "when the quote contributes necessary context to a required fact and identify the contribution. "
+                "when the quote contributes necessary or materially useful context to a required fact and "
+                "identify the concrete contribution. Missing another required fact alone is incomplete answer "
+                "coverage, not a violated scope constraint. Assess actual entity, actor, event, time, version, "
+                "unit and language restrictions for the contribution being credited; do not require every "
+                "candidate to establish the whole answer. "
                 "Grade topic overlap 0. Apply the same category across languages. A passage about the same named "
                 "product, service, entity or subject that discusses a different aspect, such as its features "
                 "when asked for its price, is topically_related. Reserve irrelevant for a different subject with "

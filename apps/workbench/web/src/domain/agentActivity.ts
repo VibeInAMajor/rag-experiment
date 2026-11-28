@@ -64,6 +64,45 @@ export function activityCase(event: AgentEvent) {
   return event.case_id ?? event.call?.case_id ?? null;
 }
 
+export function isAgentActivity(event: AgentEvent) {
+  return Boolean(
+    event.call ||
+    event.case_id ||
+    event.mode ||
+    [
+      "call_pending",
+      "call_completed",
+      "case_completed",
+      "checkpoint_reused",
+    ].includes(event.kind),
+  );
+}
+
+export function activitySummary(event: AgentEvent) {
+  const identity = activityCase(event);
+  const caseLabel =
+    identity && /^(?:case-)?[a-f\d-]{16,}$/i.test(identity)
+      ? "Scoped case"
+      : identity;
+  return [
+    ...new Set(
+      [
+        caseLabel,
+        event.language?.toUpperCase(),
+        event.stage && event.kind !== "stage_changed"
+          ? activityStage(event.stage)
+          : null,
+        event.call?.elapsed_ms == null
+          ? null
+          : `${event.call.elapsed_ms.toLocaleString()} ms`,
+        event.call?.usage?.cached_read_tokens ? "Cache read" : null,
+        event.call?.usage?.cached_write_tokens ? "Cache write" : null,
+        event.diagnostic?.reason ?? event.reason,
+      ].filter(Boolean),
+    ),
+  ].join(" · ");
+}
+
 export function activityStatus(event: AgentEvent) {
   if (event.status) return event.status;
   switch (event.kind) {
@@ -121,7 +160,9 @@ export function agentActivity(events: AgentEvent[]): ActivityEntry[] {
   const entries: ActivityEntry[] = [];
   let checkpoints: Set<string> | null = null;
   let checkpointGroup: string | null = null;
-  for (const event of events) {
+  for (const event of [...events].sort(
+    (left, right) => left.sequence - right.sequence,
+  )) {
     if (event.kind === "checkpoint_reused") {
       const group = JSON.stringify([
         event.run_id,
@@ -152,11 +193,15 @@ export function agentActivity(events: AgentEvent[]): ActivityEntry[] {
     const status = activityStatus(event);
     const callTitle = event.replayed
       ? "Terminal record replayed"
-      : operation && event.kind === "call_pending"
-        ? `${operation} pending`
-        : operation && event.kind === "call_completed" && status
-          ? `${operation} ${status}`
-          : labels[event.kind];
+      : event.kind === "stage_changed" && event.stage
+        ? [operation, activityStage(event.stage)].filter(Boolean).join(" · ")
+        : event.kind === "case_completed" && operation
+          ? `${operation} result ${status ?? "saved"}`
+          : operation && event.kind === "call_pending"
+            ? `${operation} pending`
+            : operation && event.kind === "call_completed" && status
+              ? `${operation} ${status}`
+              : labels[event.kind];
     const reason = event.diagnostic?.reason ?? event.reason;
     entries.push({
       event,
@@ -165,5 +210,5 @@ export function agentActivity(events: AgentEvent[]): ActivityEntry[] {
       checkpoints: [],
     });
   }
-  return entries.reverse();
+  return entries;
 }

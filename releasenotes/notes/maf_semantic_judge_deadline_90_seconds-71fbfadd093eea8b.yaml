@@ -6,3 +6,16 @@ upgrade:
     profiles. Callers with an external process timeout must allow the longer
     deadline plus startup and shutdown time. Timed-out calls are not retried
     automatically; existing results and cost records retain their original policy.
+  - |
+    MAF 0.4.2 accepts up to 32 KiB of request JSON and 32,768 conservative
+    full-input admission units. The source-content token budget is separate.
+    The per-call reserve is USD 0.442112 and the default budget is USD 0.45;
+    callers with an explicit USD 0.40 allowance must raise it to cover the
+    reserve within their own aggregate authority. Output and structural
+    excerpt limits are unchanged.
+fixes:
+  - |
+    Semantic Judge evidence prompt revision 5 follows the existing supporting
+    rubric for necessary or materially useful context and separates missing
+    answer facts from incompatible scope. Exact evidence and genuine scope
+    validation remain enforced. Historical model judgments are not rewritten.

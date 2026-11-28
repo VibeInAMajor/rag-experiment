@@ -335,6 +335,13 @@ tasks/evidence/answerability-phase-a-2026-11-28/*
 !tasks/evidence/agent-operations-qualification/
 tasks/evidence/agent-operations-qualification/*
 !tasks/evidence/agent-operations-qualification/report.md
+!tasks/evidence/agent-operations-qualification/geometry/
+tasks/evidence/agent-operations-qualification/geometry/*
+!tasks/evidence/agent-operations-qualification/geometry/activity-1440.png
+!tasks/evidence/agent-operations-qualification/geometry/activity-1292.png
+!tasks/evidence/agent-operations-qualification/geometry/activity-390.png
+!tasks/evidence/agent-operations-qualification/geometry/spend-390.png
+!tasks/evidence/agent-operations-qualification/geometry/browser.json
 !tasks/evidence/reranker-2026-11-28/
 tasks/evidence/reranker-2026-11-28/*
 !tasks/evidence/reranker-2026-11-28/report.md

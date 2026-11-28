@@ -191,3 +191,48 @@ it("refreshes an expired activity cursor while preserving the visible window", a
   expect(result.current.activityError).toBeNull();
   expect(result.current.following).toBe(true);
 });
+
+it("updates a paused run outside the bounded run pages without replacing its anchored events", async () => {
+  const fixture = agentOperationsFixture();
+  fixture.run.status = "running";
+  let hideRun = false;
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    if (
+      hideRun &&
+      new URL(String(input), "http://localhost").pathname.endsWith("/runs")
+    ) {
+      return agentOperationsResponse(
+        { ...fixture, runsAvailable: false },
+        input,
+        init,
+      );
+    }
+    return agentOperationsResponse(fixture, input, init);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const reset = vi.fn();
+  const { result } = renderHook(() =>
+    useAgentOperations({}, fixture.run.run_id, reset),
+  );
+  await waitFor(() => expect(result.current.timeline?.events).toHaveLength(4));
+  const anchor = result.current.timeline?.events;
+  act(() => result.current.pauseActivity());
+  await waitFor(() => expect(result.current.following).toBe(false));
+  hideRun = true;
+  fixture.run = {
+    ...fixture.run,
+    physical_requests: 2,
+    estimated_cost_usd: "0.1234",
+    last_sequence: 5,
+  };
+  fixture.events.push({ ...fixture.events[3], sequence: 5 });
+  act(() => result.current.refresh());
+  await waitFor(() =>
+    expect(result.current.timeline?.run.estimated_cost_usd).toBe("0.1234"),
+  );
+  expect(result.current.timeline?.events).toBe(anchor);
+  expect(result.current.hasNewerActivity).toBe(true);
+  expect(
+    fetchMock.mock.calls.some(([input]) => String(input).includes("limit=1")),
+  ).toBe(true);
+});

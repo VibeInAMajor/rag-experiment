@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { agentOperationsFixture } from "../test/agentOperations";
 import {
   activityStatus,
+  activitySummary,
   agentActivity,
   filterAgentActivity,
 } from "./agentActivity";
@@ -15,9 +16,9 @@ it("groups contiguous checkpoint reuse using distinct saved cases and preserves 
     { ...events[3], sequence: 5 },
   ]);
   expect(rows.map((row) => row.title)).toEqual([
-    "Run finished",
-    "2 saved results reused",
     "Run started",
+    "2 saved results reused",
+    "Run finished",
   ]);
   expect(rows[1].event).toBe(duplicate);
   expect(rows[1].checkpoints).toEqual([events[1], events[2], duplicate]);
@@ -27,7 +28,11 @@ it("groups contiguous checkpoint reuse using distinct saved cases and preserves 
 it("keeps separate checkpoint groups on either side of a real model event", () => {
   const { events } = agentOperationsFixture();
   expect(
-    agentActivity([events[1], events[0], events[2]]).map((row) => row.title),
+    agentActivity([
+      events[1],
+      { ...events[0], sequence: 3 },
+      { ...events[2], sequence: 4 },
+    ]).map((row) => row.title),
   ).toEqual(["1 saved result reused", "Run started", "1 saved result reused"]);
 });
 
@@ -38,7 +43,39 @@ it("keeps failed checkpoint outcomes separate from successful restored results",
     { ...events[2], status: "failed", reason: "CONFIGURATION_ERROR" },
   ]);
   expect(rows).toHaveLength(2);
-  expect(rows.map((row) => row.event.status)).toEqual(["failed", "completed"]);
+  expect(rows.map((row) => row.event.status)).toEqual(["completed", "failed"]);
+});
+
+it("orders events by stable sequence and describes real stages instead of generic updates", () => {
+  const { events } = agentOperationsFixture();
+  const input = [
+    {
+      ...events[0],
+      sequence: 7,
+      kind: "stage_changed" as const,
+      stage: "provider_response",
+      mode: "judge_context" as const,
+    },
+    { ...events[0], sequence: 3 },
+  ];
+  const rows = agentActivity(input);
+  expect(rows.map((row) => row.event.sequence)).toEqual([3, 7]);
+  expect(rows[1].title).toBe("Context review · Provider response");
+  expect(input[0].sequence).toBe(7);
+});
+
+it("keeps opaque case identity in details and public labels in concise summaries", () => {
+  const { events } = agentOperationsFixture();
+  const event = {
+    ...events[0],
+    case_id: "case-112233aabbccddffeebb009988776655",
+    language: "uk" as const,
+  };
+  expect(activitySummary(event)).toBe("Scoped case · UK · Admission");
+  expect(activitySummary({ ...event, case_id: "public-case-7" })).toContain(
+    "public-case-7",
+  );
+  expect(event.case_id).toBe("case-112233aabbccddffeebb009988776655");
 });
 
 it("describes the actual mode and failure reason without generating usage or identifiers", () => {

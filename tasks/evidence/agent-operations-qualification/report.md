@@ -64,3 +64,39 @@ The updated task and model-selection policy came from `dc58243`. The installed M
 Token and cost telemetry came from the controlled SDK response and the existing standalone pricing path. Partial coverage and conservative estimates are shown separately. Run history presents the last committed update and reports per-operation counts only where their identities were observed. The actual provider/cache observation remains for the first useful authorized DATASET-002 workload. No new paid model qualification ran.
 
 The primary Workbench was rebuilt and verified on port 4173 in Live mode. The main API advertised five available reasoning levels per Sol model and served the existing checkpoint-only run with 46 reused results. The mock calibration records stayed in the isolated verification journal.
+
+## Activity and Spend geometry — 2026-11-29
+
+Baseline inspected: `806d723`. This additive record supersedes the earlier Activity geometry only. The task file contained committed merge markers between the completed telemetry work and the newer geometry decision; the newer explicit layout decision was retained and the historical verification above remains unchanged.
+
+- [x] Preserved IBM Plex Sans, JetBrains Mono, existing CSS variables, controls, navigation, configured models and reasoning levels. Adapted the pinned Enterprise Run Detail geometry and tail interaction, without its router, transport or pricing logic.
+- [x] Replaced the wide Activity table with a chronological bounded event stream and a 326px Spend rail. Model configuration remains above, Run history below; totals no longer require expanding history. There is no separate Latest run panel.
+- [x] Event rows retain sequence, time, actual operation/stage, safe identity/language and outcome. Per-call usage/cost, IDs, cache savings when supplied, diagnostics and semantic outcomes expand on demand. Checkpoint groups retain individual original records; case filtering correlates attempts.
+- [x] Tail on follows the bottom of the stream. Tail off, keyboard/scroll inspection, expanded events and older pages preserve the event anchor. The selected run snapshot and Spend keep updating independently. Fixed the selected active run falling outside both bounded history pages while paused. Delayed run switching clears prior-run events and changes Spend atomically.
+- [x] Spend uses the authoritative run snapshot, including observed cost, ordinary/read/write/reasoning/total tokens, coverage, cache share/hit rate, pending reserve and progress. Missing values remain missing, observed zero stays zero, failed charged calls stay counted and checkpoint replay adds no current spend. No frontend price calculation or backend/API schema change.
+
+### Verification
+
+| Check | Observed result |
+| --- | --- |
+| Frontend | 444 tests passed; TypeScript, Prettier, script syntax and production build passed. The root `start.ps1 -Rebuild` served the updated primary site on port 4173. |
+| Design scan | Scoped Impeccable detector returned `[]`. |
+| Real HTTP/browser controlled replay | Existing smoke against an isolated journal/API on ports 8123/8124; 30 completed calls, charged validation failure, blocked pre-egress call, semantic diagnostic, grouped checkpoint reuse, history reload/filtering, model selection persistence and disconnect/reconnect passed. No OpenAI traffic. |
+| Freshness/accounting | 1,040 ms p95 across 30 terminal observations. Fixture totals were 30 physical calls, 3,300 tokens and USD 0.0099660 exactly once. Paused tail still refreshed final work counts/cost. All 326 durable events remained reachable through bounded pages. |
+| Geometry | 1440px: 942px stream + 326px rail; 1292px: 794px + 326px; 390px: one 290px column. Document width matched viewport at every size. Inspected dense rows, expanded diagnostics, model details and mobile Spend; no page overflow, clipped data or competing style system. |
+| API/backend | All 21 agent route cases passed in the configured Workbench suite. The alias always prepends `apps/workbench`, so the attempted focused command ran the broader suite: 1,332 passed, 225 skipped, 3 failed. Failures are the previously recorded database-capability expectation, provider-import boundary and Markdown r1/r3 expectation. Their implementation/test files have no changes in this delivery. |
+
+Evidence: [browser metrics](geometry/browser.json), [1440px](geometry/activity-1440.png), [1292px](geometry/activity-1292.png), [390px Activity](geometry/activity-390.png), [390px Spend](geometry/spend-390.png). Screenshots use controlled synthetic journal records and show expanded model/event details; the normal model-details default remains collapsed. The production view was checked separately against its real read-only catalog and existing history.
+
+Reused owners: `useAgentOperations` polling/cursors and revision-checked selection, `agentActivity` grouping/filters, typed API client/decoder/contracts, backend journal/accounting projection and existing smoke. Extracted `AgentEventStream` and `AgentRunSpend` for independent display responsibilities; `agentOperationsDisplay` shares existing formatters. README, release note, task checklist and explicit sanitized artifact allowlist were updated.
+
+Limitations: this UI delivery performs no new paid call or model qualification. Comparison with an actual authorized DATASET-002 provider workload remains pending. Aggregate cache savings are not in the current run DTO; the rail does not reconstruct them from a partial event page. Supplied per-call savings are available in event details. Full Haystack/MAF suites, database integration with configured test DSNs, and new live provider qualification were not run. Concurrent MAF/evaluator edits in the shared working tree were left to their existing owner.
+
+### Equal heights and reduced event details — 2026-11-29
+
+- [x] Event stream now stretches to exactly the desktop Spend height using the existing grid and a flexible, internally scrolling event viewport. No resize observer, extra polling or fixed copy of Spend's height was introduced. Mobile retains independently stacked panels.
+- [x] The shared expanded-event component omits Event sequence, Case, Call ID, Requested model, Served model, Runtime revision, Profile, Tariff revision, Estimate basis and Estimated cost, for both individual and grouped events. Token usage, timing, provider request identity and validation/semantic diagnostics remain. Backend records and accounting contracts are unchanged.
+- [x] All 444 frontend tests, TypeScript, Prettier, smoke-script syntax and the production rebuild passed. The design detector returned `[]`. Updated browser-smoke assertions enforce equal desktop heights and the absent detail labels.
+- [x] Read-only browser checks against the rebuilt primary Live view verified equal 876.1875px panel heights at both 1440px and 1292px, also with an expanded event and open Filters; 390px retained no horizontal page overflow. The inspected physical-call detail retained measured usage and excluded all ten removed labels.
+
+Changed owners: `AgentEventStream.tsx`, `agents.css`, the existing view tests and smoke script, README, task decision and release note. Reused the existing grid, shared fact renderer, stream controls and run snapshot. This presentation refinement did not rerun the full isolated 30-event replay or backend suites and made no provider requests; their earlier results above remain historical.

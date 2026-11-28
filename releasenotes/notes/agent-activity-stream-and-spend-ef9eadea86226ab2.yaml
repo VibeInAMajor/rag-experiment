@@ -1,0 +1,20 @@
+---
+upgrade:
+  - |
+    Workbench Agents now pairs a chronological event stream with a persistent
+    Spend panel in Activity. Run totals move from expanded history into this
+    panel; history still selects runs and exposes diagnostics. No configuration
+    or journal migration is needed.
+enhancements:
+  - |
+    Inspect compact event rows, filter by agent/system/error, expand per-call
+    usage and diagnostics, and follow or pause the event tail. Paused history
+    keeps refreshing the selected run's cost and token totals. Desktop panes
+    remain side by side at 1292px with equal heights; narrow workspaces stack them.
+    Expanded events omit sequence, case/call ID, requested/served model,
+    runtime/profile/tariff revisions, estimate basis and per-call estimated cost;
+    cumulative estimates remain in Spend.
+fixes:
+  - |
+    Keep a selected active run's totals fresh while its event tail is paused,
+    even after the run moves outside the bounded history pages.

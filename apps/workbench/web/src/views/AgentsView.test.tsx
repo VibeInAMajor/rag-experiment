@@ -67,7 +67,7 @@ it("shows only catalog models/reasoning, collapses details, and removes service 
   ).toBe(true);
 });
 
-it("identifies checkpoint-only history and groups activity without pretending new model requests occurred", async () => {
+it("identifies checkpoint-only runs in Spend and expands individual saved records", async () => {
   render(<AgentsView />);
   await openRunDetails();
   expect(
@@ -75,31 +75,20 @@ it("identifies checkpoint-only history and groups activity without pretending ne
       "2 saved results reused. No model requests were recorded.",
     ),
   ).toBeTruthy();
-  const activity = screen.getByRole("table", { name: "Run activity" });
-  expect(
-    within(activity)
-      .getAllByRole("columnheader")
-      .map((header) => header.textContent),
-  ).toEqual([
-    "Time",
-    "Operation / stage",
-    "Case",
-    "Status",
-    "Elapsed",
-    "TokensIn / out / read / write",
-    "Estimated cost",
-  ]);
-  expect(within(activity).getAllByRole("row")).toHaveLength(4);
+  const activity = screen.getByRole("region", { name: "Run activity" });
+  expect(screen.queryByRole("table", { name: "Run activity" })).toBeNull();
+  expect(within(activity).getAllByRole("button")).toHaveLength(3);
   expect(within(activity).getByText("2 saved results reused")).toBeTruthy();
   expect(activity.textContent).not.toMatch(/saved-case/);
   fireEvent.click(
-    within(activity).getByRole("button", { name: "2 saved results reused" }),
+    within(activity).getByRole("button", { name: /2 saved results reused/ }),
   );
   const group = within(activity).getByRole("list", {
     name: "Saved checkpoint events",
   });
   expect(group.textContent).toContain("saved-case-one");
   expect(group.textContent).toContain("saved-case-two");
+  fireEvent.click(screen.getByText("Filters", { exact: true }));
   fireEvent.change(
     screen.getByRole("searchbox", { name: "Search activity case" }),
     {
@@ -107,10 +96,12 @@ it("identifies checkpoint-only history and groups activity without pretending ne
     },
   );
   expect(within(activity).getByText("1 saved result reused")).toBeTruthy();
-  expect(within(activity).getAllByText("saved-case-one")).not.toHaveLength(0);
+  expect(within(activity).getByText(/saved-case-one/)).toBeTruthy();
   expect(within(activity).queryByText("saved-case-two")).toBeNull();
   expect(screen.queryByText(fixture.run.run_id)).toBeNull();
-  expect(screen.queryByLabelText("Run totals")).toBeNull();
+  expect(screen.getByLabelText("Run totals").textContent).toContain(
+    "Not reported",
+  );
   await openRunDetails();
   expect(screen.queryByRole("region", { name: "Run details" })).toBeNull();
 });
@@ -188,32 +179,44 @@ it("shows per-call measured data, run coverage and semantic diagnostics separate
   };
   render(<AgentsView />);
   await openRunDetails();
-  const totals = await screen.findByLabelText("Run totals");
+  const totals = screen.getByRole("complementary", { name: "Spend" });
   expect(totals.textContent).toContain("$0.010400");
   expect(totals.textContent).toContain((1200).toLocaleString());
   expect(totals.textContent).toContain("400");
   const details = screen.getByRole("region", { name: "Run details" });
-  expect(within(details).getByText("Cache write tokens")).toBeTruthy();
+  expect(within(totals).getByText("Cache write tokens")).toBeTruthy();
   expect(within(details).getByText("2 / 4")).toBeTruthy();
-  const activity = screen.getByRole("table", { name: "Run activity" });
+  const activity = screen.getByRole("region", { name: "Run activity" });
   expect(
-    within(activity).getByText("53 ms", {
-      exact: true,
-      selector: "tr[data-event-sequence='2'] td",
+    within(activity).getByText(/53 ms/, {
+      selector: "li[data-event-sequence='2'] .agents-event-copy > span",
     }),
   ).toBeTruthy();
-  expect(within(activity).getByText("$0.010400")).toBeTruthy();
-  expect(
-    within(activity).getByText(`${(1200).toLocaleString()} / 400 / 200 / 17`),
-  ).toBeTruthy();
+  expect(within(activity).queryByText("$0.010400")).toBeNull();
   expect(within(activity).queryByText("req_scoped")).toBeNull();
   fireEvent.click(
-    within(activity).getByRole("button", { name: "Context review completed" }),
+    within(activity).getByRole("button", { name: /Context review completed/ }),
   );
+  expect(within(activity).queryByText("$0.010400")).toBeNull();
+  for (const label of [
+    "Event sequence",
+    "Case",
+    "Requested model",
+    "Runtime revision",
+    "Profile",
+    "Tariff revision",
+    "Estimated cost",
+    "Served model",
+    "Call ID",
+    "Estimate basis",
+  ]) {
+    expect(within(activity).queryByText(label, { exact: true })).toBeNull();
+  }
+  expect(within(activity).getByText("Input tokens")).toBeTruthy();
   expect(within(activity).getByText("req_scoped")).toBeTruthy();
-  expect(within(activity).getByText("Conservative upper bound")).toBeTruthy();
   expect(within(activity).getByText("Insufficient")).toBeTruthy();
   expect(within(activity).getByText("Expected no answer")).toBeTruthy();
+  fireEvent.click(screen.getByText("Filters", { exact: true }));
   fireEvent.change(
     screen.getByRole("combobox", { name: "Activity cache and reuse" }),
     { target: { value: "cache_write" } },
@@ -224,7 +227,7 @@ it("shows per-call measured data, run coverage and semantic diagnostics separate
     { target: { value: "" } },
   );
   fireEvent.click(
-    within(activity).getByRole("button", { name: "Context review failed" }),
+    within(activity).getByRole("button", { name: /Context review failed/ }),
   );
   expect(within(activity).getByText("INVALID_OUTPUT")).toBeTruthy();
   expect(within(activity).getByText("invalid_output_json")).toBeTruthy();
@@ -324,7 +327,7 @@ it("renders an empty history from an empty backend without demonstration activit
   fixture.runsAvailable = false;
   render(<AgentsView />);
   await screen.findByText("No matching runs.");
-  expect(screen.queryByRole("table", { name: "Run activity" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Run activity" })).toBeNull();
   expect(screen.queryByLabelText("Run totals")).toBeNull();
 });
 
@@ -381,7 +384,7 @@ it("withholds a run and activity belonging to a different agent", async () => {
   fixture.run.agent_id = "another-agent";
   render(<AgentsView />);
   await screen.findByText("No matching runs.");
-  expect(screen.queryByRole("table", { name: "Run activity" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Run activity" })).toBeNull();
   expect(screen.queryByText(/saved results reused\. No model/)).toBeNull();
 });
 
@@ -416,4 +419,126 @@ it("marks retained observations as disconnected and disables model selection", a
       "2 saved results reused. No model requests were recorded.",
     ),
   ).toBeTruthy();
+});
+
+it("keeps Spend visible and updating while the chronological stream is paused or filtered", async () => {
+  fixture.run = {
+    ...fixture.run,
+    status: "running",
+    pending_calls: 1,
+    reused_cases: 0,
+    physical_requests: 1,
+    estimated_cost_usd: "0.0000",
+    pending_reserve_usd: "0.04",
+  };
+  render(<AgentsView />);
+  const spend = await screen.findByRole("complementary", { name: "Spend" });
+  expect(within(spend).getByText("$0.0000")).toBeTruthy();
+  expect(within(spend).getByText("$0.04")).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Run details" })).toBeNull();
+  const activity = screen.getByRole("region", { name: "Run activity" });
+  expect(
+    Array.from(activity.querySelectorAll("[data-event-sequence]")).map((row) =>
+      row.getAttribute("data-event-sequence"),
+    ),
+  ).toEqual(["1", "3", "4"]);
+  fireEvent.click(screen.getByRole("button", { name: "Tail: on" }));
+  await screen.findByRole("button", { name: "Tail: off" });
+  fixture.run = {
+    ...fixture.run,
+    last_sequence: 5,
+    estimated_cost_usd: "0.0300",
+  };
+  fixture.events.push({ ...fixture.events[3], sequence: 5 });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Refresh agent operations" }),
+  );
+  await within(spend).findByText("$0.0300");
+  expect(activity.querySelector('[data-event-sequence="5"]')).toBeNull();
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Event filters" })).getByRole(
+      "button",
+      { name: "Errors" },
+    ),
+  );
+  expect(
+    within(activity).getByText("No matching activity on this page."),
+  ).toBeTruthy();
+  expect(within(spend).getByText("$0.0300")).toBeTruthy();
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Event filters" })).getByRole(
+      "button",
+      { name: /^All$/ },
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Tail: off" }));
+  await waitFor(() =>
+    expect(activity.querySelector('[data-event-sequence="5"]')).not.toBeNull(),
+  );
+});
+
+it("switches stream and Spend together without showing the previous run during a delayed detail response", async () => {
+  const older = agentOperationsFixture();
+  older.run = {
+    ...older.run,
+    run_id: "22222222222222222222222222222222",
+    model: "gpt-6.2-sol",
+    started_at: "2026-11-27T00:00:01Z",
+    estimated_cost_usd: "0.2222",
+  };
+  older.events = older.events.map((event) => ({
+    ...event,
+    run_id: older.run.run_id,
+  }));
+  let release: (() => void) | undefined;
+  fetchMock.mockImplementation(async (input, init) => {
+    const path = new URL(String(input), "http://localhost").pathname;
+    if (path.endsWith(`/runs/${older.run.run_id}`)) {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return agentOperationsResponse(older, input, init);
+    }
+    const response = agentOperationsResponse(fixture, input, init);
+    if (path.endsWith("/runs")) {
+      const data = await response.json();
+      return Response.json({ ...data, runs: [fixture.run, older.run] });
+    }
+    return response;
+  });
+  render(<AgentsView />);
+  const history = await screen.findByRole("table", {
+    name: "Agent run history",
+  });
+  await screen.findByRole("region", { name: "Run activity" });
+  fireEvent.click(within(history).getAllByRole("button")[1]);
+  const spend = screen.getByRole("complementary", { name: "Spend" });
+  expect(within(spend).getByText("$0.2222")).toBeTruthy();
+  expect(spend.textContent).toContain("GPT-6.2 Sol");
+  expect(
+    screen.getByRole("region", { name: "Run activity" }).textContent,
+  ).not.toContain("Run started");
+  await waitFor(() => expect(release).toBeDefined());
+  release!();
+  await screen.findByText("Run started", {
+    selector: ".agents-event-copy strong",
+  });
+  expect(within(spend).getByText("$0.2222")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Show latest run" }));
+  await waitFor(() => expect(spend.textContent).toContain("GPT-6.1 Sol"));
+  expect(spend.textContent).not.toContain("$0.2222");
+});
+
+it("pauses tail on keyboard history navigation and exposes system and agent filters", async () => {
+  render(<AgentsView />);
+  const activity = await screen.findByRole("region", { name: "Run activity" });
+  fireEvent.keyDown(activity, { key: "PageUp" });
+  await screen.findByRole("button", { name: "Tail: off" });
+  const filters = within(screen.getByRole("group", { name: "Event filters" }));
+  fireEvent.click(filters.getByRole("button", { name: "System" }));
+  expect(within(activity).getByText("Run started")).toBeTruthy();
+  expect(within(activity).queryByText("2 saved results reused")).toBeNull();
+  fireEvent.click(filters.getByRole("button", { name: /^Agent$/ }));
+  expect(within(activity).queryByText("Run started")).toBeNull();
+  expect(within(activity).getByText("2 saved results reused")).toBeTruthy();
 });

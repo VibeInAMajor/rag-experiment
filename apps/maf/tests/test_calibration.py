@@ -61,12 +61,13 @@ def test_frozen_controls_fit_runtime_with_no_credentials() -> None:
     assert manifest["retries"] == 0
     assert manifest["case_count"] == 32
     assert manifest["control_manifest_sha256"] == "caa72c9408c4ab4a2066671524be825824addebbc5491b94fead1597c4b606cf"
-    assert manifest["limits"]["cli_request_bytes"] == 16_384
+    assert manifest["limits"]["cli_request_bytes"] == 32_768
     assert manifest["limits"]["judge_context_fragments"] == 12
-    assert manifest["limits"]["estimated_input_tokens"] == 16_384
+    assert manifest["limits"]["estimated_input_tokens"] == 32_768
     assert manifest["limits"]["output_tokens"] == 32_000
     assert manifest["limits"]["provider_timeout_seconds"] == 90
-    assert manifest["estimated_max_cost_usd"] == "12.705792"
+    assert manifest["estimated_max_cost_usd"] == "14.147584"
+    assert manifest["per_request_reserve_usd"] == "0.442112"
     assert manifest["budget_ceiling_usd"] == "15.00"
     assert len(manifest["calibration_sha256"]) == 64
     assert manifest["cache_policy"]["minimum_visible_prefix_tokens"] == 1024
@@ -83,9 +84,9 @@ def test_sol_profiles_share_runtime_limits_with_distinct_model_ids() -> None:
     alternate = profiles["semantic-review-6.2"]
     assert (primary.model, alternate.model) == ("gpt-6.1-sol", "gpt-6.2-sol")
     assert replace(alternate, profile_id=primary.profile_id, model=primary.model) == primary
-    assert primary.max_input_tokens == 16_384
+    assert primary.max_input_tokens == 32_768
     assert primary.max_output_tokens == 32_000
-    assert str(primary.estimated_max_cost_usd) == str(alternate.estimated_max_cost_usd) == "0.397056"
+    assert str(primary.estimated_max_cost_usd) == str(alternate.estimated_max_cost_usd) == "0.442112"
 
 
 def test_calibration_requires_explicit_mode() -> None:
@@ -161,6 +162,16 @@ def test_rejected_verdict_checkpoint_records_rule_without_response_text(
     assert row["result"]["error"]["code"] == "INVALID_OUTPUT"
     assert row["result"]["output"] is None
     assert rejected_text not in stream.getvalue()
+
+
+@pytest.mark.parametrize("revision", ["judge_evidence/3", "judge_evidence/4", "judge_evidence/5"])
+def test_cache_summary_retains_historical_mode_identity_without_repricing(revision: str) -> None:
+    result = _accounted_result(reads=0, writes=0, prompt_revision=revision)
+
+    summary = _cache_efficiency([result])
+
+    assert summary["by_mode"]["judge_evidence"]["physical_calls"] == 1
+    assert Decimal(str(summary["estimated_cost_usd"])) == result.metadata.estimated_cost_usd
 
 
 def _accounted_result(

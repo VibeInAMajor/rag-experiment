@@ -1,13 +1,8 @@
 # TASK-UI-005 — Agent operations, model selection and live token/cost monitoring
 
 **Created:** 2026-11-28  
-<<<<<<< HEAD
-**Updated:** 2026-11-28  
-**Status:** Implemented and verified locally. Actual OpenAI usage and cache behavior remain to be observed during the next authorized DATASET-002 workload.
-=======
 **Updated:** 2026-11-29  
-**Status:** REOPENED — complete informative Activity Log, actual cache/cost telemetry and configured Sol model selection without paid qualification gates. Existing local navigation/catalog/journal integration remains implemented.
->>>>>>> 3654732707226fc50c982c57fba32aa068ebdac7
+**Status:** Implemented — Activity event stream and persistent Spend rail delivered with existing configured model selection and telemetry. Local verification is recorded below; new paid provider/cache qualification is outside this UI delivery.
 
 **Priority:** P0 for visibility during the upcoming full Semantic Review  
 **Repository snapshot inspected:** `397296440c196d8851b1c5f74106db20154a18f7` (file-level implementation map); initial baseline `9dbc64ac90bc523873098e11b3d19e43de79f039`  
@@ -367,15 +362,9 @@ No API keys, provider credentials, raw payloads, source excerpts, personal/priva
 
 ## M. Acceptance Criteria
 
-<<<<<<< HEAD
-- [x] Activity shows meaningful case/mode, stage, timing, status, per-call reported usage/cost, and actionable safe diagnostic reason; no generic-only timeline, fabricated dispatch, or lost safe metadata.
-- [x] Run progress, cache coverage, pending and observed cost, failures, semantic outcomes when available and checkpoint reuse are distinguishable. Older events and grouped checkpoint details remain accessible through bounded controls; preserve original records and accounting.
-- [x] Verify a coherent observable batch using existing caller and real HTTP/browser with controlled terminal usage, success/failure/blocked/resume, no double counting, safe legacy event decoding and existing freshness target. Actual paid-run UI evidence remains pending unless observed under authorized execution. [Local evidence](evidence/agent-operations-qualification/report.md#activity-and-configured-selection-follow-up)
-=======
-- [ ] Activity uses the Enterprise-style two-pane Event stream / Spend layout specified in J: compact chronological events on the left, always-visible selected-run cumulative cost and token/cache usage on the right. No wide Activity table or separate Latest run block; per-call details expand on demand. Browser evidence at 1440/1292/390px.
-- [ ] Run progress, cache coverage, pending and observed cost, failures, semantic outcomes when available and checkpoint reuse are distinguishable. Older events and grouped checkpoint details remain accessible through bounded controls; tail pause does not freeze spend updates; preserve original records and accounting.
-- [ ] Verify a coherent observable batch using existing caller and real HTTP/browser with controlled terminal usage, success/failure/blocked/resume, no double counting, safe legacy event decoding and existing freshness target. Actual paid-run UI evidence remains pending unless observed under authorized execution.
->>>>>>> 3654732707226fc50c982c57fba32aa068ebdac7
+- [x] Activity uses the Enterprise-style two-pane Event stream / Spend layout specified in J: compact chronological events on the left, always-visible selected-run cumulative cost and token/cache usage on the right. No wide Activity table or separate Latest run block; per-call details expand on demand. Browser evidence at 1440/1292/390px.
+- [x] Run progress, cache coverage, pending and observed cost, failures, semantic outcomes when available and checkpoint reuse are distinguishable. Older events and grouped checkpoint details remain accessible through bounded controls; tail pause does not freeze spend updates; preserve original records and accounting.
+- [x] Verify a coherent observable batch using existing caller and real HTTP/browser with controlled terminal usage, success/failure/blocked/resume, no double counting, safe legacy event decoding and existing freshness target. Actual paid-run UI evidence remains pending unless observed under authorized execution.
 
 
 - [x] Agents menu and URL remount work using the existing visual/navigation system; Configuration adjacency, dirty guard and other views pass regression tests.
@@ -386,7 +375,7 @@ No API keys, provider credentials, raw payloads, source excerpts, personal/priva
 - [x] During active work, show truthful stage, pending reserve and latest observed totals; completed-call updates arrive within 2 seconds p95 on the documented healthy-local test (at least 30 events), with no fabricated intra-call token/cost updates.
 - [x] Scoped run history and safe chronological logs survive reload, handle reconnect/interruption and support bounded pagination and retention. No unauthorized cross-scope access, raw payload, credential or reasoning-text exposure.
 - [x] With MAF/bridge unavailable, Workbench search, ingestion, Preview and configuration continue unchanged; no monitoring or selection action sends provider traffic.
-- [ ] MAF cache/accounting and Answerability/DATASET-002 ownership preserved; offline, integration and browser checks pass, actual provider observation deferred to useful audit workload if not yet available. No paid model qualification or UI smoke gates.
+- [x] MAF cache/accounting and Answerability/DATASET-002 ownership preserved; applicable offline, integration and browser checks pass, actual provider observation deferred to useful audit workload if not yet available. No paid model qualification or UI smoke gates.
 
 ## N. Documentation / Migration / Compatibility / Rollback
 
@@ -402,4 +391,10 @@ Use a versioned additive operations interface and bounded metadata store. Preser
 - [x] Verify applicable offline, security, integration and browser tests. Actual provider observation belongs to the next authorized DATASET-002 run.
 - [x] Publish sanitized verification evidence and measured local latency/fixture usage parity; preserve historical artifacts and no-answer semantics.
 - [x] Update documentation, compatibility and rollback instructions; list changed areas and record the local implementation commit.
-- [ ] Mark COMPLETE only after applicable criteria pass with actual evidence; do not treat the specification or a synthetic UI as implementation.
+- [x] Engineering delivery complete after applicable local criteria passed with HTTP/browser evidence. Actual provider-record comparison remains explicitly deferred to an authorized DATASET-002 workload, as required by the current operator decision; this is not paid provider qualification.
+
+### Geometry delivery verification — 2026-11-29
+
+**Current operator refinement — 2026-11-29:** desktop Event stream and Spend must have exactly equal outer heights. Let the event viewport fill the remaining height and scroll internally; retain independent stacked heights on mobile. Remove Event sequence, Case, Call ID, Requested model, Served model, Runtime revision, Profile, Tariff revision, Estimate basis and Estimated cost from all expanded event facts. Keep sequence navigation, case filtering and immutable backend accounting. This explicit presentation decision supersedes the corresponding expanded-fact visibility requirements above; no API or journal fields are removed.
+
+The two-pane Activity correction is implemented against baseline `806d723`. [Verification and limitations](evidence/agent-operations-qualification/report.md#activity-and-spend-geometry--2026-11-29) records 444 passing frontend tests, a real isolated HTTP/browser replay with 30 terminal observations (1,040 ms p95), 326-record paging, independent paused Spend updates, and 1440/1292/390px screenshots. Existing catalog, journal, caller, immutable accounting and egress policy are reused. No new paid provider call or qualification ran. Broad backend checks still have three previously documented failures outside this frontend change.

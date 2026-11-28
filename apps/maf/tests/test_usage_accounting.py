@@ -22,7 +22,7 @@ def test_sol_prices_are_bound_to_each_model_even_when_the_rates_match() -> None:
     primary, alternate = profiles["semantic-review"], profiles["semantic-review-6.2"]
     assert standard_tariff_rates(model=primary.model) == standard_tariff_rates(model=alternate.model)
     assert tariff_fingerprint(primary) != tariff_fingerprint(alternate)
-    assert primary.estimated_max_cost_usd == alternate.estimated_max_cost_usd == Decimal("0.397056")
+    assert primary.estimated_max_cost_usd == alternate.estimated_max_cost_usd == Decimal("0.442112")
     unknown = replace(primary, model="unverified-model")
     assert verified_tariff(unknown) is None
     assert estimate_usage_cost(unknown, unknown.model, Usage(input_tokens=100, output_tokens=10)) == (None, None)

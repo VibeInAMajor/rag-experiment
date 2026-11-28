@@ -657,6 +657,49 @@ def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measureme
     assert json.loads(original)["question"] not in measurement.model_dump_json()
 
 
+def test_large_whole_context_crosses_real_sdk_wire_without_truncation() -> None:
+    agent = JUDGE_MODES["judge_context"]
+    data = json.loads(_mode_input("judge_context"))
+    source_text = "Measured source passage. " * 80
+    data["context"] = [
+        {
+            "id": f"whole-context-{index}",
+            "start": 0,
+            "end": len(source_text),
+            "sha256": sha256(source_text.encode()).hexdigest(),
+            "text": source_text,
+        }
+        for index in range(10)
+    ]
+    original = agent.input_schema.model_validate(data).model_dump_json()
+    assert 16_384 < len(original.encode()) < 32_768
+    captured: list[httpx2.Request] = []
+
+    def capture(request: httpx2.Request) -> httpx2.Response:
+        captured.append(request)
+        return httpx2.Response(200, json=_record())
+
+    observation = ProviderObservation()
+    _call(
+        capture,
+        observation,
+        profile=load_profiles({})[SEMANTIC_REVIEW_PROFILE],
+        instructions=agent.instructions,
+        input_json=original,
+        output_schema=agent.output_schema,
+    )
+
+    assert len(captured) == observation.requests == 1
+    wire = json.loads(captured[0].content)
+    assert wire["truncation"] == "disabled"
+    forwarded = wire["input"][0]["content"][0]["text"]
+    assert forwarded == original
+    assert json.loads(forwarded)["context"] == data["context"]
+    assert observation.input_measurement is not None
+    assert observation.input_measurement.input_bytes == len(original.encode())
+    assert observation.input_measurement.wire_bytes == len(captured[0].content)
+
+
 @pytest.mark.parametrize("mode", ("judge_evidence", "judge_context", "judge_answer"))
 def test_scoped_reference_sdk_blocks_reconstruct_exact_input_and_separate_authorities(
     mode: str, monkeypatch: pytest.MonkeyPatch

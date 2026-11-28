@@ -148,11 +148,26 @@ export function useAgentOperations(
               })
             : head;
         const selected = selectedRunId ?? paused?.runId ?? currentRun?.run_id;
-        const candidate = [...head.runs, ...history.runs].find(
+        let candidate = [...head.runs, ...history.runs].find(
           (run) => run.run_id === selected,
         );
         let timeline =
           prior.timeline?.run.run_id === selected ? prior.timeline : null;
+        // A selected active run can fall outside both bounded history pages.
+        // Refresh its snapshot in this poll even when its event anchor is paused.
+        if (
+          selected &&
+          timeline &&
+          !candidate &&
+          isAgentRunActive(timeline.run)
+        ) {
+          const snapshot = await client.getAgentRun(selected, {
+            signal,
+            direction: "latest",
+            limit: 1,
+          });
+          candidate = snapshot.run;
+        }
         const requestedPage = paused?.page;
         let activityPage = paused ? prior.activityPage : null;
         let activityError = paused ? prior.activityError : null;

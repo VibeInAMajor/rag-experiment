@@ -1,0 +1,64 @@
+{
+  "result": "PASS",
+  "p95_ms": 1040,
+  "samples_ms": [
+    31,
+    1038,
+    1021,
+    1037,
+    1036,
+    1036,
+    1020,
+    1027,
+    1044,
+    1030,
+    1014,
+    1026,
+    1018,
+    1033,
+    1036,
+    1031,
+    1023,
+    1029,
+    1037,
+    1021,
+    1040,
+    1022,
+    1024,
+    1026,
+    1039,
+    1031,
+    1019,
+    1024,
+    1034,
+    1027
+  ],
+  "physical_requests": 30,
+  "tokens": 3300,
+  "estimated_cost_usd": "0.0099660",
+  "retained_events": 326,
+  "geometry": [
+    {
+      "width": 1440,
+      "page_width": 1440,
+      "columns": "942px 326px",
+      "side_by_side": true,
+      "stacked": false
+    },
+    {
+      "width": 1292,
+      "page_width": 1292,
+      "columns": "794px 326px",
+      "side_by_side": true,
+      "stacked": false
+    },
+    {
+      "width": 390,
+      "page_width": 390,
+      "columns": "290px",
+      "side_by_side": false,
+      "stacked": true
+    }
+  ],
+  "provider_egress": 0
+}

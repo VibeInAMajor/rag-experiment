@@ -21,7 +21,12 @@ assert.ok(
   "Use an isolated smoke journal",
 );
 const { chromium } = await import(pathToFileURL(AGENTS_SMOKE_PLAYWRIGHT).href);
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({
+  ...(process.env.AGENTS_SMOKE_CHROME
+    ? { executablePath: process.env.AGENTS_SMOKE_CHROME }
+    : { channel: "chrome" }),
+  headless: true,
+});
 const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } });
 page.setDefaultTimeout(8000);
 const errors = [];
@@ -223,7 +228,58 @@ try {
     );
     latencies.push(latency);
   }
-  const activity = page.getByRole("table", { name: "Run activity" });
+  const activity = page.getByRole("region", { name: "Run activity" });
+  const sequences = await activity
+    .locator("[data-event-sequence]")
+    .evaluateAll((rows) =>
+      rows.map((row) => Number(row.dataset.eventSequence)),
+    );
+  assert.deepEqual(
+    sequences,
+    sequences.toSorted((left, right) => left - right),
+  );
+  assert.equal(
+    await activity.evaluate(
+      (element) =>
+        Math.abs(
+          element.scrollHeight - element.scrollTop - element.clientHeight,
+        ) < 2,
+    ),
+    true,
+  );
+  const spend = page.getByRole("complementary", { name: "Spend" });
+  const costBeforeFilter = await spend
+    .locator(".agents-spend-total")
+    .innerText();
+  await page.getByRole("button", { name: "Errors", exact: true }).click();
+  assert.equal(
+    await activity
+      .getByText("Evidence review completed", { exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await spend.locator(".agents-spend-total").innerText(),
+    costBeforeFilter,
+  );
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByText("Filters", { exact: true }).click();
+  await page
+    .getByRole("searchbox", { name: "Search activity case" })
+    .fill("synthetic-case-29");
+  assert.equal(
+    await activity.getByText("Evidence review failed", { exact: true }).count(),
+    0,
+  );
+  await page.getByRole("searchbox", { name: "Search activity case" }).fill("");
+  await page
+    .getByRole("combobox", { name: "Activity cache and reuse" })
+    .selectOption("no_cache_hit");
+  await visible("No matching activity on this page.");
+  await page
+    .getByRole("combobox", { name: "Activity cache and reuse" })
+    .selectOption("");
+  await page.getByText("Filters", { exact: true }).click();
   await activity
     .locator(`[data-event-sequence='${diagnosticSequence}']`)
     .getByRole("button")
@@ -236,6 +292,7 @@ try {
     .click();
   await visible("Expected no answer");
   await visible("Ungraded");
+  await page.getByRole("button", { name: "Tail: off", exact: true }).click();
   const blockedCall = {
     call_id: "synthetic-blocked",
     case_id: "synthetic-no-egress",
@@ -247,11 +304,81 @@ try {
     call: { ...blockedCall, requests: 0 },
   });
   emit("case_completed", { case_id: blockedCall.case_id, status: "blocked" });
-  await visible("No request");
-  if (process.env.AGENTS_SMOKE_SCREENSHOT) {
-    await page.screenshot({ path: process.env.AGENTS_SMOKE_SCREENSHOT });
+  await activity
+    .getByRole("button", { name: /Evidence review blocked/ })
+    .click();
+  const physicalRequests = activity
+    .locator(".agents-event-facts dl > div")
+    .filter({ has: page.getByText("Physical requests", { exact: true }) });
+  assert.equal(await physicalRequests.locator("dd").innerText(), "0");
+  for (const label of [
+    "Event sequence",
+    "Case",
+    "Requested model",
+    "Runtime revision",
+    "Profile",
+    "Tariff revision",
+    "Estimated cost",
+    "Served model",
+    "Call ID",
+    "Estimate basis",
+  ]) {
+    assert.equal(
+      await activity
+        .locator(".agents-event-facts")
+        .getByText(label, { exact: true })
+        .count(),
+      0,
+    );
   }
-  await page.getByRole("button", { name: "Pause updates" }).click();
+  await page.getByRole("button", { name: "Tail: off", exact: true }).click();
+  const geometry = [];
+  for (const width of [1440, 1292, 390]) {
+    await page.setViewportSize({ width, height: 1100 });
+    await page.evaluate(() => {
+      document.querySelector(".view-page").parentElement.scrollTop = 0;
+    });
+    const bounds = await page
+      .locator(".agents-activity-workspace")
+      .evaluate((element) => {
+        const [stream, spend] = element.children;
+        const left = stream.getBoundingClientRect();
+        const right = spend.getBoundingClientRect();
+        return {
+          width: innerWidth,
+          page_width: document.documentElement.scrollWidth,
+          columns: getComputedStyle(element).gridTemplateColumns,
+          side_by_side: right.left >= left.right,
+          stacked: right.top >= left.bottom,
+          stream_height: left.height,
+          spend_height: right.height,
+        };
+      });
+    assert.equal(bounds.page_width, width);
+    assert.equal(width >= 1292 ? bounds.side_by_side : bounds.stacked, true);
+    if (width >= 1292)
+      assert.ok(Math.abs(bounds.stream_height - bounds.spend_height) < 1);
+    geometry.push(bounds);
+    if (process.env.AGENTS_SMOKE_SCREENSHOT_DIR) {
+      mkdirSync(process.env.AGENTS_SMOKE_SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({
+        path: join(
+          process.env.AGENTS_SMOKE_SCREENSHOT_DIR,
+          `activity-${width}.png`,
+        ),
+      });
+      if (width === 390) {
+        await page
+          .getByRole("complementary", { name: "Spend" })
+          .scrollIntoViewIfNeeded();
+        await page.screenshot({
+          path: join(process.env.AGENTS_SMOKE_SCREENSHOT_DIR, "spend-390.png"),
+        });
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  await page.getByRole("button", { name: "Tail: on", exact: true }).click();
   // Use one retained run with more events than the previous 300-row client window.
   for (let index = 0; index < 230; index += 1)
     emit("stage_changed", { stage: "finalizing" });
@@ -260,12 +387,15 @@ try {
     case_id: "synthetic-reuse",
   });
   emit("run_finished", { status: "completed", stage: "finalizing" });
-  await visible("Follow live");
+  await visible("Tail: off");
+  // Pausing anchors events, but the same run's cumulative snapshot keeps updating.
+  await visible("32 / 32");
+  await visible("$0.0099660");
   assert.equal(
     await activity.getByText("1 saved result reused", { exact: true }).count(),
     0,
   );
-  await page.getByRole("button", { name: "Follow live" }).click();
+  await page.getByRole("button", { name: "Tail: off", exact: true }).click();
   await visible("32 / 32");
   await visible("$0.0099660");
   await visible("3,000");
@@ -289,7 +419,7 @@ try {
   await firstEvent.waitFor();
   await page.getByRole("button", { name: "Newer events" }).click();
   await firstEvent.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "Follow live" }).click();
+  await page.getByRole("button", { name: "Tail: off", exact: true }).click();
   await visible("1 saved result reused");
   assert.equal(
     await page
@@ -386,6 +516,7 @@ try {
       tokens: 3300,
       estimated_cost_usd: "0.0099660",
       retained_events: sequence,
+      geometry,
       provider_egress: 0,
     }),
   );

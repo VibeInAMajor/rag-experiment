@@ -181,6 +181,7 @@ async def _preflight(
         "retries": 0,
         "deadline_seconds": _DEADLINE_SECONDS,
         "estimated_max_cost_usd": str(reserved),
+        "per_request_reserve_usd": str(profile.estimated_max_cost_usd),
         "budget_ceiling_usd": str(_MAX_RESERVED_COST),
         "limits": {
             "cli_request_bytes": MAX_REQUEST_BYTES,
@@ -334,10 +335,10 @@ async def _run_live(
 def _cache_efficiency(results: Sequence[InvocationResult]) -> dict[str, object]:
     """Describe reported coverage over all physical calls, including paid failures and unknown usage."""
     physical = [result.metadata for result in results if result.metadata.requests == 1]
-    modes = {definition.prompt_revision: mode for mode, definition in JUDGE_MODES.items()}
     grouped: dict[str, list[InvocationMetadata]] = {}
     for metadata in physical:
-        mode = modes.get(metadata.prompt_revision or "", "unknown")
+        name, separator, revision = (metadata.prompt_revision or "").partition("/")
+        mode = name if separator and name in JUDGE_MODES and revision.isascii() and revision.isdecimal() else "unknown"
         grouped.setdefault(mode, []).append(metadata)
     return {
         **_summarize_cache_calls(physical),
