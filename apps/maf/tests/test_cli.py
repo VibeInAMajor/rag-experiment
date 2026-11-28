@@ -234,11 +234,17 @@ def test_cli_can_emit_only_allowlisted_validation_diagnostics_on_stderr(
             "validation": "failed",
         }
         assert accounting.startswith(b"maf-operations-accounting ")
-        assert json.loads(accounting.removeprefix(b"maf-operations-accounting ")) == {
+        reported = json.loads(accounting.removeprefix(b"maf-operations-accounting "))
+        detail = reported.pop("accounting")
+        assert reported == {
             "cached_write_input_tokens": 20,
             "ordinary_input_tokens": 55,
             "estimate_kind": "exact_categories",
         }
+        assert detail["schema_version"] == 1
+        assert detail["cost_is_invoice"] is False
+        assert detail["estimated_net_savings_usd"] == "0.00002035"
+        assert detail["savings_basis"] == "exact_categories"
     else:
         assert captured.err == b""
 

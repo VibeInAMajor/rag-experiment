@@ -4,16 +4,30 @@ import os
 import subprocess
 import sys
 from dataclasses import replace
+from decimal import Decimal
 from io import StringIO
 from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
 
-from agent_runtime.configuration import SEMANTIC_REVIEW_PROFILE, load_profiles
+from agent_runtime.configuration import (
+    SEMANTIC_REVIEW_PROFILE,
+    estimate_usage_cost,
+    load_profiles,
+    usage_accounting_observation,
+)
+from agent_runtime.contracts import (
+    CacheObservation,
+    ErrorCode,
+    InvocationError,
+    InvocationMetadata,
+    InvocationResult,
+    Usage,
+)
 from agent_runtime.runtime import AgentApplication, AgentRuntime
 from calibration.controls import DEVELOPMENT_CASES
-from calibration.run import _run_live
+from calibration.run import _cache_efficiency, _run_live
 
 _APP = Path(__file__).resolve().parents[1]
 
@@ -54,6 +68,12 @@ def test_frozen_controls_fit_runtime_with_no_credentials() -> None:
     assert manifest["estimated_max_cost_usd"] == "12.705792"
     assert manifest["budget_ceiling_usd"] == "15.00"
     assert len(manifest["calibration_sha256"]) == 64
+    assert manifest["cache_policy"]["minimum_visible_prefix_tokens"] == 1024
+    assert manifest["cache_policy"]["requested_layout"] == "auto"
+    assert manifest["cache_policy"]["data_reuse_allowed"] is False
+    assert len(manifest["cache_policy_sha256"]) == len(manifest["tariff_fingerprint"]) == 64
+    assert manifest["result_schema_version"] == 2
+    assert manifest["accounting_policy_revision"] == "usage-accounting/v2"
 
 
 def test_sol_profiles_share_runtime_limits_with_distinct_model_ids() -> None:
@@ -140,3 +160,91 @@ def test_rejected_verdict_checkpoint_records_rule_without_response_text(
     assert row["result"]["error"]["code"] == "INVALID_OUTPUT"
     assert row["result"]["output"] is None
     assert rejected_text not in stream.getvalue()
+
+
+def _accounted_result(
+    *,
+    reads: int | None,
+    writes: int | None,
+    eligibility: str = "eligible",
+    requests: int = 1,
+    failed: bool = False,
+    unknown_usage: bool = False,
+    prompt_revision: str = "judge_evidence/4",
+) -> InvocationResult:
+    profile = load_profiles({})[SEMANTIC_REVIEW_PROFILE]
+    usage = (
+        None
+        if unknown_usage
+        else Usage(input_tokens=100, output_tokens=10, cached_input_tokens=reads, cached_write_input_tokens=writes)
+    )
+    cost, kind = estimate_usage_cost(profile, profile.model, usage)
+    return InvocationResult(
+        request_id="offline-accounting",
+        agent_id="semantic-judge",
+        profile_id=profile.profile_id,
+        outcome="error" if failed else "ok",
+        output=None if failed else {"mode": "judge_evidence"},
+        error=InvocationError(code=ErrorCode.INVALID_OUTPUT) if failed else None,
+        metadata=InvocationMetadata(
+            runtime_revision="offline",
+            elapsed_ms=10,
+            requests=requests,
+            model=profile.model,
+            configured_model=profile.model,
+            prompt_revision=prompt_revision,
+            usage=usage,
+            estimated_cost_usd=cost,
+            estimated_cost_kind=kind,
+            cache=CacheObservation.model_validate(
+                {
+                    "policy_fingerprint": "a" * 64,
+                    "layout_revision": "scoped-reference/v1" if eligibility == "eligible" else "no-breakpoint/v1",
+                    "eligibility": eligibility,
+                }
+            ),
+            accounting=usage_accounting_observation(profile, profile.model, usage),
+        ),
+    )
+
+
+def test_cache_summary_counts_paid_failures_unknowns_and_only_eligible_hits() -> None:
+    results = [
+        _accounted_result(reads=0, writes=100),
+        _accounted_result(reads=100, writes=0, failed=True),
+        _accounted_result(reads=None, writes=None, unknown_usage=True),
+        _accounted_result(reads=0, writes=0, eligibility="disabled", prompt_revision="judge_context/1"),
+        _accounted_result(reads=100, writes=0, requests=0),
+    ]
+    summary = _cache_efficiency(results)
+    assert summary["physical_calls"] == 4
+    assert summary["eligible_calls"] == 3 and summary["eligible_read_observed_calls"] == 2
+    assert summary["eligible_hit_calls"] == 1 and summary["eligible_hit_share"] == 0.5
+    assert summary["eligible_cold_write_observed_calls"] == 1
+    assert summary["eligible_warm_read_observed_calls"] == 1
+    assert summary["eligible_read_zero_calls"] == 1
+    assert summary["cost_observed_calls"] == summary["savings_observed_calls"] == 3
+    assert summary["cost_unknown_calls"] == summary["savings_unknown_calls"] == 1
+    assert Decimal(str(summary["estimated_net_savings_usd"])) == Decimal("0.00015400")
+    assert summary["invocation_elapsed_ms"] == 40
+    modes = summary["by_mode"]
+    assert isinstance(modes, dict)
+    assert modes["judge_evidence"]["physical_calls"] == 3
+    assert modes["judge_context"]["physical_calls"] == 1
+
+
+def test_cache_summary_does_not_call_unobserved_or_ineligible_requests_cold() -> None:
+    result = _accounted_result(reads=0, writes=None, eligibility="disabled", prompt_revision="private-mode-marker")
+    summary = _cache_efficiency([result])
+    assert summary["eligible_hit_share"] is None
+    assert summary["eligible_cold_write_observed_calls"] == summary["eligible_warm_read_observed_calls"] == 0
+    assert summary["estimated_net_savings_usd"] is None and summary["savings_unknown_calls"] == 1
+    assert "private-mode-marker" not in json.dumps(summary)
+
+
+def test_cache_efficiency_without_calls_has_no_invented_zero_cost_or_hit_rate() -> None:
+    summary = _cache_efficiency([])
+    assert summary["physical_calls"] == 0
+    assert summary["effectiveness_status"] == "NOT_OBSERVED"
+    assert summary["cache_hit_share"] is None and summary["eligible_hit_share"] is None
+    assert summary["estimated_cost_usd"] is None and summary["estimated_net_savings_usd"] is None

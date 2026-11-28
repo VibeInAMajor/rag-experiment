@@ -4,6 +4,8 @@
 
 The runtime also registers effort-specific Sol profiles for `low`, `medium`, `high`, `xhigh` and `max`, as described in the runtime README. Model support does not qualify a judge setting: the existing Medium calibration remains pinned, and other efforts do not inherit its evidence. Under the current operator decision, Workbench activation is based on configured capabilities and ordinary admission, not paid qualification.
 
+Runtime 0.4.0 completes the separate cache/accounting engineering contract. The four semantic modes, their prompt/schema revisions and exact evidence validators stay unchanged. Default CLI results retain version 1; opt-in version 2 supplies typed cache, redacted wire-component, quota and accounting metadata. Scoped reference caching requires an explicit authorized scope and 30-minute data-reuse permission, with exact reconstruction of the user JSON. [Cache controls and compatibility](README.md#explicit-scoped-cache-controls)
+
 ## Invoke the judge
 
 Save this authored example as `judge-request.json` in `apps/maf`.

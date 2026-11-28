@@ -250,3 +250,71 @@ def test_cancellation_while_executing_returns_cancelled() -> None:
         port.invoke.assert_awaited_once()
 
     asyncio.run(invoke_and_cancel())
+
+
+def test_unverified_model_tariff_fails_before_provider_construction() -> None:
+    port = AsyncMock(spec=AgentRuntime)
+    factory = Mock(return_value=port)
+    profiles = load_profiles({})
+    profiles["semantic-review"] = replace(profiles["semantic-review"], model="unverified-model")
+    app = AgentApplication(factory, profiles)
+    result = asyncio.run(app.invoke(_request(), policy=_APPROVED, environ={"OPENAI_API_KEY": _KEY}))
+    assert result.error is not None and result.error.code == ErrorCode.CONFIGURATION_ERROR
+    assert result.metadata.estimated_cost_usd is None and result.metadata.estimated_max_cost_usd is None
+    factory.assert_not_called()
+
+
+@pytest.mark.parametrize("scope", ["", "../private", "private scope", "x" * 129])
+def test_invalid_cache_scope_is_rejected_before_runtime_admission(scope: str) -> None:
+    port = AsyncMock(spec=AgentRuntime)
+    factory = Mock(return_value=port)
+    app = AgentApplication(factory, load_profiles({}))
+    policy = replace(_APPROVED, cache_layout="scoped-reference", cache_scope=scope, cache_data_reuse_allowed=True)
+    result = asyncio.run(app.invoke(_request(), policy=policy, environ={"OPENAI_API_KEY": _KEY}))
+    assert result.error is not None and result.error.code == ErrorCode.CONFIGURATION_ERROR
+    factory.assert_not_called()
+
+
+def test_cache_reuse_authority_is_passed_only_from_admitted_caller_policy() -> None:
+    async def respond(*, observation: ProviderObservation, **_kwargs: object) -> str:
+        assert observation.cache_policy.layout == "scoped-reference"
+        assert observation.cache_policy.scope == "approved-public-scope"
+        assert observation.cache_policy.data_reuse_allowed
+        return '{"marker":"cobalt"}'
+
+    port = AsyncMock(spec=AgentRuntime)
+    port.invoke.side_effect = respond
+    policy = replace(
+        _APPROVED, cache_layout="scoped-reference", cache_scope="approved-public-scope", cache_data_reuse_allowed=True
+    )
+    result = asyncio.run(
+        AgentApplication(lambda: port, load_profiles({})).invoke(
+            _request(), policy=policy, environ={"OPENAI_API_KEY": _KEY}
+        )
+    )
+    assert result.outcome == "ok"
+
+
+def test_invalid_reasoning_and_cache_accounting_do_not_reject_valid_semantic_output() -> None:
+    async def respond(*, observation: ProviderObservation, **_kwargs: object) -> str:
+        observation.model = "gpt-6.1-sol"
+        observation.requests = 1
+        observation.usage = Usage(
+            input_tokens=100,
+            output_tokens=10,
+            reasoning_tokens=11,
+            cached_input_tokens=80,
+            cached_write_input_tokens=30,
+        )
+        return '{"marker":"cobalt"}'
+
+    port = AsyncMock(spec=AgentRuntime)
+    port.invoke.side_effect = respond
+    result = asyncio.run(
+        AgentApplication(lambda: port, load_profiles({})).invoke(
+            _request(), policy=_APPROVED, environ={"OPENAI_API_KEY": _KEY}
+        )
+    )
+    assert result.outcome == "ok" and result.metadata.estimated_cost_usd is None
+    assert result.metadata.usage is not None and result.metadata.usage.reasoning_tokens is None
+    assert result.metadata.accounting is not None and result.metadata.accounting.unknown_reason == "invalid_usage"

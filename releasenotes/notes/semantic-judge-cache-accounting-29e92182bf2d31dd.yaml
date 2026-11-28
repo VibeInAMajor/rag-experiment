@@ -1,0 +1,9 @@
+---
+features:
+  - |
+    The standalone Semantic Judge adds explicit scoped prompt-cache controls,
+    redacted SDK-wire measurements, safe quota observations and versioned
+    token/cost accounting. Use ``--result-schema-version 2`` for the extended
+    result metadata; the default version 1 CLI output stays compatible.
+    Both configured Sol profiles retain their common limits and normal
+    admission checks without requiring a paid model-qualification run.

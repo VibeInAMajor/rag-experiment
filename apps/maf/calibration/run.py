@@ -14,12 +14,29 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import TextIO
 
+from agent_runtime.adapters.prompt_cache import cache_policy_descriptor
 from agent_runtime.agents.semantic_judge.agent import AGENT_ID, JUDGE_MODES
 from agent_runtime.agents.semantic_judge.contracts import MAX_CONTEXT_FRAGMENTS
 from agent_runtime.agents.semantic_judge.instructions import INSTRUCTIONS
 from agent_runtime.composition import create_runtime
-from agent_runtime.configuration import PRICING_VERSION, SEMANTIC_REVIEW_PROFILE, ModelProfile, RunPolicy, load_profiles
-from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationRequest, InvocationResult
+from agent_runtime.configuration import (
+    PRICING_VERSION,
+    SEMANTIC_REVIEW_PROFILE,
+    ModelProfile,
+    RunPolicy,
+    load_profiles,
+    standard_tariff_rates,
+    tariff_fingerprint,
+    verified_tariff,
+)
+from agent_runtime.contracts import (
+    MAX_REQUEST_BYTES,
+    ErrorCode,
+    InvocationMetadata,
+    InvocationRequest,
+    InvocationResult,
+    serialize_invocation_result,
+)
 from agent_runtime.operations import accounting_metadata, begin_call, call_status, finish_call, run_identity
 from agent_runtime.operations_journal import OperationsJournal, operations_directory
 from agent_runtime.runtime import AgentApplication, ProviderObservation
@@ -147,6 +164,18 @@ async def _preflight(
         "reasoning_effort": profile.reasoning_effort,
         "runtime_revision": version("rag-maf-agent-runtime"),
         "pricing_version": PRICING_VERSION,
+        "tariff_fingerprint": tariff_fingerprint(profile),
+        "tariff_rates": standard_tariff_rates(model=profile.model, provider=profile.provider),
+        "regional_allowance": str(tariff.regional_allowance) if (tariff := verified_tariff(profile)) else None,
+        "result_schema_version": 2,
+        "accounting_policy_revision": "usage-accounting/v2",
+        "cache_policy": {
+            **cache_policy_descriptor(),
+            "requested_layout": "auto",
+            "scope_supplied": False,
+            "data_reuse_allowed": False,
+        },
+        "cache_policy_sha256": _fingerprint(cache_policy_descriptor()),
         "request_limit": len(cases),
         "concurrency": 1,
         "retries": 0,
@@ -235,7 +264,7 @@ async def _run_live(
             finish_call(journal, call, result, observation=observation, expected_no_answer=_expected_no_answer(case))
         results.append(result)
         score = score_case(case, result)
-        record = result.model_dump(mode="json")
+        record = json.loads(serialize_invocation_result(result, schema_version=2))
         record["metadata"]["correlation_id"] = "[redacted]" if result.metadata.correlation_id else None
         _write(
             {
@@ -291,6 +320,7 @@ async def _run_live(
         "estimated_cost_usd_with_complete_usage": (
             str(sum(reported_costs, start=Decimal(0))) if costs and len(reported_costs) == len(costs) else None
         ),
+        "cache_efficiency": _cache_efficiency(results),
         **summary,
     }
     _write(summary_record, stream=report)
@@ -299,6 +329,114 @@ async def _run_live(
             terminal_status = "failed"
         journal.emit("run_finished", stage="finalizing", status=terminal_status, reason=terminal_reason)
     return summary_record
+
+
+def _cache_efficiency(results: Sequence[InvocationResult]) -> dict[str, object]:
+    """Describe reported coverage over all physical calls, including paid failures and unknown usage."""
+    physical = [result.metadata for result in results if result.metadata.requests == 1]
+    modes = {definition.prompt_revision: mode for mode, definition in JUDGE_MODES.items()}
+    grouped: dict[str, list[InvocationMetadata]] = {}
+    for metadata in physical:
+        mode = modes.get(metadata.prompt_revision or "", "unknown")
+        grouped.setdefault(mode, []).append(metadata)
+    return {
+        **_summarize_cache_calls(physical),
+        "by_mode": {mode: _summarize_cache_calls(records) for mode, records in sorted(grouped.items())},
+    }
+
+
+def _summarize_cache_calls(physical: Sequence[InvocationMetadata]) -> dict[str, object]:
+    usage_keys = (
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "cached_input_tokens",
+        "cached_write_input_tokens",
+        "ordinary_input_tokens",
+    )
+    totals: dict[str, object] = {}
+    for key in usage_keys:
+        values = [
+            value
+            for metadata in physical
+            if (usage := metadata.usage) is not None
+            and not (
+                usage.invalid_cache_accounting
+                and key in {"cached_input_tokens", "cached_write_input_tokens", "ordinary_input_tokens"}
+            )
+            and (value := getattr(usage, key)) is not None
+        ]
+        totals[key] = {
+            "observed_calls": len(values),
+            "total_calls": len(physical),
+            "tokens": sum(values) if values else None,
+        }
+    reads = [
+        metadata.usage
+        for metadata in physical
+        if metadata.usage is not None
+        and not metadata.usage.invalid_cache_accounting
+        and metadata.usage.cached_input_tokens is not None
+    ]
+    eligible = [
+        metadata for metadata in physical if metadata.cache is not None and metadata.cache.eligibility == "eligible"
+    ]
+    eligible_reads = [
+        metadata.usage
+        for metadata in eligible
+        if metadata.usage is not None
+        and not metadata.usage.invalid_cache_accounting
+        and metadata.usage.cached_input_tokens is not None
+    ]
+    paired = [usage for usage in reads if usage.input_tokens is not None]
+    paired_input = sum(usage.input_tokens or 0 for usage in paired)
+    savings = [
+        metadata.accounting.estimated_net_savings_usd
+        for metadata in physical
+        if metadata.accounting is not None and metadata.accounting.estimated_net_savings_usd is not None
+    ]
+    costs = [metadata.estimated_cost_usd for metadata in physical if metadata.estimated_cost_usd is not None]
+    return {
+        "schema_version": "cache-efficiency/v1",
+        "physical_calls": len(physical),
+        "usage": totals,
+        "cache_read_observed_calls": len(reads),
+        "cache_hit_calls": sum(bool(usage.cached_input_tokens) for usage in reads),
+        "cache_hit_share": sum(bool(usage.cached_input_tokens) for usage in reads) / len(reads) if reads else None,
+        "cache_hit_share_scope": "all_observed_physical_calls",
+        "eligible_calls": len(eligible),
+        "eligible_read_observed_calls": len(eligible_reads),
+        "eligible_hit_calls": sum(bool(usage.cached_input_tokens) for usage in eligible_reads),
+        "eligible_hit_share": sum(bool(usage.cached_input_tokens) for usage in eligible_reads) / len(eligible_reads)
+        if eligible_reads
+        else None,
+        "eligible_read_positive_calls": sum(bool(usage.cached_input_tokens) for usage in eligible_reads),
+        "eligible_read_zero_calls": sum(usage.cached_input_tokens == 0 for usage in eligible_reads),
+        "eligible_cold_write_observed_calls": sum(
+            usage.cached_input_tokens == 0
+            and usage.cached_write_input_tokens is not None
+            and usage.cached_write_input_tokens > 0
+            for usage in eligible_reads
+        ),
+        "eligible_warm_read_observed_calls": sum(bool(usage.cached_input_tokens) for usage in eligible_reads),
+        "cache_read_share": sum(usage.cached_input_tokens or 0 for usage in paired) / paired_input
+        if paired_input
+        else None,
+        "cache_read_share_observed_calls": len(paired),
+        "estimated_cost_usd": str(sum(costs, start=Decimal(0))) if costs else None,
+        "cost_observed_calls": len(costs),
+        "cost_unknown_calls": len(physical) - len(costs),
+        "exact_category_calls": sum(metadata.estimated_cost_kind == "exact_categories" for metadata in physical),
+        "upper_estimate_calls": sum(
+            metadata.estimated_cost_kind == "conservative_upper_bound" for metadata in physical
+        ),
+        "estimated_net_savings_usd": str(sum(savings, start=Decimal(0))) if savings else None,
+        "savings_observed_calls": len(savings),
+        "savings_unknown_calls": len(physical) - len(savings),
+        "cost_is_invoice": False,
+        "invocation_elapsed_ms": sum(metadata.elapsed_ms for metadata in physical),
+        "effectiveness_status": "OBSERVED_PROVIDER_USAGE" if reads else "NOT_OBSERVED",
+    }
 
 
 def _expected_no_answer(case: CalibrationCase) -> bool | None:

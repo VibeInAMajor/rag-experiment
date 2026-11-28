@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.metadata import version
 from time import perf_counter
 from typing import Literal, Protocol
@@ -18,16 +18,22 @@ from agent_runtime.configuration import (
     INPUT_FRAMING_TOKENS,
     MAX_RUN_COST_USD,
     PRICING_VERSION,
+    CachePolicy,
     ModelProfile,
     RunPolicy,
     estimate_usage_cost,
+    usage_accounting_observation,
+    verified_tariff,
 )
 from agent_runtime.contracts import (
+    CacheObservation,
     ErrorCode,
+    InputMeasurement,
     InvocationError,
     InvocationMetadata,
     InvocationRequest,
     InvocationResult,
+    QuotaObservation,
     Usage,
     decode_json,
 )
@@ -81,6 +87,10 @@ class ProviderObservation:
     estimated_cache_prefix_tokens: int | None = None
     cache_layout_revision: str | None = None
     on_stage: Callable[[ObservedStage], None] | None = None
+    cache_policy: CachePolicy = field(default_factory=CachePolicy)
+    cache: CacheObservation | None = None
+    input_measurement: InputMeasurement | None = None
+    quota: QuotaObservation | None = None
 
     def record_stage(self, stage: ObservedStage) -> None:
         """Report a stage only at its observed execution boundary."""
@@ -163,6 +173,11 @@ class AgentApplication:
                 raise RuntimeFailure(ErrorCode.UNKNOWN_PROFILE)
             validated_input, input_json = _admit_input(request, agent=agent, profile=profile, policy=policy)
             api_key = _resolve_key(environ, profile=profile, input_json=input_json)
+            observation.cache_policy = CachePolicy(
+                layout=policy.cache_layout,
+                scope=policy.cache_scope,
+                data_reuse_allowed=policy.cache_data_reuse_allowed,
+            )
             async with asyncio.timeout(profile.timeout_seconds):
                 raw_output = await self._runtime_factory().invoke(
                     profile=profile,
@@ -199,9 +214,15 @@ class AgentApplication:
             usage=observation.usage,
             requests=observation.requests,
             pricing_version=PRICING_VERSION if profile else None,
-            estimated_max_cost_usd=profile.estimated_max_cost_usd if profile else None,
+            estimated_max_cost_usd=profile.estimated_max_cost_usd
+            if profile and verified_tariff(profile) is not None
+            else None,
             estimated_cost_usd=cost,
             estimated_cost_kind=cost_kind,
+            cache=observation.cache,
+            input_measurement=observation.input_measurement,
+            quota=observation.quota,
+            accounting=usage_accounting_observation(profile, observation.model, observation.usage) if profile else None,
         )
         return InvocationResult(
             request_id=request.request_id,
@@ -242,6 +263,14 @@ def _select_agent(request: InvocationRequest) -> AgentDefinition:
 def _admit_input(
     request: InvocationRequest, *, agent: AgentDefinition, profile: ModelProfile, policy: RunPolicy
 ) -> tuple[BaseModel, str]:
+    if verified_tariff(profile) is None:
+        raise RuntimeFailure(ErrorCode.CONFIGURATION_ERROR)
+    try:
+        CachePolicy(
+            layout=policy.cache_layout, scope=policy.cache_scope, data_reuse_allowed=policy.cache_data_reuse_allowed
+        )
+    except ValueError:
+        raise RuntimeFailure(ErrorCode.CONFIGURATION_ERROR) from None
     if not agent.required_capabilities <= profile.capabilities or (
         agent.allowed_profiles is not None and profile.profile_id not in agent.allowed_profiles
     ):

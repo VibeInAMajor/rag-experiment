@@ -17,9 +17,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from agent_runtime.adapters import prompt_cache
 from agent_runtime.adapters.maf_openai import MafOpenAIRuntime
+from agent_runtime.agents.semantic_judge.agent import JUDGE_MODES
 from agent_runtime.agents.semantic_judge.contracts import JudgeContextResult
 from agent_runtime.agents.structured_smoke import SMOKE_REQUEST
-from agent_runtime.configuration import SEMANTIC_REVIEW_PROFILE, ModelProfile, RunPolicy, load_profiles
+from agent_runtime.configuration import SEMANTIC_REVIEW_PROFILE, CachePolicy, ModelProfile, RunPolicy, load_profiles
 from agent_runtime.contracts import ErrorCode, InvocationRequest, Usage
 from agent_runtime.operations import run_identity
 from agent_runtime.operations_journal import OperationsJournal
@@ -87,6 +88,7 @@ def _call(
     profile: ModelProfile = _PROFILE,
     instructions: str = _INSTRUCTIONS,
     input_json: str = _INPUT,
+    output_schema: type[BaseModel] = _Output,
 ) -> str:
     runtime = MafOpenAIRuntime(transport_factory=lambda: httpx2.MockTransport(handler))
     return asyncio.run(
@@ -94,7 +96,7 @@ def _call(
             profile=profile,
             instructions=instructions,
             input_json=input_json,
-            output_schema=_Output,
+            output_schema=output_schema,
             api_key=_KEY,
             observation=observation,
         )
@@ -600,3 +602,198 @@ def test_real_agent_response_is_independently_validated_by_the_application(text:
         assert result.outcome == "error"
         assert result.error is not None
         assert result.error.code == ErrorCode.INVALID_OUTPUT
+
+
+def _mode_input(mode: str, *, extended_reference: bool = False) -> str:
+    agent = JUDGE_MODES[mode]
+    data = json.loads(json.dumps(next(case.input for case in CASES if case.input["mode"] == mode)))
+    if extended_reference:
+        data["reference"]["facts"] = [
+            {
+                "id": f"transport-fact-{index}",
+                "statement": (
+                    f"Record {index} identifies the measured supplier, original publication date, "
+                    "applicable version, exact unit, and permitted source scope. The procedure requires "
+                    "checking the original register before comparing subsequent candidate observations."
+                ),
+                "required": True,
+            }
+            for index in range(16)
+        ]
+    return agent.input_schema.model_validate(data).model_dump_json()
+
+
+@pytest.mark.parametrize("mode", tuple(JUDGE_MODES))
+def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measurement(mode: str) -> None:
+    agent = JUDGE_MODES[mode]
+    original = _mode_input(mode)
+    captured: list[httpx2.Request] = []
+
+    def capture(request: httpx2.Request) -> httpx2.Response:
+        captured.append(request)
+        return httpx2.Response(200, json=_record())
+
+    observation = ProviderObservation()
+    _call(
+        capture,
+        observation,
+        profile=load_profiles({})[SEMANTIC_REVIEW_PROFILE],
+        instructions=agent.instructions,
+        input_json=original,
+        output_schema=agent.output_schema,
+    )
+    body = json.loads(captured[0].content)
+    assert body["input"][0]["role"] == "user"
+    assert body["input"][0]["content"][0]["text"] == original
+    assert observation.requests == 1
+    assert observation.cache is not None
+    assert observation.cache.eligibility == "static_prefix_too_short"
+    assert observation.cache.prefix_tokens is not None and observation.cache.prefix_tokens < 1024
+    measurement = observation.input_measurement
+    assert measurement is not None and measurement.wire_bytes == len(captured[0].content)
+    assert measurement.input_bytes == len(original.encode())
+    assert measurement.estimates_additive is measurement.billable is False
+    assert json.loads(original)["question"] not in measurement.model_dump_json()
+
+
+@pytest.mark.parametrize("mode", ("judge_evidence", "judge_context", "judge_answer"))
+def test_scoped_reference_sdk_blocks_reconstruct_exact_input_and_separate_authorities(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Eligibility is injected; this test proves the actual SDK's framing, not live cache hits.
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda text: len(text.encode()) // 3)
+    agent = JUDGE_MODES[mode]
+    original = _mode_input(mode, extended_reference=True)
+    captured: list[dict[str, Any]] = []
+
+    def capture(request: httpx2.Request) -> httpx2.Response:
+        captured.append(json.loads(request.content))
+        return httpx2.Response(200, json=_record())
+
+    observation = ProviderObservation(
+        cache_policy=CachePolicy(
+            layout="scoped-reference",
+            scope="approved-public-batch",
+            data_reuse_allowed=True,
+        )
+    )
+    _call(
+        capture,
+        observation,
+        profile=load_profiles({})[SEMANTIC_REVIEW_PROFILE],
+        instructions=agent.instructions,
+        input_json=original,
+        output_schema=agent.output_schema,
+    )
+    body = captured[0]
+    developer, user = body["input"]
+    assert developer["role"] == "developer" and developer["content"][0]["text"] == agent.instructions
+    assert user["role"] == "user"
+    prefix, suffix = user["content"]
+    assert prefix["prompt_cache_breakpoint"] == {"mode": "explicit"}
+    assert "prompt_cache_breakpoint" not in suffix
+    assert prefix["text"] + suffix["text"] == original
+    assert not any(f'"{field}":' in prefix["text"] for field in ("candidate", "context", "answer"))
+    assert json.loads(prefix["text"] + suffix["text"]) == json.loads(original)
+    assert "approved-public-batch" not in body["prompt_cache_key"]
+    assert observation.cache is not None and observation.cache.eligibility == "eligible"
+    assert observation.cache.layout_revision == "scoped-reference/v1"
+    assert observation.requests == 1
+
+
+def test_provider_quota_headers_are_typed_even_on_rate_limit_and_never_echo_raw_headers() -> None:
+    observation = ProviderObservation()
+
+    def limited(_request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(
+            429,
+            headers={
+                "retry-after": "1.25",
+                "x-ratelimit-limit-requests": "20",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-limit-tokens": "10000",
+                "x-ratelimit-remaining-tokens": "9400",
+                "x-ratelimit-reset-requests": "1m2.5s",
+                "x-ratelimit-reset-tokens": "500ms",
+                "x-private-diagnostic": "private-value-never-published",
+            },
+        )
+
+    with pytest.raises(RuntimeFailure) as failure:
+        _call(limited, observation)
+    assert failure.value.code is ErrorCode.RATE_LIMITED and observation.requests == 1
+    assert observation.quota is not None
+    assert observation.quota.request_limit == 20 and observation.quota.request_remaining == 0
+    assert observation.quota.token_limit == 10000 and observation.quota.token_remaining == 9400
+    assert observation.quota.retry_after_seconds == 1.25
+    assert observation.quota.reset_requests_seconds == 62.5
+    assert observation.quota.reset_tokens_seconds == 0.5
+    assert "private" not in observation.quota.model_dump_json()
+
+
+@pytest.mark.parametrize("mutation", ("suffix_breakpoint", "scope_revoked", "role_escalation"))
+def test_scoped_cache_guard_rejects_new_authority_or_candidate_hints_before_egress(
+    mutation: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda text: len(text.encode()) // 3)
+    observation = ProviderObservation(
+        cache_policy=CachePolicy(
+            layout="scoped-reference",
+            scope="approved-public-batch",
+            data_reuse_allowed=True,
+        )
+    )
+    real_run = Agent.run
+
+    def changed_run(self: Agent[Any], messages: list[Any], *, options: dict[str, Any]) -> Any:
+        if mutation == "scope_revoked":
+            observation.cache_policy = CachePolicy(layout="scoped-reference", scope="approved-public-batch")
+        elif mutation == "role_escalation":
+            messages[-1].role = "developer"
+        else:
+            messages[-1].contents[-1].additional_properties = {
+                "core": {"prompt_cache_breakpoint": {"mode": "explicit"}}
+            }
+        return real_run(self, messages, options=options)
+
+    def must_not_send(_request: httpx2.Request) -> httpx2.Response:
+        pytest.fail("Unapproved cache scope or candidate breakpoint reached physical egress")
+
+    monkeypatch.setattr(Agent, "run", changed_run)
+    agent = JUDGE_MODES["judge_evidence"]
+    with pytest.raises(RuntimeFailure) as failure:
+        _call(
+            must_not_send,
+            observation,
+            profile=load_profiles({})[SEMANTIC_REVIEW_PROFILE],
+            instructions=agent.instructions,
+            input_json=_mode_input("judge_evidence", extended_reference=True),
+            output_schema=agent.output_schema,
+        )
+    assert failure.value.code is ErrorCode.PRIVACY_POLICY
+    assert observation.requests == 0
+
+
+def test_malformed_quota_header_values_do_not_grant_capacity() -> None:
+    observation = ProviderObservation()
+
+    def capture(_request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(
+            200,
+            json=_record(),
+            headers={
+                "retry-after": "secret-provider-diagnostic",
+                "x-ratelimit-limit-requests": "2",
+                "x-ratelimit-remaining-requests": "3",
+                "x-ratelimit-limit-tokens": "NaN",
+                "x-ratelimit-reset-tokens": "90000s",
+                "x-ratelimit-reset-requests": "1s1s",
+            },
+        )
+
+    assert _call(capture, observation) == _OUTPUT
+    assert observation.quota is not None and observation.quota.request_limit == 2
+    assert observation.quota.request_remaining is None and observation.quota.token_limit is None
+    assert observation.quota.retry_after_seconds is None
+    assert observation.quota.reset_requests_seconds is observation.quota.reset_tokens_seconds is None
+    assert "secret" not in observation.quota.model_dump_json()

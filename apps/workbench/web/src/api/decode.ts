@@ -4,8 +4,12 @@ import {
   agentRunStatuses,
   type AgentCatalog,
   type AgentEvent,
+  type AgentAccountingObservation,
+  type AgentCacheObservation,
+  type AgentInputMeasurement,
   type AgentMoney,
   type AgentProfile,
+  type AgentQuotaObservation,
   type AgentRun,
   type AgentRunDetail,
   type AgentRunPage,
@@ -282,7 +286,10 @@ function identifier(value: unknown): string {
   return value;
 }
 
-function literal<T extends string | number>(value: unknown, expected: T): T {
+function literal<T extends string | number | boolean>(
+  value: unknown,
+  expected: T,
+): T {
   if (value !== expected) invalidResponse();
   return expected;
 }
@@ -639,6 +646,12 @@ export function decodeAgentCatalog(value: unknown): AgentCatalog {
     return {
       agent_id: identifier(agent.agent_id),
       display_name: text(agent.display_name, 100),
+      selection_policy_revision:
+        agent.selection_policy_revision === undefined
+          ? undefined
+          : nullable(agent.selection_policy_revision, (value) =>
+              literal(value, "configured-capabilities/v1"),
+            ),
       runtime_revision: agentIdentity(agent.runtime_revision),
       modes: uniqueIds(agent.modes, 16),
       default_profile_id,
@@ -683,6 +696,149 @@ function agentUsage(value: unknown): AgentUsage {
     reasoning_tokens: nullable(item.reasoning_tokens, agentCount),
     total_tokens: nullable(item.total_tokens, agentCount),
   };
+}
+
+function agentObservation<T extends object>(
+  item: Record<string, unknown>,
+  decoded: T,
+): T {
+  if (Object.keys(item).some((key) => !Object.hasOwn(decoded, key)))
+    invalidResponse();
+  return decoded;
+}
+
+function agentInputMeasurement(value: unknown): AgentInputMeasurement {
+  const item = object(value);
+  return agentObservation(item, {
+    schema_version: literal(item.schema_version, 1),
+    wire_bytes: agentCount(item.wire_bytes),
+    instructions_bytes: agentCount(item.instructions_bytes),
+    schema_bytes: agentCount(item.schema_bytes),
+    input_bytes: agentCount(item.input_bytes),
+    reference_bytes: nullable(item.reference_bytes, agentCount),
+    candidate_bytes: nullable(item.candidate_bytes, agentCount),
+    context_bytes: nullable(item.context_bytes, agentCount),
+    answer_bytes: nullable(item.answer_bytes, agentCount),
+    control_bytes: nullable(item.control_bytes, agentCount),
+    instructions_tokens: nullable(item.instructions_tokens, agentCount),
+    schema_tokens: nullable(item.schema_tokens, agentCount),
+    input_tokens: nullable(item.input_tokens, agentCount),
+    reference_tokens: nullable(item.reference_tokens, agentCount),
+    candidate_tokens: nullable(item.candidate_tokens, agentCount),
+    context_tokens: nullable(item.context_tokens, agentCount),
+    answer_tokens: nullable(item.answer_tokens, agentCount),
+    control_tokens: nullable(item.control_tokens, agentCount),
+    estimated_input_tokens: nullable(item.estimated_input_tokens, agentCount),
+    token_estimate_method: nullable(item.token_estimate_method, (value) =>
+      choice(value, ["utf8-upper-bound/v1", "o200k_base/offline/v1"] as const),
+    ),
+    estimates_additive: literal(item.estimates_additive, false),
+    billable: literal(item.billable, false),
+  });
+}
+
+function agentQuotaObservation(value: unknown): AgentQuotaObservation {
+  const item = object(value);
+  const seconds = (value: unknown): number => {
+    const count = finiteNumber(value);
+    if (count > 86400) invalidResponse();
+    return count;
+  };
+  return agentObservation(item, {
+    schema_version: literal(item.schema_version, 1),
+    source: literal(item.source, "provider_headers/v1"),
+    request_limit: nullable(item.request_limit, agentCount),
+    request_remaining: nullable(item.request_remaining, agentCount),
+    token_limit: nullable(item.token_limit, agentCount),
+    token_remaining: nullable(item.token_remaining, agentCount),
+    reset_requests_seconds: nullable(item.reset_requests_seconds, seconds),
+    reset_tokens_seconds: nullable(item.reset_tokens_seconds, seconds),
+    retry_after_seconds: nullable(item.retry_after_seconds, seconds),
+  });
+}
+
+function agentCacheObservation(value: unknown): AgentCacheObservation {
+  const item = object(value);
+  const digest = (value: unknown): string => {
+    const result = text(value, 64);
+    if (!/^[a-f0-9]{64}$/.test(result)) invalidResponse();
+    return result;
+  };
+  return agentObservation(item, {
+    schema_version: literal(item.schema_version, 1),
+    policy_revision: literal(item.policy_revision, "explicit-30m/v2"),
+    policy_fingerprint: digest(item.policy_fingerprint),
+    requested_layout: choice(item.requested_layout, [
+      "auto",
+      "static",
+      "disabled",
+      "scoped-reference",
+    ] as const),
+    layout_revision: choice(item.layout_revision, [
+      "no-breakpoint/v1",
+      "static-developer/v1",
+      "scoped-reference/v1",
+    ] as const),
+    eligibility: choice(item.eligibility, [
+      "disabled",
+      "static_prefix_too_short",
+      "prefix_too_short",
+      "tokenizer_unavailable",
+      "scope_required",
+      "unsupported_profile",
+      "eligible",
+    ] as const),
+    scope_hash: nullable(item.scope_hash, digest),
+    key_hash: nullable(item.key_hash, digest),
+    prefix_tokens: nullable(item.prefix_tokens, agentCount),
+    suffix_tokens: nullable(item.suffix_tokens, agentCount),
+    estimate_method: nullable(item.estimate_method, (value) =>
+      literal(value, "o200k_base/offline/v1"),
+    ),
+  });
+}
+
+function agentAccountingObservation(
+  value: unknown,
+): AgentAccountingObservation {
+  const item = object(value);
+  const tariff_fingerprint = text(item.tariff_fingerprint, 64);
+  if (!/^[a-f0-9]{64}$/.test(tariff_fingerprint)) invalidResponse();
+  const regional_allowance = text(item.regional_allowance, 40);
+  if (
+    !/^(?:[1-9](?:\.[0-9]{1,18})?|10(?:\.0{1,18})?)$/.test(regional_allowance)
+  )
+    invalidResponse();
+  return agentObservation(item, {
+    schema_version: literal(item.schema_version, 1),
+    policy_revision: literal(item.policy_revision, "usage-accounting/v2"),
+    tariff_fingerprint,
+    pricing_version: agentKey(item.pricing_version),
+    currency: literal(item.currency, "USD"),
+    regional_allowance,
+    cost_is_invoice: literal(item.cost_is_invoice, false),
+    estimated_without_cache_usd: agentMoney(item.estimated_without_cache_usd),
+    estimated_net_savings_usd: nullable(
+      item.estimated_net_savings_usd,
+      (value) => {
+        const amount = text(value, 40);
+        if (!/^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$/.test(amount))
+          invalidResponse();
+        return amount;
+      },
+    ),
+    savings_basis: choice(item.savings_basis, [
+      "exact_categories",
+      "not_measurable",
+    ] as const),
+    unknown_reason: nullable(item.unknown_reason, (value) =>
+      choice(value, [
+        "missing_usage",
+        "invalid_usage",
+        "model_mismatch",
+      ] as const),
+    ),
+  });
 }
 
 function agentCoverage(value: unknown) {
@@ -994,13 +1150,33 @@ function agentEvent(value: unknown, runId: string): AgentEvent {
           ] as const),
         ),
         cache_layout_revision: nullable(call.cache_layout_revision, (value) =>
-          choice(value, ["static-developer/v1", "no-breakpoint/v1"] as const),
+          choice(value, [
+            "static-developer/v1",
+            "no-breakpoint/v1",
+            "scoped-reference/v1",
+          ] as const),
         ),
         wire_request_bytes: nullable(call.wire_request_bytes, agentCount),
         estimated_cache_prefix_tokens: nullable(
           call.estimated_cache_prefix_tokens,
           agentCount,
         ),
+        cache:
+          call.cache === undefined
+            ? undefined
+            : nullable(call.cache, agentCacheObservation),
+        input_measurement:
+          call.input_measurement === undefined
+            ? undefined
+            : nullable(call.input_measurement, agentInputMeasurement),
+        quota:
+          call.quota === undefined
+            ? undefined
+            : nullable(call.quota, agentQuotaObservation),
+        accounting:
+          call.accounting === undefined
+            ? undefined
+            : nullable(call.accounting, agentAccountingObservation),
         reserve_usd: agentMoney(call.reserve_usd),
       };
     }),

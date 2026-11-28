@@ -334,3 +334,7 @@ tasks/evidence/agent-trace-export-2026-11-28/*
 !tasks/evidence/runtime-langfuse-2026-11-28/
 tasks/evidence/runtime-langfuse-2026-11-28/*
 !tasks/evidence/runtime-langfuse-2026-11-28/report.md
+!tasks/evidence/maf-engineering-2026-11-28/
+tasks/evidence/maf-engineering-2026-11-28/*
+!tasks/evidence/maf-engineering-2026-11-28/report.md
+!tasks/evidence/maf-engineering-2026-11-28/native-cache-wire.json

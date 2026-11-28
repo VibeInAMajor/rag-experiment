@@ -506,3 +506,186 @@ def test_journal_rejects_linked_metadata_file(tmp_path: Path) -> None:
         pytest.skip("Creating file links requires a local filesystem permission")
     with pytest.raises(AgentOperationsFailure, match="AGENT_RUN_UNAVAILABLE"):
         AgentJournal(str(tmp_path)).events("linked")
+
+
+def _observed_call() -> dict[str, Any]:
+    return {
+        "call_id": "attempt-observed",
+        "case_id": "case-observed",
+        "requests": 1,
+        "actual_model": "gpt-6.1-sol",
+        "estimated_cost_usd": "0.00000275",
+        "estimated_cost_kind": "exact_categories",
+        "cache_layout_revision": "scoped-reference/v1",
+        "usage": {
+            "input_tokens": 1,
+            "ordinary_input_tokens": 0,
+            "cached_read_tokens": 0,
+            "cached_write_tokens": 1,
+            "output_tokens": 0,
+        },
+        "cache": {
+            "schema_version": 1,
+            "policy_revision": "explicit-30m/v2",
+            "policy_fingerprint": "a" * 64,
+            "requested_layout": "scoped-reference",
+            "layout_revision": "scoped-reference/v1",
+            "eligibility": "eligible",
+            "scope_hash": "b" * 64,
+            "key_hash": "c" * 64,
+            "prefix_tokens": 1200,
+            "suffix_tokens": 10,
+            "estimate_method": "o200k_base/offline/v1",
+        },
+        "input_measurement": {
+            "schema_version": 1,
+            "wire_bytes": 2000,
+            "instructions_bytes": 500,
+            "schema_bytes": 300,
+            "input_bytes": 1000,
+            "reference_bytes": 800,
+            "estimated_input_tokens": 500,
+            "token_estimate_method": "utf8-upper-bound/v1",
+            "estimates_additive": False,
+            "billable": False,
+        },
+        "quota": {
+            "schema_version": 1,
+            "source": "provider_headers/v1",
+            "request_limit": 10,
+            "request_remaining": 8,
+            "token_remaining": 1234,
+            "retry_after_seconds": 2.5,
+        },
+        "accounting": {
+            "schema_version": 1,
+            "policy_revision": "usage-accounting/v2",
+            "tariff_fingerprint": "d" * 64,
+            "pricing_version": "openai-standard-2026-11-27",
+            "regional_allowance": "1.10",
+            "currency": "USD",
+            "cost_is_invoice": False,
+            "estimated_without_cache_usd": "0.00000220",
+            "estimated_net_savings_usd": "-0.00000055",
+            "savings_basis": "exact_categories",
+            "unknown_reason": None,
+        },
+    }
+
+
+def test_versioned_safe_observations_preserve_failure_accounting_and_legacy_history(tmp_path: Path) -> None:
+    """Read old records and new nullable evidence without inventing savings or cache hits."""
+    _write_catalog(tmp_path)
+    run_id = "observed"
+    call = _observed_call()
+    _write_events(
+        tmp_path,
+        run_id,
+        _queued(run_id),
+        _event(run_id, 2, "call_completed", call=call, status="failed", reason="INVALID_OUTPUT"),
+        _event(run_id, 3, "run_finished", status="failed"),
+    )
+    _write_events(tmp_path, "legacy", _queued("legacy"))
+    with _api(tmp_path) as client:
+        response = client.get(f"{_ROOT}/runs/{run_id}")
+        assert response.status_code == 200
+        body = response.json()
+        observed = body["events"][1]["call"]
+        assert observed["cache"]["layout_revision"] == "scoped-reference/v1"
+        assert observed["input_measurement"]["reference_bytes"] == 800
+        assert observed["input_measurement"]["candidate_bytes"] is None
+        assert observed["quota"]["retry_after_seconds"] == 2.5
+        assert observed["quota"]["token_limit"] is None
+        assert observed["accounting"]["estimated_net_savings_usd"] == "-0.00000055"
+        assert body["run"]["physical_requests"] == body["run"]["cost_coverage"]["known_calls"] == 1
+        assert body["run"]["estimated_cost_usd"] == "0.00000275"
+        assert client.get(f"{_ROOT}/runs/legacy").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "value"),
+    [
+        ("input_measurement", "raw_prompt", "private-observation-sentinel"),
+        ("input_measurement", "billable", True),
+        ("input_measurement", "schema_version", True),
+        ("cache", "scope_hash", "private-observation-sentinel"),
+        ("cache", "raw_scope", "private-observation-sentinel"),
+        ("quota", "raw_headers", "private-observation-sentinel"),
+        ("quota", "retry_after_seconds", 86401.0),
+        ("accounting", "cost_is_invoice", True),
+    ],
+)
+def test_untrusted_observation_extensions_are_quarantined(
+    tmp_path: Path, section: str, field: str, value: object
+) -> None:
+    """New metadata is a strict finite contract, never a raw provider diagnostic tunnel."""
+    call = _observed_call()
+    call[section][field] = value
+    _write_events(
+        tmp_path,
+        "unsafe-observation",
+        _queued("unsafe-observation"),
+        _event("unsafe-observation", 2, "call_completed", call=call, status="failed"),
+    )
+    with _api(tmp_path) as client:
+        response = client.get(f"{_ROOT}/runs/unsafe-observation")
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "AGENT_RUN_UNAVAILABLE"
+        assert "private-observation-sentinel" not in response.text
+
+
+def test_catalog_policy_revision_is_optional_and_never_requires_model_pass(tmp_path: Path) -> None:
+    """The configured alternate is selectable while its historical qualification remains absent."""
+    agent = _write_catalog(tmp_path, alternate_configured=True)
+    with _api(tmp_path) as client:
+        assert client.get(_ROOT).json()["agents"][0]["selection_policy_revision"] is None
+        agent["selection_policy_revision"] = "configured-capabilities/v1"
+        (tmp_path / "catalog.json").write_text(
+            json.dumps({"schema_version": 1, "scope": _SCOPE, "agents": [agent]}), encoding="utf-8"
+        )
+        body = client.get(_ROOT).json()["agents"][0]
+        assert body["selection_policy_revision"] == "configured-capabilities/v1"
+        assert body["profiles"][1]["selectable"]
+        assert body["profiles"][1]["qualification"]["state"] == "unqualified"
+
+
+def test_model_mismatch_and_duplicate_calls_clear_nested_savings_evidence(tmp_path: Path) -> None:
+    """Rejected cost provenance cannot reappear through the supplementary accounting object."""
+    run_id = "mismatch"
+    call = _observed_call()
+    call["actual_model"] = "gpt-6.2-sol"
+    terminal = _event(run_id, 2, "call_completed", call=call, status="completed")
+    _write_events(
+        tmp_path,
+        run_id,
+        _queued(run_id),
+        terminal,
+        {**terminal, "sequence": 3},
+        _event(run_id, 4, "run_finished", status="completed"),
+    )
+    with _api(tmp_path) as client:
+        body = client.get(f"{_ROOT}/runs/{run_id}").json()
+        assert body["events"][1]["call"]["accounting"] is None
+        assert body["events"][2]["call"]["accounting"] is None
+        assert body["run"]["estimated_cost_usd"] is None
+        assert body["run"]["physical_requests"] == 1
+
+
+@pytest.mark.parametrize("usage", [None, {"input_tokens": 1, "output_tokens": 0}])
+def test_incomplete_usage_cannot_claim_exact_cache_savings(tmp_path: Path, usage: dict[str, int] | None) -> None:
+    """A conservative or missing breakdown does not establish exact savings through nested metadata."""
+    run_id = "incomplete-accounting"
+    call = _observed_call()
+    call["usage"] = usage
+    call["estimated_cost_kind"] = "conservative_upper_bound"
+    _write_events(
+        tmp_path,
+        run_id,
+        _queued(run_id),
+        _event(run_id, 2, "call_completed", call=call, status="completed"),
+        _event(run_id, 3, "run_finished", status="completed"),
+    )
+    with _api(tmp_path) as client:
+        body = client.get(f"{_ROOT}/runs/{run_id}").json()
+        assert body["events"][1]["call"]["accounting"] is None
+        assert body["run"]["physical_requests"] == 1

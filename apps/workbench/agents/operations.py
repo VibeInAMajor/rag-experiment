@@ -107,7 +107,10 @@ def _selection(agent: AgentDefinition, current: SelectionFile) -> AgentSelection
     existing = current.selections.get(agent.agent_id)
     if existing is not None:
         return existing
-    identity = json.dumps(agent.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    definition = agent.model_dump(mode="json")
+    if agent.selection_policy_revision is None:
+        definition.pop("selection_policy_revision")
+    identity = json.dumps(definition, sort_keys=True, separators=(",", ":"))
     revision = hashlib.sha256(identity.encode("utf-8")).hexdigest()
     return AgentSelection(profile_id=agent.default_profile_id, revision=f"catalog-{revision}")
 
@@ -170,11 +173,34 @@ def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
         in (usage.ordinary_input_tokens, usage.cached_read_tokens, usage.cached_write_tokens, usage.output_tokens)
     ):
         chargeable = False
+    accounting = call.accounting if chargeable else None
+    if (
+        accounting is not None
+        and accounting.savings_basis == "exact_categories"
+        and (
+            usage is None
+            or None
+            in (
+                usage.input_tokens,
+                usage.output_tokens,
+                usage.ordinary_input_tokens,
+                usage.cached_read_tokens,
+                usage.cached_write_tokens,
+                call.estimated_cost_usd,
+                accounting.estimated_without_cache_usd,
+                accounting.estimated_net_savings_usd,
+            )
+            or cost_kind != "exact_categories"
+            or accounting.unknown_reason is not None
+        )
+    ):
+        accounting = None
     safe = call.model_copy(
         update={
             "usage": usage,
             "estimated_cost_usd": call.estimated_cost_usd if chargeable else None,
             "estimated_cost_kind": cost_kind if chargeable and call.estimated_cost_usd is not None else None,
+            "accounting": accounting,
         }
     )
     return event.model_copy(update={"call": safe, "reason": event.reason or (None if match else "MODEL_MISMATCH")})
@@ -257,7 +283,13 @@ class _RunState:
             event = _call_evidence(event, self.identity)
             if not self._call(event) and event.call is not None:
                 call = event.call.model_copy(
-                    update={"requests": None, "usage": None, "estimated_cost_usd": None, "estimated_cost_kind": None}
+                    update={
+                        "requests": None,
+                        "usage": None,
+                        "estimated_cost_usd": None,
+                        "estimated_cost_kind": None,
+                        "accounting": None,
+                    }
                 )
                 return event.model_copy(update={"call": call, "replayed": True})
         if event.stage is not None and event.kind not in {"call_pending", "run_started"}:

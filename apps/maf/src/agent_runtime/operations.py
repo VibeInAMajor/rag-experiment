@@ -23,7 +23,7 @@ from agent_runtime.configuration import (
     execution_profile_ids,
     standard_tariff_rates,
 )
-from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationResult, decode_json
+from agent_runtime.contracts import MAX_REQUEST_BYTES, AccountingObservation, ErrorCode, InvocationResult, decode_json
 from agent_runtime.operations_journal import OPERATIONS_SCOPE, OperationsJournal, local_directory, read_operations_file
 from agent_runtime.runtime import ObservedStage, ProviderObservation
 
@@ -72,7 +72,7 @@ def tariff_snapshot(profile: ModelProfile) -> dict[str, object]:
         "service_tier": "standard",
         "currency": "USD",
         "unit": "per_million_tokens",
-        **standard_tariff_rates(),
+        **standard_tariff_rates(model=profile.model, provider=profile.provider),
         "source_url": "https://developers.openai.com/api/docs/pricing",
         "effective_at": "2026-11-27T00:00:00Z",
         "verified_at": _PRICE_VERIFIED_AT,
@@ -109,6 +109,7 @@ def _agent_catalog(profiles: Mapping[str, ModelProfile]) -> dict[str, object]:
     return {
         "agent_id": AGENT_ID,
         "display_name": "Semantic Judge",
+        "selection_policy_revision": "configured-capabilities/v1",
         "runtime_revision": version("rag-maf-agent-runtime"),
         "modes": modes,
         "default_profile_id": SEMANTIC_REVIEW_PROFILE,
@@ -256,17 +257,32 @@ def accounting_metadata(result: InvocationResult, *, observation: ProviderObserv
         "ordinary_input_tokens": usage.ordinary_input_tokens if usage is not None else None,
         "cached_write_input_tokens": usage.cached_write_input_tokens if usage is not None else None,
         "estimate_kind": result.metadata.estimated_cost_kind,
+        "accounting": _accounting_metadata(result.metadata.accounting),
         **_wire_metadata(observation),
     }
     return {key: value for key, value in values.items() if value is not None}
 
 
-def _wire_metadata(observation: ProviderObservation) -> dict[str, int | str | None]:
+def _wire_metadata(observation: ProviderObservation) -> dict[str, JsonValue]:
     return {
         "wire_request_bytes": observation.wire_request_bytes,
         "estimated_cache_prefix_tokens": observation.estimated_cache_prefix_tokens,
         "cache_layout_revision": observation.cache_layout_revision,
+        "cache": observation.cache.model_dump(mode="json") if observation.cache is not None else None,
+        "input_measurement": observation.input_measurement.model_dump(mode="json")
+        if observation.input_measurement is not None
+        else None,
+        "quota": observation.quota.model_dump(mode="json") if observation.quota is not None else None,
     }
+
+
+def _accounting_metadata(accounting: AccountingObservation | None) -> dict[str, JsonValue] | None:
+    if accounting is None:
+        return None
+    values: dict[str, JsonValue] = accounting.model_dump(mode="json")
+    for name in ("regional_allowance", "estimated_without_cache_usd", "estimated_net_savings_usd"):
+        values[name] = _money(getattr(accounting, name))
+    return values
 
 
 def finish_call(
@@ -300,6 +316,7 @@ def finish_call(
         "estimated_cost_usd": _money(metadata.estimated_cost_usd),
         "estimated_cost_kind": metadata.estimated_cost_kind,
         "reserve_usd": _money(metadata.estimated_max_cost_usd),
+        "accounting": _accounting_metadata(metadata.accounting),
         **_wire_metadata(observation),
     }
     case_metadata = identity.case_metadata()

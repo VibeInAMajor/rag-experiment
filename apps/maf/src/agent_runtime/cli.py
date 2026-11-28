@@ -13,7 +13,14 @@ from agent_runtime.agents.semantic_judge.agent import AGENT_ID, JUDGE_MODES
 from agent_runtime.agents.structured_smoke import SMOKE_EXPECTED_OUTPUT, SMOKE_REQUEST
 from agent_runtime.composition import create_runtime
 from agent_runtime.configuration import RunPolicy, load_profiles
-from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationError, InvocationRequest, decode_json
+from agent_runtime.contracts import (
+    MAX_REQUEST_BYTES,
+    ErrorCode,
+    InvocationError,
+    InvocationRequest,
+    decode_json,
+    serialize_invocation_result,
+)
 from agent_runtime.operations import (
     accounting_metadata,
     begin_call,
@@ -40,6 +47,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--operations-catalog-to", type=Path, help="Publish the catalog to a local journal")
     parser.add_argument("--use-operations-selection", action="store_true", help="Bind a profile-less Judge request")
     parser.add_argument("--record-operations", action="store_true", help="Record this standalone Judge invocation")
+    parser.add_argument("--result-schema-version", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--cache-layout", choices=("auto", "static", "disabled", "scoped-reference"), default="auto")
+    parser.add_argument("--cache-scope", help="Opaque isolation scope for explicitly reusable public or synthetic data")
+    parser.add_argument(
+        "--allow-cache-data-reuse",
+        action="store_true",
+        help="Permit scoped public/synthetic prefix retention for 30 minutes",
+    )
     args = parser.parse_args(argv)
     if args.operations_catalog or args.operations_catalog_to is not None:
         if args.allow_external or args.smoke or args.use_operations_selection or args.record_operations:
@@ -82,6 +97,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     allow_external=args.allow_external,
                     data_classification="synthetic" if args.smoke else args.data_classification,
                     max_cost_usd=args.max_cost_usd,
+                    cache_layout=args.cache_layout,
+                    cache_scope=args.cache_scope,
+                    cache_data_reuse_allowed=args.allow_cache_data_reuse,
                 )
                 profile = profiles.get(request.profile_id)
                 mode = request.input.get("mode")
@@ -140,7 +158,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             update={"outcome": "error", "output": None, "error": InvocationError(code=ErrorCode.INVALID_OUTPUT)}
         )
 
-    sys.stdout.buffer.write(result.model_dump_json().encode("utf-8") + b"\n")
+    sys.stdout.buffer.write(
+        serialize_invocation_result(result, schema_version=args.result_schema_version).encode("utf-8") + b"\n"
+    )
     if result.error is None:
         return 0
     return 130 if result.error.code == ErrorCode.CANCELLED else 1

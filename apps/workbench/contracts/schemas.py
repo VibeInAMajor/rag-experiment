@@ -331,6 +331,7 @@ class AgentProfileDefinition(ContractModel):
 class AgentDefinition(ContractModel):
     agent_id: Identifier
     display_name: Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9 ._-]{0,79}$")]
+    selection_policy_revision: Literal["configured-capabilities/v1"] | None = None
     runtime_revision: AgentKey
     modes: list[AgentKey] = Field(min_length=1, max_length=24)
     default_profile_id: AgentKey
@@ -387,6 +388,110 @@ class AgentUsage(ContractModel):
     total_tokens: AgentCount | None = None
 
 
+class _AgentObservation(ContractModel):
+    schema_version: Literal[1] = 1
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def _integer_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Observation version must be an integer")
+        return value
+
+
+class AgentInputMeasurement(_AgentObservation):
+    """Redacted serialized component measurements, never billed token counts."""
+
+    wire_bytes: AgentCount
+    instructions_bytes: AgentCount
+    schema_bytes: AgentCount
+    input_bytes: AgentCount
+    reference_bytes: AgentCount | None = None
+    candidate_bytes: AgentCount | None = None
+    context_bytes: AgentCount | None = None
+    answer_bytes: AgentCount | None = None
+    control_bytes: AgentCount | None = None
+    instructions_tokens: AgentCount | None = None
+    schema_tokens: AgentCount | None = None
+    input_tokens: AgentCount | None = None
+    reference_tokens: AgentCount | None = None
+    candidate_tokens: AgentCount | None = None
+    context_tokens: AgentCount | None = None
+    answer_tokens: AgentCount | None = None
+    control_tokens: AgentCount | None = None
+    estimated_input_tokens: AgentCount | None = None
+    token_estimate_method: Literal["utf8-upper-bound/v1", "o200k_base/offline/v1"] | None = None
+    estimates_additive: Literal[False] = False
+    billable: Literal[False] = False
+
+    @field_validator("estimates_additive", "billable", mode="before")
+    @classmethod
+    def _boolean_evidence(cls, value: object) -> object:
+        if type(value) is not bool:
+            raise ValueError("Measurement evidence flags must be booleans")
+        return value
+
+
+class AgentQuotaObservation(_AgentObservation):
+    """Bounded provider-reported limits without retaining raw headers."""
+
+    source: Literal["provider_headers/v1"] = "provider_headers/v1"
+    request_limit: AgentCount | None = None
+    request_remaining: AgentCount | None = None
+    token_limit: AgentCount | None = None
+    token_remaining: AgentCount | None = None
+    reset_requests_seconds: float | None = Field(default=None, ge=0, le=86400, allow_inf_nan=False)
+    reset_tokens_seconds: float | None = Field(default=None, ge=0, le=86400, allow_inf_nan=False)
+    retry_after_seconds: float | None = Field(default=None, ge=0, le=86400, allow_inf_nan=False)
+
+
+class AgentCacheObservation(_AgentObservation):
+    """Versioned request cache policy and measured eligibility, separate from actual usage."""
+
+    policy_revision: Literal["explicit-30m/v2"] = "explicit-30m/v2"
+    policy_fingerprint: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+    requested_layout: Literal["auto", "static", "disabled", "scoped-reference"] = "auto"
+    layout_revision: Literal["no-breakpoint/v1", "static-developer/v1", "scoped-reference/v1"]
+    eligibility: Literal[
+        "disabled",
+        "static_prefix_too_short",
+        "prefix_too_short",
+        "tokenizer_unavailable",
+        "scope_required",
+        "unsupported_profile",
+        "eligible",
+    ]
+    scope_hash: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")] | None = None
+    key_hash: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")] | None = None
+    prefix_tokens: AgentCount | None = None
+    suffix_tokens: AgentCount | None = None
+    estimate_method: Literal["o200k_base/offline/v1"] | None = None
+
+
+class AgentAccountingObservation(_AgentObservation):
+    """Canonical decimal estimates retain their tariff basis and unknown coverage."""
+
+    policy_revision: Literal["usage-accounting/v2"] = "usage-accounting/v2"
+    tariff_fingerprint: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+    pricing_version: AgentKey
+    currency: Literal["USD"] = "USD"
+    regional_allowance: Annotated[str, StringConstraints(pattern=r"^(?:[1-9](?:\.[0-9]{1,18})?|10(?:\.0{1,18})?)$")]
+    cost_is_invoice: Literal[False] = False
+    estimated_without_cache_usd: AgentMoney | None = None
+    estimated_net_savings_usd: (
+        Annotated[str, StringConstraints(pattern=r"^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$")] | None
+    ) = None
+    savings_basis: Literal["exact_categories", "not_measurable"]
+    unknown_reason: Literal["missing_usage", "invalid_usage", "model_mismatch"] | None = None
+
+    @field_validator("cost_is_invoice", mode="before")
+    @classmethod
+    def _boolean_evidence(cls, value: object) -> object:
+        if type(value) is not bool:
+            raise ValueError("Invoice evidence flag must be a boolean")
+        return value
+
+
 class AgentCall(ContractModel):
     call_id: AgentKey
     case_id: AgentKey
@@ -398,9 +503,13 @@ class AgentCall(ContractModel):
     usage: AgentUsage | None = None
     estimated_cost_usd: AgentMoney | None = None
     estimated_cost_kind: Literal["exact_categories", "conservative_upper_bound"] | None = None
-    cache_layout_revision: Literal["static-developer/v1", "no-breakpoint/v1"] | None = None
+    cache_layout_revision: Literal["static-developer/v1", "no-breakpoint/v1", "scoped-reference/v1"] | None = None
     wire_request_bytes: AgentCount | None = None
     estimated_cache_prefix_tokens: AgentCount | None = None
+    cache: AgentCacheObservation | None = None
+    input_measurement: AgentInputMeasurement | None = None
+    quota: AgentQuotaObservation | None = None
+    accounting: AgentAccountingObservation | None = None
     reserve_usd: AgentMoney | None = None
 
     @field_validator("requests", mode="before")

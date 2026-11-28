@@ -2363,6 +2363,232 @@
         ],
         "title": "ActiveChunkPageResponse"
       },
+      "AgentAccountingObservation": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "policy_revision": {
+            "type": "string",
+            "const": "usage-accounting/v2",
+            "title": "Policy Revision",
+            "default": "usage-accounting/v2"
+          },
+          "tariff_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Tariff Fingerprint"
+          },
+          "pricing_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Pricing Version"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD",
+            "title": "Currency",
+            "default": "USD"
+          },
+          "regional_allowance": {
+            "type": "string",
+            "pattern": "^(?:[1-9](?:\\.[0-9]{1,18})?|10(?:\\.0{1,18})?)$",
+            "title": "Regional Allowance"
+          },
+          "cost_is_invoice": {
+            "type": "boolean",
+            "const": false,
+            "title": "Cost Is Invoice",
+            "default": false
+          },
+          "estimated_without_cache_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Without Cache Usd"
+          },
+          "estimated_net_savings_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Net Savings Usd"
+          },
+          "savings_basis": {
+            "type": "string",
+            "enum": [
+              "exact_categories",
+              "not_measurable"
+            ],
+            "title": "Savings Basis"
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "missing_usage",
+                  "invalid_usage",
+                  "model_mismatch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tariff_fingerprint",
+          "pricing_version",
+          "regional_allowance",
+          "savings_basis"
+        ],
+        "title": "AgentAccountingObservation",
+        "description": "Canonical decimal estimates retain their tariff basis and unknown coverage."
+      },
+      "AgentCacheObservation": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "policy_revision": {
+            "type": "string",
+            "const": "explicit-30m/v2",
+            "title": "Policy Revision",
+            "default": "explicit-30m/v2"
+          },
+          "policy_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Policy Fingerprint"
+          },
+          "requested_layout": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "static",
+              "disabled",
+              "scoped-reference"
+            ],
+            "title": "Requested Layout",
+            "default": "auto"
+          },
+          "layout_revision": {
+            "type": "string",
+            "enum": [
+              "no-breakpoint/v1",
+              "static-developer/v1",
+              "scoped-reference/v1"
+            ],
+            "title": "Layout Revision"
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "static_prefix_too_short",
+              "prefix_too_short",
+              "tokenizer_unavailable",
+              "scope_required",
+              "unsupported_profile",
+              "eligible"
+            ],
+            "title": "Eligibility"
+          },
+          "scope_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Hash"
+          },
+          "key_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Hash"
+          },
+          "prefix_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefix Tokens"
+          },
+          "suffix_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suffix Tokens"
+          },
+          "estimate_method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "o200k_base/offline/v1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Method"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policy_fingerprint",
+          "layout_revision",
+          "eligibility"
+        ],
+        "title": "AgentCacheObservation",
+        "description": "Versioned request cache policy and measured eligibility, separate from actual usage."
+      },
       "AgentCall": {
         "properties": {
           "call_id": {
@@ -2482,7 +2708,8 @@
                 "type": "string",
                 "enum": [
                   "static-developer/v1",
-                  "no-breakpoint/v1"
+                  "no-breakpoint/v1",
+                  "scoped-reference/v1"
                 ]
               },
               {
@@ -2516,6 +2743,46 @@
               }
             ],
             "title": "Estimated Cache Prefix Tokens"
+          },
+          "cache": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentCacheObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_measurement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentInputMeasurement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentQuotaObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accounting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentAccountingObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reserve_usd": {
             "anyOf": [
@@ -2980,6 +3247,259 @@
         ],
         "title": "AgentEvent"
       },
+      "AgentInputMeasurement": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "wire_bytes": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Wire Bytes"
+          },
+          "instructions_bytes": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Instructions Bytes"
+          },
+          "schema_bytes": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Schema Bytes"
+          },
+          "input_bytes": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Input Bytes"
+          },
+          "reference_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Bytes"
+          },
+          "candidate_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Bytes"
+          },
+          "context_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Bytes"
+          },
+          "answer_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Bytes"
+          },
+          "control_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Bytes"
+          },
+          "instructions_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions Tokens"
+          },
+          "schema_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema Tokens"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "reference_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Tokens"
+          },
+          "candidate_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Tokens"
+          },
+          "context_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Tokens"
+          },
+          "answer_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Tokens"
+          },
+          "control_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Tokens"
+          },
+          "estimated_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Input Tokens"
+          },
+          "token_estimate_method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "utf8-upper-bound/v1",
+                  "o200k_base/offline/v1"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Estimate Method"
+          },
+          "estimates_additive": {
+            "type": "boolean",
+            "const": false,
+            "title": "Estimates Additive",
+            "default": false
+          },
+          "billable": {
+            "type": "boolean",
+            "const": false,
+            "title": "Billable",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "wire_bytes",
+          "instructions_bytes",
+          "schema_bytes",
+          "input_bytes"
+        ],
+        "title": "AgentInputMeasurement",
+        "description": "Redacted serialized component measurements, never billed token counts."
+      },
       "AgentItem": {
         "properties": {
           "agent_id": {
@@ -2991,6 +3511,18 @@
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9 ._-]{0,79}$",
             "title": "Display Name"
+          },
+          "selection_policy_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "configured-capabilities/v1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selection Policy Revision"
           },
           "runtime_revision": {
             "type": "string",
@@ -3268,6 +3800,117 @@
           "state"
         ],
         "title": "AgentQualification"
+      },
+      "AgentQuotaObservation": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "provider_headers/v1",
+            "title": "Source",
+            "default": "provider_headers/v1"
+          },
+          "request_limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Limit"
+          },
+          "request_remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Remaining"
+          },
+          "token_limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Limit"
+          },
+          "token_remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Remaining"
+          },
+          "reset_requests_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reset Requests Seconds"
+          },
+          "reset_tokens_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reset Tokens Seconds"
+          },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AgentQuotaObservation",
+        "description": "Bounded provider-reported limits without retaining raw headers."
       },
       "AgentRunDetail": {
         "properties": {

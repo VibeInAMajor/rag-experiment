@@ -3,6 +3,8 @@
 import json
 import re
 from collections.abc import Callable
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 
 import httpx2
 from agent_framework import Agent, Content, Message
@@ -12,9 +14,10 @@ from agent_framework.openai import OpenAIChatClient, OpenAIChatOptions
 from openai import APITimeoutError, AsyncOpenAI
 from pydantic import BaseModel
 
-from agent_runtime.adapters.prompt_cache import StaticPromptCache, select_static_prompt_cache
+from agent_runtime.adapters.input_measurement import measure_input
+from agent_runtime.adapters.prompt_cache import StaticPromptCache, select_prompt_cache
 from agent_runtime.configuration import CACHE_MODE, CACHE_TTL, ModelProfile
-from agent_runtime.contracts import ErrorCode, Usage, decode_json
+from agent_runtime.contracts import ErrorCode, QuotaObservation, Usage, decode_json
 from agent_runtime.runtime import FailureStage, ProviderObservation, RuntimeFailure
 
 _BASE_URL = "https://api.openai.com/v1"
@@ -57,7 +60,13 @@ class MafOpenAIRuntime:
             "service_tier": "default",
             "prompt_cache_options": {"mode": CACHE_MODE, "ttl": CACHE_TTL},
         }
-        cache = select_static_prompt_cache(profile=profile, instructions=instructions, response_format=response_format)
+        cache = select_prompt_cache(
+            profile=profile,
+            instructions=instructions,
+            response_format=response_format,
+            input_json=input_json,
+            policy=observation.cache_policy,
+        )
         if cache.key is not None:
             options["prompt_cache_key"] = cache.key
         try:
@@ -102,7 +111,20 @@ class MafOpenAIRuntime:
                     rubric = Content.from_text(
                         instructions, additional_properties={"core": {"prompt_cache_breakpoint": _CACHE_BREAKPOINT}}
                     )
-                    messages = [Message(role="developer", contents=[rubric]), Message(role="user", contents=input_json)]
+                    if cache.user_prefix is not None and cache.user_suffix is not None:
+                        user = Message(
+                            role="user",
+                            contents=[
+                                Content.from_text(
+                                    cache.user_prefix,
+                                    additional_properties={"core": {"prompt_cache_breakpoint": _CACHE_BREAKPOINT}},
+                                ),
+                                Content.from_text(cache.user_suffix),
+                            ],
+                        )
+                    else:
+                        user = Message(role="user", contents=input_json)
+                    messages = [Message(role="developer", contents=[rubric]), user]
                     agent = Agent(client=client)
                     response = await agent.run(messages, options=options)
                 output = response.text
@@ -158,6 +180,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         try:
             correlation_id = _safe_metadata(response.headers.get("x-request-id"), _REQUEST_ID, self._api_key)
             self._observation.correlation_id = correlation_id
+            self._observation.quota = _reported_quota(response.headers)
             if response.status_code == 429:
                 raise RuntimeFailure(ErrorCode.RATE_LIMITED)
             body = await _read_bounded(response, limit=self._profile.max_response_bytes)
@@ -173,6 +196,17 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
 
     def _guarded_request(self, request: httpx2.Request) -> httpx2.Request:
         if self._observation.requests or request.method != "POST" or request.url != _RESPONSES_URL:
+            raise RuntimeFailure(ErrorCode.PRIVACY_POLICY)
+        if self._api_key in self._input_json or self._api_key in self._instructions:
+            raise RuntimeFailure(ErrorCode.PRIVACY_POLICY)
+        current_cache = select_prompt_cache(
+            profile=self._profile,
+            instructions=self._instructions,
+            response_format=self._response_format,
+            input_json=self._input_json,
+            policy=self._observation.cache_policy,
+        )
+        if current_cache != self._cache:
             raise RuntimeFailure(ErrorCode.PRIVACY_POLICY)
         payload = _decode_object(request.content, error=ErrorCode.PRIVACY_POLICY)
         # MAF requests encrypted reasoning for stateless replay, which this one-shot agent never uses.
@@ -196,6 +230,16 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             required["instructions"] = self._instructions
         else:
             required["prompt_cache_key"] = self._cache.key
+            user_content: list[dict[str, object]] = [{"type": "input_text", "text": self._input_json}]
+            if self._cache.user_prefix is not None and self._cache.user_suffix is not None:
+                user_content = [
+                    {
+                        "type": "input_text",
+                        "text": self._cache.user_prefix,
+                        "prompt_cache_breakpoint": _CACHE_BREAKPOINT,
+                    },
+                    {"type": "input_text", "text": self._cache.user_suffix},
+                ]
             required["input"] = [
                 {
                     "type": "message",
@@ -204,7 +248,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
                         {"type": "input_text", "text": self._instructions, "prompt_cache_breakpoint": _CACHE_BREAKPOINT}
                     ],
                 },
-                {"type": "message", "role": "user", "content": [{"type": "input_text", "text": self._input_json}]},
+                {"type": "message", "role": "user", "content": user_content},
             ]
         if (
             payload != required
@@ -213,11 +257,18 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         ):
             raise RuntimeFailure(ErrorCode.PRIVACY_POLICY)
         encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
-        if len(encoded) > self._profile.max_input_tokens:
-            raise RuntimeFailure(ErrorCode.INVALID_INPUT)
         self._observation.wire_request_bytes = len(encoded)
         self._observation.estimated_cache_prefix_tokens = self._cache.estimated_prefix_tokens
         self._observation.cache_layout_revision = self._cache.revision
+        self._observation.cache = self._cache.observation
+        self._observation.input_measurement = measure_input(
+            payload=payload,
+            wire=encoded,
+            instructions=self._instructions,
+            input_json=self._input_json,
+        )
+        if len(encoded) > self._profile.max_input_tokens:
+            raise RuntimeFailure(ErrorCode.INVALID_INPUT)
         # The SDK also reads OPENAI_CUSTOM_HEADERS. Construct the wire headers explicitly.
         headers = {
             "Accept": "application/json",
@@ -307,6 +358,61 @@ def _safe_metadata(value: object, pattern: re.Pattern[str], secret: str) -> str 
     return None
 
 
+def _header_count(value: str | None) -> int | None:
+    if value is None or len(value) > 16 or re.fullmatch(r"[0-9]+", value) is None:
+        return None
+    count = int(value)
+    return count if count <= 2**53 - 1 else None
+
+
+def _reset_seconds(value: str | None) -> float | None:
+    if value is None or not 1 <= len(value) <= 64:
+        return None
+    parts = re.findall(r"([0-9]+(?:\.[0-9]+)?)(ms|s|m|h)", value)
+    if not parts or "".join(number + unit for number, unit in parts) != value:
+        return None
+    units = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001}
+    if len({unit for _number, unit in parts}) != len(parts):
+        return None
+    seconds = sum(float(number) * units[unit] for number, unit in parts)
+    return seconds if 0 <= seconds <= 86400 else None
+
+
+def _retry_after(value: str | None) -> float | None:
+    if value is None or not 1 <= len(value) <= 80:
+        return None
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        seconds = float(value)
+    else:
+        try:
+            date = parsedate_to_datetime(value)
+            if date.tzinfo is None:
+                return None
+            seconds = max(0.0, (date - datetime.now(UTC)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return seconds if 0 <= seconds <= 86400 else None
+
+
+def _reported_quota(headers: httpx2.Headers) -> QuotaObservation | None:
+    values: dict[str, int | float | None] = {
+        "request_limit": _header_count(headers.get("x-ratelimit-limit-requests")),
+        "request_remaining": _header_count(headers.get("x-ratelimit-remaining-requests")),
+        "token_limit": _header_count(headers.get("x-ratelimit-limit-tokens")),
+        "token_remaining": _header_count(headers.get("x-ratelimit-remaining-tokens")),
+        "reset_requests_seconds": _reset_seconds(headers.get("x-ratelimit-reset-requests")),
+        "reset_tokens_seconds": _reset_seconds(headers.get("x-ratelimit-reset-tokens")),
+        "retry_after_seconds": _retry_after(headers.get("retry-after")),
+    }
+    for name in ("request", "token"):
+        limit, remaining = values[f"{name}_limit"], values[f"{name}_remaining"]
+        if limit is not None and remaining is not None and remaining > limit:
+            values[f"{name}_remaining"] = None
+    if all(value is None for value in values.values()):
+        return None
+    return QuotaObservation.model_validate({key: value for key, value in values.items() if value is not None})
+
+
 def _mapping(value: object) -> dict[str, object]:
     return value if isinstance(value, dict) else {}
 
@@ -327,10 +433,20 @@ def _reported_usage(value: object) -> Usage | None:
     ttl_details = _mapping(details.get("cache_write_tokens_details"))
     # The exact request guard permits only 30-minute writes. An unexpected TTL has no bound tariff here.
     if ttl_details and (
-        _token_count(ttl_details.get("ttl_12h_tokens")) != 0 or _token_count(ttl_details.get("ttl_30m_tokens")) != write
+        set(ttl_details) - {"ttl_12h_tokens", "ttl_30m_tokens"}
+        or _token_count(ttl_details.get("ttl_12h_tokens")) != 0
+        or _token_count(ttl_details.get("ttl_30m_tokens")) != write
     ):
         invalid_cache_accounting = True
-    reasoning = _token_count(_mapping(value.get("output_tokens_details")).get("reasoning_tokens"))
+    if details.get("cache_write_tokens_details") is not None and not isinstance(
+        details["cache_write_tokens_details"], dict
+    ):
+        invalid_cache_accounting = True
+    raw_reasoning = _mapping(value.get("output_tokens_details")).get("reasoning_tokens")
+    reasoning = _token_count(raw_reasoning)
+    invalid_reasoning = raw_reasoning is not None and (
+        reasoning is None or output_tokens is None or reasoning > output_tokens
+    )
     return Usage(
         input_tokens=input_tokens,
         output_tokens=output_tokens,
@@ -340,6 +456,7 @@ def _reported_usage(value: object) -> Usage | None:
         cached_input_tokens=read if input_tokens is not None and not invalid_cache_accounting else None,
         cached_write_input_tokens=write if input_tokens is not None and not invalid_cache_accounting else None,
         invalid_cache_accounting=invalid_cache_accounting,
+        invalid_reasoning_accounting=invalid_reasoning,
     )
 
 

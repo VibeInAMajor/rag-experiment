@@ -22,6 +22,55 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MAX_BATCH_SPANS = 256
 _MAX_BATCH_BYTES = 1024 * 1024
 _MAX_RESPONSE_BYTES = 16 * 1024
+_CACHE_FIELDS = (
+    "schema_version",
+    "policy_revision",
+    "policy_fingerprint",
+    "requested_layout",
+    "layout_revision",
+    "eligibility",
+    "scope_hash",
+    "key_hash",
+    "prefix_tokens",
+    "suffix_tokens",
+    "estimate_method",
+)
+_MEASUREMENT_FIELDS = (
+    "schema_version",
+    "wire_bytes",
+    "estimated_input_tokens",
+    "token_estimate_method",
+    "estimates_additive",
+    "billable",
+    *(
+        f"{component}_{unit}"
+        for component in ("instructions", "schema", "input", "reference", "candidate", "context", "answer", "control")
+        for unit in ("bytes", "tokens")
+    ),
+)
+_QUOTA_FIELDS = (
+    "schema_version",
+    "source",
+    "request_limit",
+    "request_remaining",
+    "token_limit",
+    "token_remaining",
+    "reset_requests_seconds",
+    "reset_tokens_seconds",
+    "retry_after_seconds",
+)
+_ACCOUNTING_FIELDS = (
+    "schema_version",
+    "policy_revision",
+    "tariff_fingerprint",
+    "currency",
+    "regional_allowance",
+    "cost_is_invoice",
+    "estimated_without_cache_usd",
+    "estimated_net_savings_usd",
+    "savings_basis",
+    "unknown_reason",
+)
 _QUEUE_ACK_FIELDS = frozenset(
     {
         "name",
@@ -61,17 +110,19 @@ def _nanoseconds(timestamp: str) -> int:
     return value
 
 
-def _attribute(key: str, value: str | int | bool) -> dict[str, object]:
+def _attribute(key: str, value: str | int | float | bool) -> dict[str, object]:
     if isinstance(value, bool):
         encoded: dict[str, object] = {"boolValue": value}
     elif isinstance(value, int):
         encoded = {"intValue": str(value)}
+    elif isinstance(value, float):
+        encoded = {"doubleValue": value}
     else:
         encoded = {"stringValue": value}
     return {"key": key, "value": encoded}
 
 
-def _metadata(values: Mapping[str, str | int | bool | None], *, prefix: str) -> list[dict[str, object]]:
+def _metadata(values: Mapping[str, str | int | float | bool | None], *, prefix: str) -> list[dict[str, object]]:
     return [_attribute(prefix + key, value) for key, value in values.items() if value is not None]
 
 
@@ -109,7 +160,7 @@ def _span(
     started: int,
     finished: int,
     status: str | None,
-    metadata: Mapping[str, str | int | bool | None],
+    metadata: Mapping[str, str | int | float | bool | None],
     root: bool = False,
 ) -> dict[str, object]:
     if started > finished:
@@ -133,8 +184,8 @@ def _span(
     return result
 
 
-def _event_metadata(event: AgentEvent) -> dict[str, str | int | bool | None]:
-    values: dict[str, str | int | bool | None] = {
+def _event_metadata(event: AgentEvent) -> dict[str, str | int | float | bool | None]:
+    values: dict[str, str | int | float | bool | None] = {
         "kind": event.kind,
         "sequence": event.sequence,
         "status": event.status,
@@ -152,8 +203,8 @@ def _event_metadata(event: AgentEvent) -> dict[str, str | int | bool | None]:
     return values
 
 
-def _call_metadata(call: AgentCall) -> dict[str, str | int | bool | None]:
-    metadata: dict[str, str | int | bool | None] = {
+def _call_metadata(call: AgentCall) -> dict[str, str | int | float | bool | None]:
+    metadata: dict[str, str | int | float | bool | None] = {
         "call_id_hash": _digest("call_id", call.call_id),
         "case_id_hash": _digest("case_id", call.case_id),
         "requests": call.requests,
@@ -171,6 +222,21 @@ def _call_metadata(call: AgentCall) -> dict[str, str | int | bool | None]:
         metadata["provider_request_id_hash"] = _digest("provider_request_id", call.provider_request_id)
     if call.usage is not None:
         metadata.update({f"usage_{key}": value for key, value in call.usage.model_dump().items()})
+    for name, observation, allowed in (
+        ("cache", call.cache, _CACHE_FIELDS),
+        ("input_measurement", call.input_measurement, _MEASUREMENT_FIELDS),
+        ("quota", call.quota, _QUOTA_FIELDS),
+        ("accounting", call.accounting, _ACCOUNTING_FIELDS),
+    ):
+        if observation is None:
+            continue
+        values = observation.model_dump(mode="json", exclude_none=True)
+        for key in allowed:
+            value = values.get(key)
+            if value is not None:
+                metadata[f"{name}_{key}"] = value
+    if call.accounting is not None:
+        metadata["accounting_pricing_version_hash"] = _digest("pricing_version", call.accounting.pricing_version)
     # Deliberately omit model/usage/cost semantic attributes: Langfuse must not infer a
     # second price or turn unknown/conservative local accounting into a known charge.
     return metadata

@@ -5,6 +5,8 @@
 
 **Status:** Runtime 0.3.3 gives both Sol profiles the same application limits and Semantic Judge modes. GPT-6.1 Sol has historical v8 live evidence from runtime 0.3.1. [Shared policy and evidence](TASK-MAF-002-semantic-judge-agent.md#shared-sol-limits-only--operator-decision)
 
+**Engineering update:** runtime 0.4.0 preserves those limits and semantic contracts, adds opt-in result schema 2 and adapter-owned scoped prompt caching, redacted wire measurement, quota observations and versioned cost/cache-efficiency evidence. Version 1 remains the default CLI result. No new model qualification or paid calls are required; actual semantic assessment and cache performance remain DATASET-002's responsibility. [Runtime controls](../../apps/maf/README.md#explicit-scoped-cache-controls)
+
 **Repository base inspected:** `482c8d980db6a06ef88532f60bf97cae002cdb0e` plus the scoped MAF implementation. Live qualification is tracked in [MAF-001](TASK-MAF-001-standalone-agent-runtime.md).
 
 ## Decision

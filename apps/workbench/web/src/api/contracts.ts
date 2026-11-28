@@ -133,6 +133,7 @@ export type AgentProfile = {
 export type AgentOperationsAgent = {
   agent_id: string;
   display_name: string;
+  selection_policy_revision?: "configured-capabilities/v1" | null;
   runtime_revision: string;
   modes: string[];
   default_profile_id: string;
@@ -176,6 +177,75 @@ export type AgentUsage = {
   output_tokens: number | null;
   reasoning_tokens: number | null;
   total_tokens: number | null;
+};
+export type AgentInputMeasurement = {
+  schema_version: 1;
+  wire_bytes: number;
+  instructions_bytes: number;
+  schema_bytes: number;
+  input_bytes: number;
+  reference_bytes: number | null;
+  candidate_bytes: number | null;
+  context_bytes: number | null;
+  answer_bytes: number | null;
+  control_bytes: number | null;
+  instructions_tokens: number | null;
+  schema_tokens: number | null;
+  input_tokens: number | null;
+  reference_tokens: number | null;
+  candidate_tokens: number | null;
+  context_tokens: number | null;
+  answer_tokens: number | null;
+  control_tokens: number | null;
+  estimated_input_tokens: number | null;
+  token_estimate_method: "utf8-upper-bound/v1" | "o200k_base/offline/v1" | null;
+  estimates_additive: false;
+  billable: false;
+};
+export type AgentQuotaObservation = {
+  schema_version: 1;
+  source: "provider_headers/v1";
+  request_limit: number | null;
+  request_remaining: number | null;
+  token_limit: number | null;
+  token_remaining: number | null;
+  reset_requests_seconds: number | null;
+  reset_tokens_seconds: number | null;
+  retry_after_seconds: number | null;
+};
+export type AgentCacheObservation = {
+  schema_version: 1;
+  policy_revision: "explicit-30m/v2";
+  policy_fingerprint: string;
+  requested_layout: "auto" | "static" | "disabled" | "scoped-reference";
+  layout_revision:
+    "no-breakpoint/v1" | "static-developer/v1" | "scoped-reference/v1";
+  eligibility:
+    | "disabled"
+    | "static_prefix_too_short"
+    | "prefix_too_short"
+    | "tokenizer_unavailable"
+    | "scope_required"
+    | "unsupported_profile"
+    | "eligible";
+  scope_hash: string | null;
+  key_hash: string | null;
+  prefix_tokens: number | null;
+  suffix_tokens: number | null;
+  estimate_method: "o200k_base/offline/v1" | null;
+};
+export type AgentAccountingObservation = {
+  schema_version: 1;
+  policy_revision: "usage-accounting/v2";
+  tariff_fingerprint: string;
+  pricing_version: string;
+  currency: "USD";
+  regional_allowance: string;
+  cost_is_invoice: false;
+  estimated_without_cache_usd: AgentMoney;
+  estimated_net_savings_usd: string | null;
+  savings_basis: "exact_categories" | "not_measurable";
+  unknown_reason: "missing_usage" | "invalid_usage" | "model_mismatch" | null;
 };
 type AgentCoverage = { known_calls: number; total_calls: number };
 export type AgentRun = {
@@ -280,9 +350,14 @@ export type AgentEvent = {
     estimated_cost_usd: AgentMoney;
     estimated_cost_kind?:
       "exact_categories" | "conservative_upper_bound" | null;
-    cache_layout_revision?: "static-developer/v1" | "no-breakpoint/v1" | null;
+    cache_layout_revision?:
+      "static-developer/v1" | "no-breakpoint/v1" | "scoped-reference/v1" | null;
     wire_request_bytes?: number | null;
     estimated_cache_prefix_tokens?: number | null;
+    cache?: AgentCacheObservation | null;
+    input_measurement?: AgentInputMeasurement | null;
+    quota?: AgentQuotaObservation | null;
+    accounting?: AgentAccountingObservation | null;
     reserve_usd: AgentMoney;
   } | null;
 };

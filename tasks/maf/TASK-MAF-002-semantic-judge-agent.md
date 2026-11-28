@@ -3,7 +3,7 @@
 **Created:** 2026-11-27  
 **Updated:** 2026-11-28
 
-**Status:** REOPENED — finish the deferred Enterprise reuse: effective prompt caching, full token/cost accounting, wire measurement and safe diagnostics. Shared Sol caps are implemented in 0.3.3; no repeated paid model qualification or pilot replay is required. Actual effectiveness is measured in DATASET-002.
+**Status:** COMPLETE — engineering scope delivered in runtime 0.4.0: scoped prompt caching, token/cost accounting, redacted wire measurement, safe quota/diagnostics and versioned consumer compatibility. No repeated paid qualification or pilot replay. Actual cache effectiveness and new source-grounded judgments remain DATASET-002-owned.
 
 **Priority:** P0  
 **Dependencies:** [MAF-001](TASK-MAF-001-standalone-agent-runtime.md)  
@@ -331,13 +331,21 @@ The 0.3.2 candidate changes the existing `semantic-review` profile ceiling, the 
 
 ## M. Acceptance Criteria
 
+### Current revision audit and engineering decisions — 2026-11-28
+
+Inspected `5504e5eaa371d19a8c20b8680455ced612fac6c9` with a clean working tree. The user requested implementation with collaborating agents. Historical selection-gate findings are **resolved**: MAF exports configured-capability eligibility and Workbench no longer requires a paid qualification PASS. Shared Sol limits, cached-write parsing, conservative/exact accounting and the safe journal exist; retain their owners and verify rather than repeat those changes.
+
+**Open:** a versioned extended result envelope, redacted post-SDK component measurement, bounded quota/retry observations, complete propagation/coverage summaries, and scoped reusable-input cache controls. Current static rubric prefixes measure only 286–451 estimated tokens, below the declared 1,024 threshold; the current static-only cache path therefore falls back honestly rather than demonstrating effective reuse. Implement opt-in scoped-reference framing with exact user-JSON reconstruction, preserving developer/user trust boundaries, while keeping a no-cache rollback and no padding.
+
+Keep default CLI result schema 1 unchanged. Add an explicit result-schema-2 projection for the extended neutral metadata; the existing DATASET-002 caller already supports explicitly pinned result versions and cache metadata. Preserve old JSONL and checkpoints; do not modify protected dataset artifacts. Add a versioned configured-capability selection policy marker without changing entitlement or manufacturing model evidence. Native SDK/cache fields stay adapter-owned. A standalone pinned tokenizer may estimate an approved prefix from locally available assets; unavailable assets produce an explicit fallback without downloading or inventing provider counts. No paid or live-provider verification is part of this engineering delivery.
+
 - [x] Shared Sol limits and four-mode allowlist implemented and offline verified; preserve previous historical v8 calibration and pilot records.
-- [ ] Both registered Sol profiles can be selected without a paid model-PASS gate; shared caps, configured capabilities, model-specific tariffs, egress and budgets remain enforced. Old catalogs/records decode compatibly; no invented historical qualification.
-- [ ] Explicit stable prompt caching and scoped routing identity implemented and proven on the actual SDK mock wire; exact input, roles and source data preserved, no hidden state or duplicate prefix.
-- [ ] Validated ordinary/read/write/output/reasoning accounting, unknown usage handling, current per-model tariff and conservative reserve; no double-counting, no repricing history.
-- [ ] Redacted request composition and safe physical-call/diagnostic/quota metadata propagated through current CLI and journal. Versioned contracts, old-record compatibility and provider-neutral boundaries verified.
-- [ ] Cache-efficiency instrumentation delivers observed read/write counts, hit rate, coverage, elapsed time and estimated net savings when data is available. Offline test evidence required; actual effectiveness is reported in DATASET-002's useful workload, without another paid model test.
-- [ ] Focused tests and Hatch checks pass; no new mandatory provider service, duplicate evaluation runner or change to the frozen semantic rubric. All Enterprise reuse work is allocated to the owning tasks; remaining provider telemetry limitations explicitly recorded.
+- [x] Both registered Sol profiles can be selected without a paid model-PASS gate; shared caps, configured capabilities, model-specific tariffs, egress and budgets remain enforced. Old catalogs/records decode compatibly; no invented historical qualification.
+- [x] Explicit stable prompt caching and scoped routing identity implemented and proven on the actual SDK mock wire; exact input, roles and source data preserved, no hidden state or duplicate prefix.
+- [x] Validated ordinary/read/write/output/reasoning accounting, unknown usage handling, current per-model tariff and conservative reserve; no double-counting, no repricing history.
+- [x] Redacted request composition and safe physical-call/diagnostic/quota metadata propagated through current CLI and journal. Versioned contracts, old-record compatibility and provider-neutral boundaries verified.
+- [x] Cache-efficiency instrumentation delivers observed read/write counts, hit rate, coverage, elapsed time and estimated net savings when data is available. Offline test evidence required; actual effectiveness is reported in DATASET-002's useful workload, without another paid model test.
+- [x] Focused tests and Hatch checks pass; no new mandatory provider service, duplicate evaluation runner or change to the frozen semantic rubric. All Enterprise reuse work is allocated to the owning tasks; remaining provider telemetry limitations explicitly recorded.
 
 ## N. Documentation / Migration / Compatibility / Rollback
 
@@ -347,9 +355,13 @@ For this amendment version the runtime and cache layout/accounting policy indepe
 
 ## O. Mandatory Completion Checklist
 
-- [ ] Implement remaining cache, usage/pricing, wire measurement, safe diagnostic and selection-policy changes; preserve shared model limits.
-- [ ] Verify offline tests, SDK request equivalence, egress isolation, old metadata compatibility and model selection without paid qualification.
-- [ ] Coordinate versioned fields with UI-005, DATASET-002 and OPS-001. Record actual commands, files, results and limitations; do not claim measured cache efficiency before provider telemetry exists.
-- [ ] Document how DATASET-002 reports cache efficiency on real evaluation and how to disable caching safely. No 32/64-case or 46-request repeat required.
+- [x] Implement remaining cache, usage/pricing, wire measurement, safe diagnostic and selection-policy changes; preserve shared model limits.
+- [x] Verify offline tests, SDK request equivalence, egress isolation, old metadata compatibility and model selection without paid qualification.
+- [x] Coordinate versioned fields with UI-005, DATASET-002 and OPS-001. Record actual commands, files, results and limitations; do not claim measured cache efficiency before provider telemetry exists.
+- [x] Document how DATASET-002 reports cache efficiency on real evaluation and how to disable caching safely. No 32/64-case or 46-request repeat required.
 - [x] Preserve original typed Semantic Judge implementation, historical calibration and three-family pilot evidence.
-- [ ] Mark COMPLETE for the engineering scope only after its actual functional checks and handoff pass; actual semantic review and measured live efficiency belong to DATASET-002.
+- [x] Mark COMPLETE for the engineering scope only after its actual functional checks and handoff pass; actual semantic review and measured live efficiency belong to DATASET-002.
+
+### Engineering completion — 2026-11-28
+
+Runtime 0.4.0 was completed with three collaborating agents against base `5504e5eaa371d19a8c20b8680455ced612fac6c9`. The final standalone checks pass: **242 tests**, Ruff/format, strict mypy, the unchanged 32-control offline preflight and the wheel build. Workbench consumer checks pass: **71 backend tests**, backend lint/types, **438 frontend tests**, TypeScript, formatting and build. Native verified offline tokenization plus the installed SDK mock transport exercised six model/mode combinations with exact JSON reconstruction, eligible prefixes and zero provider calls. Historical default JSON v1 remains unchanged; extended JSON v2 is explicit. Source prompts, semantic schemas, frozen controls and historical reports remain untouched. [Completion evidence and DATASET-002 handoff](../evidence/maf-engineering-2026-11-28/report.md).

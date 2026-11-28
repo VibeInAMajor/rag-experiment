@@ -9,7 +9,7 @@ import httpx
 import pytest
 from filelock import FileLock
 
-from apps.workbench.agents.journal import AgentJournal
+from apps.workbench.agents.journal import AgentJournal, AgentOperationsFailure
 from apps.workbench.agents.operations import AgentOperations
 from apps.workbench.contracts.schemas import AgentEvent, AgentRunItem
 from apps.workbench.observability import agent_trace_worker
@@ -137,6 +137,84 @@ def test_one_trace_and_one_generation_survive_exact_and_semantic_replays(tmp_pat
     assert len({span["spanId"] for span in spans}) == len(spans)
     assert project_agent_trace(item, canonical) == spans
     assert _observations(project_agent_trace(item, canonical), "generation")[0]["spanId"] == generations[0]["spanId"]
+
+
+def test_unobserved_additive_metadata_preserves_legacy_span_ids_and_payload(tmp_path: Path) -> None:
+    """Missing new observations do not alter immutable historical span fingerprints."""
+    item, canonical = _projected(tmp_path, _completed_events())
+    legacy = project_agent_trace(item, canonical)
+    item, canonical = _projected(
+        tmp_path, _completed_events(cache=None, input_measurement=None, quota=None, accounting=None)
+    )
+    assert project_agent_trace(item, canonical) == legacy
+
+
+def test_new_observations_export_only_finite_validated_metadata(tmp_path: Path) -> None:
+    """Forward bounded resource evidence, hashing arbitrary pricing labels before egress."""
+    private = "customer-private-pricing-label"
+    item, canonical = _projected(
+        tmp_path,
+        _completed_events(
+            cache={
+                "schema_version": 1,
+                "policy_revision": "explicit-30m/v2",
+                "policy_fingerprint": "a" * 64,
+                "layout_revision": "scoped-reference/v1",
+                "requested_layout": "scoped-reference",
+                "eligibility": "eligible",
+                "scope_hash": "b" * 64,
+                "prefix_tokens": 1300,
+            },
+            input_measurement={
+                "schema_version": 1,
+                "wire_bytes": 1500,
+                "instructions_bytes": 200,
+                "schema_bytes": 100,
+                "input_bytes": 1000,
+                "estimated_input_tokens": 350,
+                "token_estimate_method": "utf8-upper-bound/v1",
+                "estimates_additive": False,
+                "billable": False,
+            },
+            quota={
+                "schema_version": 1,
+                "source": "provider_headers/v1",
+                "request_remaining": 7,
+                "retry_after_seconds": 2.5,
+            },
+            accounting={
+                "schema_version": 1,
+                "policy_revision": "usage-accounting/v2",
+                "tariff_fingerprint": "c" * 64,
+                "pricing_version": private,
+                "regional_allowance": "1.10",
+                "currency": "USD",
+                "cost_is_invoice": False,
+                "estimated_without_cache_usd": "0.00000220",
+                "estimated_net_savings_usd": "-0.00000055",
+                "savings_basis": "exact_categories",
+            },
+        ),
+    )
+    spans = project_agent_trace(item, canonical)
+    attrs = _attributes(_observations(spans, "generation")[0])
+    prefix = "langfuse.observation.metadata."
+    assert attrs[prefix + "cache_prefix_tokens"] == 1300
+    assert attrs[prefix + "input_measurement_wire_bytes"] == 1500
+    assert attrs[prefix + "input_measurement_billable"] is False
+    assert attrs[prefix + "quota_request_remaining"] == 7
+    assert attrs[prefix + "quota_retry_after_seconds"] == 2.5
+    assert attrs[prefix + "accounting_estimated_net_savings_usd"] == "-0.00000055"
+    assert private not in json.dumps(spans)
+    assert prefix + "accounting_pricing_version_hash" in attrs
+    assert prefix + "accounting_pricing_version" not in attrs
+
+
+@pytest.mark.parametrize("section", ["cache", "input_measurement", "quota", "accounting"])
+def test_raw_provider_extensions_cannot_enter_export_projection(tmp_path: Path, section: str) -> None:
+    """A producer cannot smuggle arbitrary dictionaries through a newly supported observation."""
+    with pytest.raises(AgentOperationsFailure, match="AGENT_RUN_UNAVAILABLE"):
+        _projected(tmp_path, _completed_events(**{section: {"raw_prompt": "private-source-sentinel"}}))
 
 
 def test_paid_failed_call_remains_a_generation_with_safe_diagnostics(tmp_path: Path) -> None:
