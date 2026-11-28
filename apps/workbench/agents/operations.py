@@ -268,7 +268,9 @@ class _RunState:
 
 
 @dataclass(frozen=True)
-class _RunProjection:
+class AgentRunProjection:
+    """Canonical accounting and replay-normalized events shared by local readers."""
+
     item: AgentRunItem
     events: tuple[AgentEvent, ...]
 
@@ -355,7 +357,8 @@ def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
     )
 
 
-def _project(events: tuple[AgentEvent, ...]) -> _RunProjection:
+def project_run_events(events: tuple[AgentEvent, ...]) -> AgentRunProjection:
+    """Validate a committed run using the operations surface's accounting rules."""
     if not events:
         raise AgentOperationsFailure("AGENT_RUN_NOT_FOUND", 404)
     first = events[0]
@@ -370,7 +373,7 @@ def _project(events: tuple[AgentEvent, ...]) -> _RunProjection:
         identity=identity, pending={}, terminal_calls={}, cases={}, reused=set(), stage=first.stage or "queued"
     )
     projected = (first, *(state.apply(event) for event in events[1:]))
-    return _RunProjection(item=_snapshot(state, projected), events=projected)
+    return AgentRunProjection(item=_snapshot(state, projected), events=projected)
 
 
 def _run_order(item: AgentRunItem) -> tuple[datetime, str]:
@@ -451,13 +454,13 @@ class AgentOperations:
         saved = self._journal.update_selection(update)
         return saved.selections[agent_id] if agent_id in saved.selections else _selection(self._agent(agent_id), saved)
 
-    def _run(self, run_id: str) -> _RunProjection:
+    def _run(self, run_id: str) -> AgentRunProjection:
         events = self._journal.events(run_id)
-        projection = _project(events)
+        projection = project_run_events(events)
         item = projection.item
         since = datetime.now(UTC) - datetime.fromisoformat(projection.events[-1].timestamp)
         if item.status in {"queued", "running"} and since > _HEARTBEAT_GRACE:
-            return _RunProjection(item=item.model_copy(update={"status": "interrupted"}), events=projection.events)
+            return AgentRunProjection(item=item.model_copy(update={"status": "interrupted"}), events=projection.events)
         return projection
 
     def _retained(self) -> list[AgentRunItem]:

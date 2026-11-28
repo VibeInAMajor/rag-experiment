@@ -7,6 +7,7 @@ import tempfile
 from collections.abc import Callable
 from contextlib import suppress
 from functools import lru_cache
+from hashlib import sha256
 from itertools import islice
 from pathlib import Path
 from typing import Literal
@@ -174,6 +175,10 @@ class AgentJournal:
             return _local_directory(root / "runs")
         except (OSError, RuntimeError):
             raise AgentOperationsFailure("AGENT_HISTORY_UNAVAILABLE") from None
+
+    def source_id(self) -> str:
+        """Bind a reader checkpoint to this local journal without storing its path."""
+        return sha256(os.path.normcase(str(self._directory())).encode("utf-8")).hexdigest()
 
     def history_available(self) -> bool:
         """Report whether the explicitly configured caller history directory is accessible."""

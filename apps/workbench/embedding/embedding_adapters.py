@@ -25,6 +25,7 @@ from apps.workbench.embedding.embedding import (
     validate_embedding_batch,
 )
 from apps.workbench.embedding.embedding_config import validate_embedding_endpoint
+from apps.workbench.observability.tracing import trace_scope, trace_stage
 
 _MAX_REQUEST_BYTES = 4_194_304
 _MAX_INFO_BYTES = 65_536
@@ -135,13 +136,27 @@ class TeiEmbeddingAdapter:
 
     async def embed(self, request: EmbeddingRequest) -> EmbeddingBatch:
         """Prepare, admit and validate one ordered batch under the request deadline."""
-        return await self._embed(request, native_probe=False)
+        with trace_scope(
+            trace_id=request.trace_id,
+            workspace_id=request.workspace_id,
+            profile_id=self._profile.profile_id,
+            profile_revision=self._profile.profile_revision,
+            model_revision=self._profile.model_revision,
+        ):
+            return await self._embed(request, native_probe=False)
 
     async def probe_native(self, request: EmbeddingRequest) -> EmbeddingBatch:
         """Compare one native TEI row during qualification using the same admission owner."""
         if len(request.items) != 1:
             raise EmbeddingError(EmbeddingErrorCode.INVALID_REQUEST)
-        return await self._embed(request, native_probe=True)
+        with trace_scope(
+            trace_id=request.trace_id,
+            workspace_id=request.workspace_id,
+            profile_id=self._profile.profile_id,
+            profile_revision=self._profile.profile_revision,
+            model_revision=self._profile.model_revision,
+        ):
+            return await self._embed(request, native_probe=True)
 
     async def _embed(self, request: EmbeddingRequest, *, native_probe: bool) -> EmbeddingBatch:
         started = time.monotonic()
@@ -196,15 +211,17 @@ class TeiEmbeddingAdapter:
         governor = self._governor
         if governor is None:
             raise EmbeddingError(EmbeddingErrorCode.NOT_QUALIFIED)
-        reservation = await governor.reserve(
-            profile_id=self._profile.profile_id,
-            profile_revision=self._profile.profile_revision,
-            deployment_id=identity.deployment_id,
-            task_kind=request.task_kind,
-            token_count=sum(item.token_count for item in prepared),
-            deadline=request.deadline,
-            workspace_id=request.workspace_id,
-        )
+        with trace_stage("embedding_reserve") as span:
+            reservation = await governor.reserve(
+                profile_id=self._profile.profile_id,
+                profile_revision=self._profile.profile_revision,
+                deployment_id=identity.deployment_id,
+                task_kind=request.task_kind,
+                token_count=sum(item.token_count for item in prepared),
+                deadline=request.deadline,
+                workspace_id=request.workspace_id,
+            )
+            span.set_counts(reserved_tokens=sum(item.token_count for item in prepared), chunk_count=len(prepared))
         sent = False
         provenance: UsageProvenance
         usage: int | None
@@ -212,36 +229,43 @@ class TeiEmbeddingAdapter:
             await governor.mark_sent(reservation)
             sent = True
             path = "/embed" if native_probe else "/v1/embeddings"
-            response = await self._request("POST", path, payload=payload, limit=_MAX_RESPONSE_BYTES)
-            if native_probe:
-                vectors, usage = self._native_response(response, prepared=prepared)
-                provenance = "tokenizer_counted_proxy"
-            else:
-                vectors, usage, provenance = self._response(response, prepared=prepared, identity=identity)
-            await self._attest()
-            batch = validate_embedding_batch(
-                self._profile,
-                request,
-                prepared,
-                vectors=vectors,
-                usage_tokens=usage,
-                usage_provenance=provenance,
-                duration_ms=(time.monotonic() - started) * 1000,
-            )
+            with trace_stage("embedding_provider") as span:
+                response = await self._request("POST", path, payload=payload, limit=_MAX_RESPONSE_BYTES)
+                if native_probe:
+                    vectors, usage = self._native_response(response, prepared=prepared)
+                    provenance = "tokenizer_counted_proxy"
+                else:
+                    vectors, usage, provenance = self._response(response, prepared=prepared, identity=identity)
+                await self._attest()
+                batch = validate_embedding_batch(
+                    self._profile,
+                    request,
+                    prepared,
+                    vectors=vectors,
+                    usage_tokens=usage,
+                    usage_provenance=provenance,
+                    duration_ms=(time.monotonic() - started) * 1000,
+                )
+                span.set_counts(token_count=usage, token_provenance=provenance, chunk_count=len(prepared))
         except asyncio.CancelledError:
-            await governor.finish(reservation, outcome="cancelled", usage_tokens=None, usage_provenance="unknown")
+            with trace_stage("embedding_finish") as span:
+                span.set_status("cancelled", error_code="CANCELLED")
+                await governor.finish(reservation, outcome="cancelled", usage_tokens=None, usage_provenance="unknown")
             raise
         except BaseException as error:
             code = error.code if isinstance(error, EmbeddingError) else None
-            await governor.finish(
-                reservation,
-                outcome="failed" if not sent or code == EmbeddingErrorCode.RATE_LIMITED else "ambiguous",
-                usage_tokens=None,
-                usage_provenance="unknown",
-                error_code=code,
-            )
+            with trace_stage("embedding_finish") as span:
+                span.set_status("error", error_code="INCOMPLETE")
+                await governor.finish(
+                    reservation,
+                    outcome="failed" if not sent or code == EmbeddingErrorCode.RATE_LIMITED else "ambiguous",
+                    usage_tokens=None,
+                    usage_provenance="unknown",
+                    error_code=code,
+                )
             raise
-        await governor.finish(reservation, outcome="success", usage_tokens=usage, usage_provenance=provenance)
+        with trace_stage("embedding_finish"):
+            await governor.finish(reservation, outcome="success", usage_tokens=usage, usage_provenance=provenance)
         return batch
 
     def _native_response(

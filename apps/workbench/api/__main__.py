@@ -19,7 +19,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     server = uvicorn.Server(
         uvicorn.Config(
-            "apps.workbench.api.application:create_app",
+            "apps.workbench.api.runtime:create_runtime_app",
             factory=True,
             host=settings.host,
             port=settings.port,

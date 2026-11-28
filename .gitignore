@@ -300,6 +300,7 @@ tasks/evidence/dense-2026-11-24/*
 # Local RAG quality experiments: code, datasets, traces and temporary tests.
 .local/evaluation-holdout/
 .local/workbench-agent-operations*/
+.local/workbench-observability.json
 !tasks/evidence/dataset-2026-11-24/
 tasks/evidence/dataset-2026-11-24/*
 !tasks/evidence/dataset-2026-11-24/report.md
@@ -327,3 +328,9 @@ tasks/evidence/agent-operations-qualification/*
 !tasks/evidence/reranker-2026-11-28/
 tasks/evidence/reranker-2026-11-28/*
 !tasks/evidence/reranker-2026-11-28/report.md
+!tasks/evidence/agent-trace-export-2026-11-28/
+tasks/evidence/agent-trace-export-2026-11-28/*
+!tasks/evidence/agent-trace-export-2026-11-28/report.md
+!tasks/evidence/runtime-langfuse-2026-11-28/
+tasks/evidence/runtime-langfuse-2026-11-28/*
+!tasks/evidence/runtime-langfuse-2026-11-28/report.md

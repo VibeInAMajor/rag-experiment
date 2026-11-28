@@ -1,0 +1,15 @@
+---
+features:
+  - |
+    Workbench can export measured HTTP, search, Haystack, PostgreSQL, ingestion
+    and embedding stages through a bounded background recorder to an approved
+    Langfuse collector. Local tracing and readiness work independently of the
+    collector. The local launcher reuses services and supports ``-RestartApi``
+    to apply collector settings without rebuilding the frontend.
+  - |
+    Workbench operators can opt into ``hatch run workbench-api:agent-traces`` to
+    mirror completed local agent journal runs to an explicitly configured
+    Langfuse OTLP collector. The independent process exports metadata without
+    prompts or outputs and resumes acknowledged batches using a local cursor.
+    Export remains disabled by default and does not affect agent calls, local
+    accounting, the Agents view or API readiness.

@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from time import monotonic
 from typing import Protocol
+from uuid import uuid4
 
 from pydantic import Field
 
@@ -21,6 +22,7 @@ from apps.workbench.embedding.embedding import (
     validate_embedding_batch,
 )
 from apps.workbench.embedding.embedding_jobs import EmbeddingPersistencePort
+from apps.workbench.observability.tracing import current_trace_context, trace_stage
 from apps.workbench.persistence.models import (
     CorpusNotReady,
     CorpusSnapshot,
@@ -94,6 +96,7 @@ class QueryEmbedder:
     ) -> dict[str, QueryEmbedding]:
         """Validate identity, transformed input and finite normalized dimensions before SQL."""
         started, started_at = monotonic(), _now()
+        inherited = current_trace_context()
         request = EmbeddingRequest(
             profile_id=self._profile.profile_id,
             profile_revision=self._profile.profile_revision,
@@ -101,22 +104,32 @@ class QueryEmbedder:
             items=(EmbeddingItem(item_id="query", text=query, input_hash=hashlib.sha256(query.encode()).hexdigest()),),
             deadline=started + self._profile.timeout_seconds,
             workspace_id=context.workspace_id,
-            trace_id=context.trace_id or "dense-query",
+            trace_id=context.trace_id or (inherited.trace_id if inherited is not None else uuid4().hex),
         )
         prepared = prepare_embedding_request(self._profile, request, self._counter)
-        output = await self._embedding.embed(request)
-        checked = validate_embedding_batch(
-            self._profile,
-            request,
-            prepared,
-            vectors=output.vectors,
-            usage_tokens=output.usage_tokens,
-            usage_provenance=output.usage_provenance,
-            duration_ms=output.duration_ms,
-        )
-        # Provider-neutral ports are untrusted too: validate the full identity and exact transformed input.
-        if output != checked:
-            raise EmbeddingError(EmbeddingErrorCode.INVALID_RESPONSE)
+        with trace_stage(
+            "query_embedding",
+            trace_id=context.trace_id,
+            workspace_id=context.workspace_id,
+            profile_id=self._profile.profile_id,
+            profile_revision=self._profile.profile_revision,
+            index_generation=corpus.index_generation_id,
+            model_revision=self._profile.model_revision,
+        ) as span:
+            output = await self._embedding.embed(request)
+            checked = validate_embedding_batch(
+                self._profile,
+                request,
+                prepared,
+                vectors=output.vectors,
+                usage_tokens=output.usage_tokens,
+                usage_provenance=output.usage_provenance,
+                duration_ms=output.duration_ms,
+            )
+            # Provider-neutral ports must preserve the exact transformed-input contract too.
+            if output != checked:
+                raise EmbeddingError(EmbeddingErrorCode.INVALID_RESPONSE)
+            span.set_counts(token_count=checked.usage_tokens, token_provenance=checked.usage_provenance)
         timing = StageTiming(
             stage="query_embedding",
             duration_ms=(monotonic() - started) * 1000,
@@ -160,22 +173,31 @@ class PostgresDenseRetriever:
         if query_embedding.index_generation_id is None:
             raise CorpusNotReady("Dense retrieval requires a persisted generation.")
         started, started_at = monotonic(), _now()
-        snapshot = await self._repository.vector_search_snapshot(
-            context,
-            embedding=list(query_embedding.vector),
-            embedding_profile=self._profile,
-            expected_index_generation=query_embedding.index_generation_id,
-            profile_fence=self._rollout,
-            profile_definition=self._definition,
-            top_k=top_k,
-        )
-        if (
-            snapshot.embedding_profile_fingerprint != self._profile.fingerprint
-            or snapshot.embedding_profile_revision != self._profile.profile_revision
-            or snapshot.index_generation_id != query_embedding.index_generation_id
-            or snapshot.corpus_revision != query_embedding.corpus_revision
-        ):
-            raise CorpusNotReady("Dense snapshot provenance changed.")
+        with trace_stage(
+            "vector_retrieval",
+            trace_id=context.trace_id,
+            workspace_id=context.workspace_id,
+            profile_id=self._definition.profile_id,
+            profile_revision=self._definition.profile_revision,
+            index_generation=query_embedding.index_generation_id,
+        ) as span:
+            snapshot = await self._repository.vector_search_snapshot(
+                context,
+                embedding=list(query_embedding.vector),
+                embedding_profile=self._profile,
+                expected_index_generation=query_embedding.index_generation_id,
+                profile_fence=self._rollout,
+                profile_definition=self._definition,
+                top_k=top_k,
+            )
+            if (
+                snapshot.embedding_profile_fingerprint != self._profile.fingerprint
+                or snapshot.embedding_profile_revision != self._profile.profile_revision
+                or snapshot.index_generation_id != query_embedding.index_generation_id
+                or snapshot.corpus_revision != query_embedding.corpus_revision
+            ):
+                raise CorpusNotReady("Dense snapshot provenance changed.")
+            span.set_counts(chunk_count=len(snapshot.hits))
         return {
             "snapshot": DenseSearchResult(
                 **snapshot.model_dump(),
@@ -283,13 +305,21 @@ class DenseService:
         )
         pipeline.connect("query_embedder.query_embedding", "retriever.query_embedding")
         try:
-            output = await pipeline.run_async(
-                data={
-                    "query_embedder": {"context": context, "query": query.strip(), "corpus": corpus},
-                    "retriever": {"context": context, "top_k": top_k},
-                },
-                concurrency_limit=1,
-            )
+            with trace_stage(
+                "haystack_pipeline",
+                trace_id=context.trace_id,
+                workspace_id=context.workspace_id,
+                profile_id=definition.profile_id,
+                profile_revision=definition.profile_revision,
+                index_generation=corpus.index_generation_id,
+            ):
+                output = await pipeline.run_async(
+                    data={
+                        "query_embedder": {"context": context, "query": query.strip(), "corpus": corpus},
+                        "retriever": {"context": context, "top_k": top_k},
+                    },
+                    concurrency_limit=1,
+                )
         except PipelineRuntimeError as error:
             if isinstance(error.__cause__, (PersistenceError, EmbeddingError)):
                 raise error.__cause__ from None

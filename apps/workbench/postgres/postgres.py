@@ -18,6 +18,7 @@ from psycopg_pool import AsyncConnectionPool, PoolClosed, PoolTimeout
 from pydantic import ValidationError
 
 from apps.workbench.embedding.embedding import EmbeddingProfile
+from apps.workbench.observability.tracing import trace_stage
 from apps.workbench.persistence.models import (
     ActiveChunkPage,
     Chunk,
@@ -160,18 +161,21 @@ class PostgresPersistence(PostgresEmbeddingMixin):
         started = monotonic()
         outcome = "interrupted"
         try:
-            async with self._pool.connection(timeout=self._timeout) as connection, connection.transaction():
-                if repeatable_read:
-                    await connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-                await self._check_role(connection)
-                await connection.execute("SELECT set_config('workbench.workspace_id',%s,true)", (context.workspace_id,))
-                await connection.execute(
-                    "SELECT set_config('statement_timeout',%s,true)", (str(self._statement_timeout_ms),)
-                )
-                await connection.execute(
-                    "SELECT set_config('lock_timeout',%s,true)", (str(self._statement_timeout_ms),)
-                )
-                yield connection
+            with trace_stage("sql", trace_id=context.trace_id, workspace_id=context.workspace_id):
+                async with self._pool.connection(timeout=self._timeout) as connection, connection.transaction():
+                    if repeatable_read:
+                        await connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                    await self._check_role(connection)
+                    await connection.execute(
+                        "SELECT set_config('workbench.workspace_id',%s,true)", (context.workspace_id,)
+                    )
+                    await connection.execute(
+                        "SELECT set_config('statement_timeout',%s,true)", (str(self._statement_timeout_ms),)
+                    )
+                    await connection.execute(
+                        "SELECT set_config('lock_timeout',%s,true)", (str(self._statement_timeout_ms),)
+                    )
+                    yield connection
             outcome = "success"
         except (errors.UndefinedTable, errors.UndefinedColumn, errors.UndefinedObject):
             outcome = "schema_incompatible"

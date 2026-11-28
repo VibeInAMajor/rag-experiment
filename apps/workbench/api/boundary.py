@@ -16,6 +16,7 @@ from apps.workbench.configuration.config import ApiSettings
 from apps.workbench.contracts.schemas import ApiError, ErrorResponse, Meta
 from apps.workbench.ingestion.upload_policy import upload_request_byte_limit
 from apps.workbench.observability.events import log_event
+from apps.workbench.observability.tracing import StageError, StageSpan, TraceRecorder, trace_stage
 
 _ORIGIN = b"origin"
 _HOST = b"host"
@@ -130,10 +131,31 @@ def _reject_constant(_value: str) -> object:
     raise ValueError("Invalid JSON numeric constant")
 
 
+def _http_trace_outcome(span: StageSpan, status: int) -> None:
+    if status == 499:
+        span.set_status("cancelled", error_code="CANCELLED")
+    elif status >= 400:
+        code: StageError = (
+            "DENIED"
+            if status == 403
+            else "RATE_LIMITED"
+            if status == 429
+            else "TIMEOUT"
+            if status == 504
+            else "UNAVAILABLE"
+            if status == 503
+            else "INVALID_REQUEST"
+            if status < 500
+            else "INTERNAL_ERROR"
+        )
+        span.set_status("error", error_code=code)
+
+
 class RequestBoundary:
-    def __init__(self, app: ASGIApp, *, settings: ApiSettings) -> None:
+    def __init__(self, app: ASGIApp, *, settings: ApiSettings, recorder: TraceRecorder | None = None) -> None:
         self.app = app
         self.settings = settings
+        self._trace_recorder = recorder
         self._active_uploads = 0
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -168,48 +190,51 @@ class RequestBoundary:
                 message["headers"] = _correlated_headers(scope, meta, allowed_origin, list(message.get("headers", [])))
             await send(message)
 
-        try:
-            rejection = self._reject(scope, headers, origins, meta)
-            if rejection is not None:
-                await rejection(scope, tracked_receive, correlated_send)
-            elif scope["method"] == "OPTIONS" and origin is not None:
-                response = self._preflight(scope, meta)
-                await response(scope, tracked_receive, correlated_send)
-            elif scope["method"] == "POST" and _upload_path(scope):
-                await self._bounded_upload(scope, tracked_receive, correlated_send, headers, meta)
-            elif (
-                scope["method"] == "POST"
-                and (_search_path(scope) or _reveal_path(scope))
-                or scope["method"] in {"POST", "PUT", "DELETE"}
-                and _local_settings_path(scope)
-            ):
-                await self._search_request(scope, tracked_receive, correlated_send, headers, meta)
-            else:
-                await self.app(scope, tracked_receive, correlated_send)
-        except _ClientDisconnected:
-            if not transport_disconnected:
-                raise
-            # A closed transport has no response recipient; normal disconnect is not an ASGI error.
-        except Exception:
-            if response_started:
-                # Headers cannot be replaced after transport starts; avoid leaking
-                # exception details to the server's default traceback logger.
-                log_event("response_interrupted", code="INTERNAL_ERROR")
-                return
-            response = error_response(
-                meta, status=500, code="INTERNAL_ERROR", message="The service could not complete the request."
-            )
-            await response(scope, receive, correlated_send)
-        finally:
-            if transport_disconnected and not response_started:
-                response_status = 499
-            log_event(
-                "http_request",
-                request_id=meta.request_id,
-                trace_id=meta.trace_id,
-                http_status=response_status,
-                duration_ms=round((monotonic() - started) * 1000, 3),
-            )
+        with trace_stage("http_request", recorder=self._trace_recorder, trace_id=meta.trace_id) as span:
+            try:
+                rejection = self._reject(scope, headers, origins, meta)
+                if rejection is not None:
+                    await rejection(scope, tracked_receive, correlated_send)
+                elif scope["method"] == "OPTIONS" and origin is not None:
+                    response = self._preflight(scope, meta)
+                    await response(scope, tracked_receive, correlated_send)
+                elif scope["method"] == "POST" and _upload_path(scope):
+                    await self._bounded_upload(scope, tracked_receive, correlated_send, headers, meta)
+                elif (
+                    scope["method"] == "POST"
+                    and (_search_path(scope) or _reveal_path(scope))
+                    or scope["method"] in {"POST", "PUT", "DELETE"}
+                    and _local_settings_path(scope)
+                ):
+                    await self._search_request(scope, tracked_receive, correlated_send, headers, meta)
+                else:
+                    await self.app(scope, tracked_receive, correlated_send)
+            except _ClientDisconnected:
+                if not transport_disconnected:
+                    raise
+                # A closed transport has no response recipient; normal disconnect is not an ASGI error.
+            except Exception:
+                if response_started:
+                    # Headers cannot be replaced after transport starts; avoid leaking
+                    # exception details to the server's default traceback logger.
+                    log_event("response_interrupted", code="INTERNAL_ERROR")
+                    return
+                response = error_response(
+                    meta, status=500, code="INTERNAL_ERROR", message="The service could not complete the request."
+                )
+                await response(scope, receive, correlated_send)
+            finally:
+                if transport_disconnected and not response_started:
+                    response_status = 499
+                log_event(
+                    "http_request",
+                    request_id=meta.request_id,
+                    trace_id=meta.trace_id,
+                    http_status=response_status,
+                    duration_ms=round((monotonic() - started) * 1000, 3),
+                )
+
+                _http_trace_outcome(span, response_status)
 
     def _preflight(self, scope: Scope, meta: Meta) -> JSONResponse:
         response = JSONResponse(content=meta.model_dump())

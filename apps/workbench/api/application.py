@@ -46,6 +46,7 @@ from apps.workbench.contracts.schemas import (
 from apps.workbench.embedding.embedding import EmbeddingError, EmbeddingErrorCode
 from apps.workbench.ingestion.ingestion import IngestionService
 from apps.workbench.observability.events import log_event
+from apps.workbench.observability.tracing import TraceRecorder, trace_stage
 from apps.workbench.parsing.parser_registry import FormatId, parser_descriptors
 from apps.workbench.persistence.models import (
     DatabaseUnavailable,
@@ -500,60 +501,76 @@ class _Routes:
         self.profile_searches[profile_key] = self.profile_searches.get(profile_key, 0) + 1
         started = monotonic()
         run_id = uuid4().hex
-        try:
-            async with asyncio.timeout(min(_SEARCH_TIMEOUT_SECONDS, definition.timeout_ms / 1000)):
-                result = await _execute_search(request, self.service, context=context, body=body)
-                _ensure_running(self.app)
-                search_response = project_search(
-                    result,
-                    context=context,
-                    top_k=body.top_k,
-                    meta=request_meta(request),
-                    run_id=run_id,
-                    started=started,
-                    expected_profile=definition,
-                )
+        with trace_stage(
+            "search",
+            trace_id=context.trace_id,
+            workspace_id=context.workspace_id,
+            run_id=run_id,
+            profile_id=definition.profile_id,
+            profile_revision=definition.profile_revision,
+        ) as span:
+            try:
+                async with asyncio.timeout(min(_SEARCH_TIMEOUT_SECONDS, definition.timeout_ms / 1000)):
+                    result = await _execute_search(request, self.service, context=context, body=body)
+                    _ensure_running(self.app)
+                    search_response = project_search(
+                        result,
+                        context=context,
+                        top_k=body.top_k,
+                        meta=request_meta(request),
+                        run_id=run_id,
+                        started=started,
+                        expected_profile=definition,
+                    )
+                    span.set_identity(index_generation=result.index_generation_id or result.corpus_revision)
+                    span.set_counts(chunk_count=len(search_response.results))
+                    log_event(
+                        "search_completed",
+                        run_id=run_id,
+                        trace_id=context.trace_id or "",
+                        workspace_id=context.workspace_id,
+                        profile_id=definition.profile_id,
+                        profile_revision=definition.profile_revision,
+                        policy_hash=definition.policy_hash,
+                        corpus_revision=result.corpus_revision,
+                        **(
+                            {"index_generation_id": result.index_generation_id}
+                            if result.index_generation_id is not None
+                            else {}
+                        ),
+                        result_count=len(search_response.results),
+                        duration_ms=search_response.duration_ms,
+                        corpus_load_ms=result.corpus_load_duration_ms,
+                        retrieval_ms=result.retrieval_duration_ms,
+                    )
+                    return search_response
+            except TimeoutError:
+                span.set_status("error", error_code="TIMEOUT")
                 log_event(
-                    "search_completed",
+                    "search_failed",
                     run_id=run_id,
                     trace_id=context.trace_id or "",
-                    workspace_id=context.workspace_id,
-                    profile_id=definition.profile_id,
-                    profile_revision=definition.profile_revision,
-                    policy_hash=definition.policy_hash,
-                    corpus_revision=result.corpus_revision,
-                    **(
-                        {"index_generation_id": result.index_generation_id}
-                        if result.index_generation_id is not None
-                        else {}
-                    ),
-                    result_count=len(search_response.results),
-                    duration_ms=search_response.duration_ms,
-                    corpus_load_ms=result.corpus_load_duration_ms,
-                    retrieval_ms=result.retrieval_duration_ms,
+                    code="SEARCH_TIMEOUT",
+                    http_status=504,
                 )
-                return search_response
-        except TimeoutError:
-            log_event(
-                "search_failed", run_id=run_id, trace_id=context.trace_id or "", code="SEARCH_TIMEOUT", http_status=504
-            )
-            return error_response(
-                request_meta(request),
-                status=504,
-                code="SEARCH_TIMEOUT",
-                message="The search deadline elapsed.",
-                retryable=True,
-                run_id=run_id,
-            )
-        except Exception as error:
-            return _failure(request, error, run_id=run_id)
-        finally:
-            self.active_searches -= 1
-            remaining = self.profile_searches[profile_key] - 1
-            if remaining:
-                self.profile_searches[profile_key] = remaining
-            else:
-                del self.profile_searches[profile_key]
+                return error_response(
+                    request_meta(request),
+                    status=504,
+                    code="SEARCH_TIMEOUT",
+                    message="The search deadline elapsed.",
+                    retryable=True,
+                    run_id=run_id,
+                )
+            except Exception as error:
+                span.set_status("error", error_code="UNAVAILABLE")
+                return _failure(request, error, run_id=run_id)
+            finally:
+                self.active_searches -= 1
+                remaining = self.profile_searches[profile_key] - 1
+                if remaining:
+                    self.profile_searches[profile_key] = remaining
+                else:
+                    del self.profile_searches[profile_key]
 
 
 class _Application(FastAPI):
@@ -570,6 +587,34 @@ class _Application(FastAPI):
         return specification
 
 
+@asynccontextmanager
+async def _lifespan(application: FastAPI, database: DatabaseDependency, recorder: TraceRecorder) -> AsyncIterator[None]:
+    await database.start()
+    if database.persistence is not None:
+        try:
+            async with asyncio.timeout(_READINESS_TIMEOUT_SECONDS):
+                context = resolve_development_workspace()
+                if await database.persistence.ingestion_ready(context):
+                    await database.persistence.recover_ingestions(context)
+        except PersistenceError:
+            log_event("ingestion_recovery_unavailable", code="DEPENDENCY_UNAVAILABLE")
+        except TimeoutError:
+            log_event("ingestion_recovery_unavailable", code="DEPENDENCY_UNAVAILABLE")
+    application.state.lifecycle = ServiceState.RUNNING
+    log_event("service_state", state=ServiceState.RUNNING.value)
+    try:
+        yield
+    finally:
+        application.state.lifecycle = ServiceState.STOPPING
+        log_event("service_state", state=ServiceState.STOPPING.value)
+        await database.close()
+        recorder.close()
+        if application.state.trace_sink is not None:
+            application.state.trace_sink.close()
+        application.state.lifecycle = ServiceState.STOPPED
+        log_event("service_state", state=ServiceState.STOPPED.value)
+
+
 def create_app(
     *,
     settings: ApiSettings | None = None,
@@ -579,10 +624,12 @@ def create_app(
     local_file_launcher: LocalFileLauncher | None = None,
     registry: ProfileRegistry | None = None,
     dense: DenseService | None = None,
+    trace_recorder: TraceRecorder | None = None,
 ) -> FastAPI:
     """Bind the qualified lexical service to the existing persistent corpus."""
     configuration = ApiSettings.from_env() if settings is None else settings
     approved_registry = configuration.profile_registry if registry is None else registry
+    recorder = TraceRecorder() if trace_recorder is None else trace_recorder
     database = create_database_dependency(
         configuration.database_dsn, persistence=persistence, snapshot_mode=configuration.corpus_snapshot_mode
     )
@@ -593,30 +640,6 @@ def create_app(
         else None
     )
 
-    @asynccontextmanager
-    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        await database.start()
-        if database.persistence is not None:
-            try:
-                async with asyncio.timeout(_READINESS_TIMEOUT_SECONDS):
-                    context = resolve_development_workspace()
-                    if await database.persistence.ingestion_ready(context):
-                        await database.persistence.recover_ingestions(context)
-            except PersistenceError:
-                log_event("ingestion_recovery_unavailable", code="DEPENDENCY_UNAVAILABLE")
-            except TimeoutError:
-                log_event("ingestion_recovery_unavailable", code="DEPENDENCY_UNAVAILABLE")
-        application.state.lifecycle = ServiceState.RUNNING
-        log_event("service_state", state=ServiceState.RUNNING.value)
-        try:
-            yield
-        finally:
-            application.state.lifecycle = ServiceState.STOPPING
-            log_event("service_state", state=ServiceState.STOPPING.value)
-            await database.close()
-            application.state.lifecycle = ServiceState.STOPPED
-            log_event("service_state", state=ServiceState.STOPPED.value)
-
     if service is None and database.persistence is not None:
         from apps.workbench.retrieval.lexical import LexicalService
 
@@ -626,14 +649,16 @@ def create_app(
     app = _Application(
         title="Workbench API",
         version="rag-api-v1.0",
-        lifespan=lifespan,
+        lifespan=lambda application: _lifespan(application, database, recorder),
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
         responses={status: {"model": ErrorResponse} for status in (400, 403, 404, 405, 500, 503)},
     )
     app.state.lifecycle = ServiceState.STARTING
-    app.add_middleware(RequestBoundary, settings=configuration)
+    app.state.trace_recorder = recorder
+    app.state.trace_sink = None
+    app.add_middleware(RequestBoundary, settings=configuration, recorder=recorder)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _validation_error)
     local_sources = LocalSources(

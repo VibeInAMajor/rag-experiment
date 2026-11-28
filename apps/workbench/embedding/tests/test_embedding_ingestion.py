@@ -1,6 +1,7 @@
 """Worker tests exercise actual input preparation, safe cache keys and source/lease fencing."""
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import create_autospec
@@ -24,6 +25,7 @@ from apps.workbench.embedding.embedding_jobs import (
     EmbeddingOwnershipLost,
     EmbeddingPersistencePort,
 )
+from apps.workbench.observability.tracing import TraceRecorder, trace_scope
 from apps.workbench.persistence.models import WorkspaceContext
 
 
@@ -308,3 +310,36 @@ async def test_source_replacement_abandons_late_result_and_leases_fresh_work() -
     store.lease_embedding_job.return_value = None
     assert not await worker.process_one(context)
     assert worker.statistics()["processed_chunks"] == 0
+
+
+@pytest.mark.asyncio
+async def test_job_trace_survives_worker_restart_without_grouping_unrelated_jobs() -> None:
+    """Job-scoped SQL and provider correlation survives restart without changing caller authorization."""
+    recorder = TraceRecorder()
+    context = WorkspaceContext(workspace_id="development", trace_id="operator-request")
+    requests: list[EmbeddingRequest] = []
+    try:
+        with trace_scope(recorder=recorder, trace_id="c" * 32):
+            for job_id in ("private-job-first", "private-job-first", "private-job-second"):
+                store, provider = _store(), _Provider(_profile())
+                store.lease_embedding_job.return_value = _job().model_copy(update={"job_id": job_id})
+                store.embedding_job_chunks.return_value = (_candidate("a"),)
+                assert await _worker(store, provider).process_one(context)
+                requests.extend(provider.requests)
+                committed_context = store.commit_embedding_batch.call_args.args[0]
+                assert committed_context.trace_id == provider.requests[0].trace_id
+                assert committed_context.workspace_id == context.workspace_id
+        assert recorder.flush()
+        events = recorder.snapshot()
+        jobs = [event for event in events if event.stage == "queue_job"]
+        assert len(jobs) == 3
+        assert requests[0].trace_id == requests[1].trace_id != requests[2].trace_id
+        assert [event.trace_id for event in jobs] == [request.trace_id for request in requests]
+        assert all(event.trace_id != "c" * 32 for event in jobs)
+        for event in events:
+            if event.stage == "vector_upsert":
+                assert any(job.trace_id == event.trace_id and job.span_id == event.parent_span_id for job in jobs)
+        assert context.trace_id == "operator-request"
+        assert "private-job" not in json.dumps([event.to_dict() for event in events])
+    finally:
+        recorder.close()

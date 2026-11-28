@@ -1,5 +1,6 @@
 """Allowlisted, genuinely asynchronous Haystack retrieval over the existing corpus."""
 
+from apps.workbench.observability.tracing import trace_stage
 from apps.workbench.persistence.models import (
     CorpusSnapshot,
     DatabaseUnavailable,
@@ -65,9 +66,16 @@ class PostgresLexicalRetriever:
         self, context: WorkspaceContext, query: str, *, top_k: int = 10
     ) -> dict[str, LexicalSearchSnapshot]:
         """Await the real PostgreSQL query and propagate cancellation to its transaction."""
-        snapshot = await self._repository.lexical_search_snapshot(
-            context, query=query, top_k=top_k, profile_fence=self._profile_fence, profile_definition=self._definition
-        )
+        with trace_stage("lexical_retrieval", trace_id=context.trace_id, workspace_id=context.workspace_id) as span:
+            snapshot = await self._repository.lexical_search_snapshot(
+                context,
+                query=query,
+                top_k=top_k,
+                profile_fence=self._profile_fence,
+                profile_definition=self._definition,
+            )
+            span.set_identity(index_generation=snapshot.index_generation_id)
+            span.set_counts(chunk_count=len(snapshot.hits))
         return {"snapshot": snapshot}
 
 
@@ -154,11 +162,19 @@ class LexicalService:
         require_profile_dependencies(definition)
         qualify_profile(definition, await self._repository.corpus_summary(context))
         try:
-            output = await _COMPOSITIONS[definition.composition](
-                self._repository, profile_fence=rollout, definition=definition
-            ).run_async(
-                data={"retriever": {"context": context, "query": query.strip(), "top_k": top_k}}, concurrency_limit=1
-            )
+            with trace_stage(
+                "haystack_pipeline",
+                trace_id=context.trace_id,
+                workspace_id=context.workspace_id,
+                profile_id=definition.profile_id,
+                profile_revision=definition.profile_revision,
+            ):
+                output = await _COMPOSITIONS[definition.composition](
+                    self._repository, profile_fence=rollout, definition=definition
+                ).run_async(
+                    data={"retriever": {"context": context, "query": query.strip(), "top_k": top_k}},
+                    concurrency_limit=1,
+                )
         except PipelineRuntimeError as error:
             if isinstance(error.__cause__, PersistenceError):
                 raise error.__cause__ from None

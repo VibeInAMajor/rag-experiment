@@ -31,6 +31,7 @@ from apps.workbench.contracts.schemas import UploadLocation
 from apps.workbench.embedding.model_token_counter import LocalQwenTokenCounter
 from apps.workbench.ingestion.upload_policy import pdf_upload_candidate, upload_file_byte_limit
 from apps.workbench.observability.events import log_event
+from apps.workbench.observability.tracing import StageName, trace_stage
 from apps.workbench.parsing.parser_registry import ElementKind, FormatId, ParseErrorCode, ParsingError, select_parser
 from apps.workbench.parsing.parsing import ParsedDocument, parse_source
 from apps.workbench.persistence.models import (
@@ -537,7 +538,11 @@ class IngestionService:
         await self._transition(context, progress, stage)
         started = perf_counter()
         try:
-            return await self._pure(operation)
+            trace_name: StageName = "source_parse" if stage == "parsing" else "source_chunk"
+            with trace_stage(
+                trace_name, trace_id=context.trace_id, workspace_id=context.workspace_id, job_id=progress.job.job_id
+            ):
+                return await self._pure(operation)
         finally:
             progress.stages.append(IngestionTiming(stage=stage, duration_ms=(perf_counter() - started) * 1000))
 
@@ -554,15 +559,25 @@ class IngestionService:
         await self._transition(context, progress, "publishing")
         started = perf_counter()
         try:
-            job = await self._repository.complete_ingestion_with_publication(
-                context,
+            with trace_stage(
+                "source_publish",
+                trace_id=context.trace_id,
+                workspace_id=context.workspace_id,
                 job_id=progress.job.job_id,
-                owner_token=progress.owner_token,
-                source=publication.source,
-                version=publication.version,
-                chunks=list(publication.chunks),
-                stages=progress.stages,
-            )
+                profile_id=publication.decision.profile.profile_id,
+                profile_revision=publication.decision.profile.profile_revision,
+            ) as span:
+                job = await self._repository.complete_ingestion_with_publication(
+                    context,
+                    job_id=progress.job.job_id,
+                    owner_token=progress.owner_token,
+                    source=publication.source,
+                    version=publication.version,
+                    chunks=list(publication.chunks),
+                    stages=progress.stages,
+                )
+                span.set_counts(chunk_count=job.chunk_count)
+                span.set_identity(index_generation=job.corpus_revision)
         except BaseException:
             progress.stages.append(IngestionTiming(stage="publication", duration_ms=(perf_counter() - started) * 1000))
             raise

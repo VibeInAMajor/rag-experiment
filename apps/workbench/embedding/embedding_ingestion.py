@@ -7,6 +7,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from time import monotonic
 from typing import Any
+from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -32,6 +33,7 @@ from apps.workbench.embedding.embedding_jobs import (
     EmbeddingVector,
     EmbeddingWrite,
 )
+from apps.workbench.observability.tracing import current_trace_context, trace_stage
 from apps.workbench.persistence.models import PersistenceError, WorkspaceContext
 
 
@@ -181,12 +183,13 @@ class EmbeddingIngestionService:
         return dict(self._counts)
 
     def _request(self, context: WorkspaceContext, items: tuple[EmbeddingItem, ...]) -> EmbeddingRequest:
+        inherited = current_trace_context()
         return EmbeddingRequest(
             profile_id=self._profile.profile_id,
             profile_revision=self._profile.profile_revision,
             task_kind="document",
             workspace_id=context.workspace_id,
-            trace_id=context.trace_id or "embedding-worker",
+            trace_id=context.trace_id or (inherited.trace_id if inherited is not None else uuid4().hex),
             items=items,
             deadline=monotonic() + self._profile.timeout_seconds,
         )
@@ -259,9 +262,11 @@ class EmbeddingIngestionService:
     async def _advance(self, context: WorkspaceContext, job: EmbeddingJob, *, max_items: int) -> None:
         candidates = await self._persistence.embedding_job_chunks(context, job, limit=max_items)
         if not candidates:
-            completed = await self._persistence.commit_embedding_batch(
-                context, job, self._profile, records=(), cursor=job.cursor, complete=True
-            )
+            with trace_stage("vector_upsert") as span:
+                completed = await self._persistence.commit_embedding_batch(
+                    context, job, self._profile, records=(), cursor=job.cursor, complete=True
+                )
+                span.set_counts(chunk_count=0)
             self._counts["completed_jobs"] += int(completed.status == "completed")
             self._job = None
             return
@@ -281,9 +286,11 @@ class EmbeddingIngestionService:
         )
         if not records or any(len(record.vector) != self._profile.dimensions for record in records):
             raise EmbeddingError(EmbeddingErrorCode.INVALID_DIMENSION)
-        committed = await self._persistence.commit_embedding_batch(
-            context, job, self._profile, records=records, cursor=records[-1].chunk_id
-        )
+        with trace_stage("vector_upsert") as span:
+            committed = await self._persistence.commit_embedding_batch(
+                context, job, self._profile, records=records, cursor=records[-1].chunk_id
+            )
+            span.set_counts(chunk_count=len(records))
         self._job = committed if committed.status == "running" else None
         self._counts["processed_chunks"] += len(records)
         self._counts["reused_chunks"] += reused
@@ -307,37 +314,52 @@ class EmbeddingIngestionService:
             )
             if job is None:
                 return False
-            self._job, self._context = job, context.workspace_id
-            heartbeat = asyncio.create_task(self._heartbeat(context, job))
-            work = asyncio.create_task(self._advance(context, job, max_items=page_size))
-            try:
-                done, _ = await asyncio.wait((work, heartbeat), return_when=asyncio.FIRST_COMPLETED)
-                if heartbeat in done:
-                    await heartbeat
-                await work
-            except (EmbeddingError, ValidationError) as error:
-                code = error.code.value if isinstance(error, EmbeddingError) else "INVALID_RESPONSE"
-                unavailable = code in {"NOT_QUALIFIED", "IDENTITY_MISMATCH", "TOKENIZER_MISMATCH"}
-                retryable = unavailable or code in {"MODEL_UNAVAILABLE", "RATE_LIMITED", "TIMEOUT", "CAPACITY_BUSY"}
-                with suppress(EmbeddingOwnershipLost):
-                    await self._persistence.fail_embedding_job(
-                        context,
-                        job,
-                        error_code=code,
-                        retryable=retryable,
-                        retry_after_seconds=60 if unavailable else min(300, 2 ** min(job.attempts, 8)),
-                    )
-                self._job = None
-                self._counts["failed_jobs"] += 1
-                if unavailable:
+            job_trace_id = hashlib.sha256(f"embedding-job:{context.workspace_id}:{job.job_id}".encode()).hexdigest()[
+                :32
+            ]
+            context = context.model_copy(update={"trace_id": job_trace_id})
+            with trace_stage(
+                "queue_job",
+                trace_id=job_trace_id,
+                workspace_id=context.workspace_id,
+                job_id=job.job_id,
+                profile_id=self._profile.profile_id,
+                profile_revision=self._profile.profile_revision,
+                model_revision=self._profile.model_revision,
+            ) as job_span:
+                self._job, self._context = job, context.workspace_id
+                heartbeat = asyncio.create_task(self._heartbeat(context, job))
+                work = asyncio.create_task(self._advance(context, job, max_items=page_size))
+                try:
+                    done, _ = await asyncio.wait((work, heartbeat), return_when=asyncio.FIRST_COMPLETED)
+                    if heartbeat in done:
+                        await heartbeat
+                    await work
+                except (EmbeddingError, ValidationError) as error:
+                    job_span.set_status("error", error_code="INCOMPLETE")
+                    code = error.code.value if isinstance(error, EmbeddingError) else "INVALID_RESPONSE"
+                    unavailable = code in {"NOT_QUALIFIED", "IDENTITY_MISMATCH", "TOKENIZER_MISMATCH"}
+                    retryable = unavailable or code in {"MODEL_UNAVAILABLE", "RATE_LIMITED", "TIMEOUT", "CAPACITY_BUSY"}
+                    with suppress(EmbeddingOwnershipLost):
+                        await self._persistence.fail_embedding_job(
+                            context,
+                            job,
+                            error_code=code,
+                            retryable=retryable,
+                            retry_after_seconds=60 if unavailable else min(300, 2 ** min(job.attempts, 8)),
+                        )
+                    self._job = None
+                    self._counts["failed_jobs"] += 1
+                    if unavailable:
+                        raise
+                except EmbeddingOwnershipLost:
+                    job_span.set_status("error", error_code="UNAVAILABLE")
+                    self._job = None
+                except (PersistenceError, asyncio.CancelledError):
+                    self._job = None
                     raise
-            except EmbeddingOwnershipLost:
-                self._job = None
-            except (PersistenceError, asyncio.CancelledError):
-                self._job = None
-                raise
-            finally:
-                work.cancel()
-                heartbeat.cancel()
-                await asyncio.gather(work, heartbeat, return_exceptions=True)
-            return True
+                finally:
+                    work.cancel()
+                    heartbeat.cancel()
+                    await asyncio.gather(work, heartbeat, return_exceptions=True)
+                return True

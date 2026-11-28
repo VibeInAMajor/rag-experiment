@@ -1,7 +1,7 @@
 # Project Map — RAG Experiment
 
 **Created:** 2026-11-20  
-**Updated:** 2026-11-27
+**Updated:** 2026-11-28
 **Status:** Repository-verified navigation document; not a runtime architecture specification.  
 **Evidence:** GitHub recursive tree `5e7086364f62d4f15b7370e55767a8f84ed4dc14` (12,946 files; complete tree), plus relevant source and README files, inspected on 2026-11-20.
 
@@ -38,6 +38,8 @@
 **Configuration editor update:** `App.tsx` owns the wrench entry below Runs; `ConfigurationView.tsx`, `YamlEditor.tsx` and `ConfirmationDialog.tsx` own the lazy editing surface and unsaved-change lifecycle. Existing client/DTOs add direct local configuration requests. `configuration/configuration.py` persists the selected YAML with atomic CAS/backups; `api/configuration_http.py` reuses the local trusted-origin boundary and a non-secret request-intent header. Operator login, keys and the Application-wide badge were removed at the user's explicit request. Configuration parsing remains owned by `configuration/document_processing.py`. See the [operator guide](docs/architecture/document-processing-configuration.md#edit-configuration-in-workbench) and [UI verification record](../tasks/completed/TASK-UI-CONFIG-001-yaml-configuration-editor.md).
 
 **Agent operations:** The Agents view reads an optional local-operator catalog and journal in Preview and Live. Workbench owns the typed API, cursor-based activity history and persisted profile selection. Standalone MAF and the evaluation caller own catalog eligibility and safe invocation events. The agent panel shows observed stages, case diagnostics, token and cost coverage, pending reserve and checkpoint reuse. [Operator setup](../apps/workbench/api/README.md#local-agent-operations) · [TASK-UI-005](../tasks/TASK-UI-005-agent-operations-model-selection-and-live-usage.md)
+
+**Runtime tracing (2026-11-28):** `observability/tracing.py` owns bounded app-stage recording; `api/runtime.py` composes optional collector export. HTTP/search/Haystack/SQL and implemented ingestion/embedding boundaries share safe correlation. `agent_trace_export.py` and `agent_trace_worker.py` own the independent canonical journal mirror. The approved ignored local configuration connects this checkout to the separate RAG Workbench project on the existing Langfuse instance; ordinary unconfigured installations retain local traces. See the [operator contract](docs/architecture/rag-observability.md) and actual connection evidence; broader quality/ANN/alert gates remain pending under OPS-001.
 
 ```text
 rag-experiment/
@@ -146,7 +148,7 @@ All directories below are under `apps/workbench/`. Import implementations direct
 | `sources/` | `local_sources.py`, `source_registration.py` |
 | `persistence/` | `models.py`: existing records, errors and persistence protocol |
 | `contracts/` | `schemas.py`: existing validated DTO implementations |
-| `observability/` | `events.py`: existing sanitized `log_event` implementation |
+| `observability/` | `events.py`: sanitized logs; `tracing.py`: bounded stage recorder/context and OTLP mapping; `configuration.py`: validated optional secret configuration; `agent_trace_export.py`: OTLP transport/canonical journal projection; `agent_trace_worker.py`: independent mirror and cursor |
 | `validator/` | Independent constructor-only validation, reviewed component registry and HTTP process |
 
 Tests and fixtures live with their module; cross-module HTTP acceptance stays in `api/tests/`, while shared test support lives in `testing/`. `apps/workbench/__init__.py` disables Haystack telemetry and content tracing before any direct module import; package initializers do not re-export implementation facades.

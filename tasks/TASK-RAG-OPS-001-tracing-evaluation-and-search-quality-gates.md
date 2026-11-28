@@ -2,10 +2,10 @@
 
 **Created:** 2026-11-23  
 **Updated:** 2026-11-28  
-**Status:** PROPOSED — immediate optional agent observability slice; broader observability blueprint remains pending  
+**Status:** PARTIALLY COMPLETE — runtime and agent tracing connected to a dedicated project on existing local Langfuse; broader quality/alert gates remain pending
 **Priority:** P1  
 **Dependencies:** INDEX-001, PROFILE-001; integrate EMBED/DENSE/ANN/HYBRID and CONTENT pipelines as qualified  , [TPM-001](TASK-RAG-TPM-001-adaptive-embedding-capacity-and-cross-project-reuse.md)
-**Repository snapshot inspected:** 1aa9b2654df0f490781b2a09a5809e111c1f6651  
+**Repository snapshot inspected:** 2fd4c4099abf98e8a38e4e00e4a45049e41d878b
 **Target:** tasks/TASK-RAG-OPS-001-tracing-evaluation-and-search-quality-gates.md
 
 ## A. Title
@@ -104,6 +104,12 @@ Adapt the donor [maf_diagnostics.py](https://github.com/VibeInAMajor/enterprise-
 
 **File map:** REUSE [apps/workbench/observability/events.py](../apps/workbench/observability/events.py), [apps/maf/src/agent_runtime/operations.py](../apps/maf/src/agent_runtime/operations.py), [operations_journal.py](../apps/maf/src/agent_runtime/operations_journal.py), [apps/workbench/agents/journal.py](../apps/workbench/agents/journal.py) and existing safe read projection. ADD `apps/workbench/observability/agent_trace_export.py` and `apps/workbench/observability/tests/test_agent_trace_export.py` if no equivalent exporter exists at implementation; reuse the existing trace adapter owner otherwise. EDIT [apps/workbench/api/README.md](../apps/workbench/api/README.md) and optional approved adapter/configuration composition only as required; use secret references outside Git. Do not import MAF into Workbench or change provider calls. Test bounded export, duplicate events, failed calls with usage, redaction, unavailable collector and restart/cursor recovery. Record this slice's evidence separately; it does not complete broader OPS-001, and is not a prerequisite to DATASET-002.
 
+#### Implementation decision — 2026-11-28
+
+The user authorized implementation with collaborating agents. The current source has no equivalent mirror. Reuse the existing journal reader and canonical run projection; expose that projection from its existing owner rather than reproduce usage validation. Add a separate opt-in polling process in `observability/agent_trace_worker.py`, with a bounded batch, single-writer lock and atomic destination-bound cursor. Neither API startup nor paid work waits for this process. No deployment or model calls are part of this slice.
+
+Export complete terminal runs as immutable OTLP spans: one root trace and one generation per canonical physical call. Active runs remain visible locally until terminal, avoiding repeated mutable span updates. Cursor advancement follows collector acknowledgement; ambiguous transport failures or a crash between acknowledgement and cursor replacement can replay stable span IDs. This is at-least-once delivery, not a remote exactly-once guarantee. Unknown usage/cost stays unknown; canonical estimated charges and their kind remain metadata and never become collector-inferred billing. Hash arbitrary journal identifiers before egress, retaining finite enums and measured numeric fields. Explicit destination and credential configuration is mandatory; absent configuration is disabled. Live collector verification remains NOT TESTED unless an approved useful run is available.
+
 ## K. Security / Governance / Observability
 
 Use server-derived WorkspaceContext and FORCE RLS across all source, asset and index paths. Keep private source bytes, vectors, prompts, credentials, user identifiers and arbitrary URLs out of logs and public evidence. Treat source/model text as untrusted data. Enforce bounded CPU/GPU/DB/network requests, cancellation, timeout, retention, auditing and safe error codes with trace/job/run IDs. Test cross-workspace and provider outage negative cases.
@@ -124,7 +130,7 @@ Capture actual executed Hatch/SQL/browser commands, source and model/index SHA, 
 
 ## M. Acceptance Criteria
 
-- [ ] Immediate agent slice: optional safe trace mirror reuses existing journal, correlates exactly one physical generation per actual call, preserves cache/cost/error metadata and survives disabled/unavailable exporter without duplicate accounting. Offline tests and usage documentation pass; observe real export only where configured during useful authorized work. No new paid model tests.
+- [x] Immediate agent slice: optional safe trace mirror reuses existing journal, correlates exactly one physical generation per actual call in a durably terminal run, preserves cache/cost/error metadata and survives disabled/unavailable exporter without duplicate local accounting. Offline tests and usage documentation pass. Actual collector connection and checkpoint-only journal export are now verified under the user's later authorization; physical paid-generation mapping remains offline-tested without new paid calls. See the historical [slice evidence](evidence/agent-trace-export-2026-11-28/report.md) and subsequent [actual connection evidence](evidence/runtime-langfuse-2026-11-28/report.md).
 
 
 - [ ] Trace/run/job IDs join SQL, model, retrieval and evidence stages when implemented
@@ -144,13 +150,29 @@ Opt-in adapters, local safe logs remain on errors, no remote telemetry default. 
 
 ## O. Mandatory Completion Checklist
 
-- [ ] Reinspect current source and completed tasks.
-- [ ] Confirm API/schema/architecture owners and no duplicated services.
-- [ ] Error/status/authorization contracts validated and documented.
-- [ ] Original source/version and all relevant profiles preserved.
+- [x] Reinspect current source and completed tasks.
+- [x] Confirm API/schema/architecture owners and no duplicated services.
+- [x] Error/status/authorization contracts validated and documented for the immediate agent slice.
+- [x] Original source/version and all relevant profiles preserved.
 - [ ] Negative, stress/restart/recovery and security tests actually executed.
 - [ ] Real metrics/cost/quality or source-evidence fidelity recorded.
 - [ ] CI/Hatch/frontend regression gates passed with logs.
-- [ ] New capabilities reflect true current readiness, not planned behavior.
-- [ ] Safe non-destructive rollback and operator actions documented.
+- [x] New capabilities reflect true current readiness, not planned behavior; no API capability is enabled by export.
+- [x] Safe non-destructive rollback and operator actions documented for the optional mirror.
 - [ ] Mark COMPLETE only with linked evidence proving acceptance criteria.
+
+### Immediate slice outcome — 2026-11-28
+
+The implementation and independent test/privacy review used three collaborating agents. Canonical `project_run_events` remains in `agents/operations.py`; only its visibility changed. Existing `AgentJournal` validates input and supplies a hashed source identity. The exporter uses current Langfuse v4 OTLP/HTTP JSON, never the donor's full-body diagnostics. The detached worker uses bounded batches, source/destination-bound checkpoints, a single-writer lock and permanent quarantine for partial/permanent collector rejection. Transient failures back off without touching provider work. There are no new dependencies, SQL migrations, paid calls, UI changes or automatic deployment.
+
+Final focused agent/export tests, broader regression results, baseline discrepancies and exact commands belong to the linked evidence. Broad tracing, 100+ retrieval labels, RAG metric consumption, alerts, real collector delivery, production retention and exporter-load qualification remain pending. Active/unterminated runs remain local; costs are exact canonical metadata rather than a second collector billing ledger; remote delivery is at least once and can duplicate after an ambiguous send or acknowledgement/checkpoint crash window. These are intentional disclosed boundaries, not completed broader OPS gates.
+
+### Authorized runtime collector integration — 2026-11-28
+
+The user explicitly requested actual integration with the existing local Langfuse instance used by another project, with a new container only if reuse is impossible. Reuse the healthy local instance and create an isolated RAG project through supported administration where possible. Store only local ignored secret configuration, and leave the other application's project, data and service intact. Verify actual telemetry on useful local search, without paid model calls or a 100-query benchmark. The benchmark is held while this connection is delivered; no quality gate is weakened or marked complete.
+
+Implement the app-owned `observability/tracing.py` port and asynchronous bounded recorder, optional current OTLP transport, per-app context propagation through HTTP, Haystack, PostgreSQL and implemented ingestion/model boundaries. Keep raw content tracing disabled. Extend the actual runtime composition and launcher so the approved local configuration survives restart. Collector/configuration failures must preserve local observability and API readiness. Add configuration and context/concurrency/slow-exporter/redaction tests, and separately record actual project/trace evidence. Future unqualified ANN, hybrid, OCR and visual-evidence stages remain NOT_EVALUATED.
+
+**Observed collector contract discrepancy:** actual local Langfuse 4.59.0 accepted a real seven-stage SQL search and a 47-record checkpoint-only agent batch, but returned a nonstandard HTTP 200 queue-job acknowledgement that the strict documented OTLP response parser quarantined. The pinned collector source must define any narrowly supported compatibility response; do not accept arbitrary JSON, weaken partial-rejection handling or print the response (it can include authentication metadata). Add explicit positive/negative parser tests. The already accepted batch must be reconciled against remote stable span IDs before advancing its frozen local cursor; never reset/replay it blindly.
+
+**Connection delivered:** [RAG Workbench](http://127.0.0.1:3000/project/cmx0r7bb20003qu4ycfgqkmuj) is separate from the existing application's project on the same healthy collector. Approved local secret configuration is ignored by Git. The final production API search after restart has seven remotely verified successful observations, and the independent mirror has zero failures/quarantines. Strict compatibility for the pinned 4.59 queue acknowledgement was tested; the accepted 47-record agent batch was reconciled under its cursor lock against every remote ID/type/parent/timestamp/canonical metadata field, without a reset or resend. See [actual connection evidence](evidence/runtime-langfuse-2026-11-28/report.md). No 100-query benchmark or paid model calls were performed during connection work.

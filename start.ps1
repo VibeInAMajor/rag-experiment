@@ -5,13 +5,15 @@ Starts the local Workbench, API, validator, PostgreSQL, embedding and reranker c
 .DESCRIPTION
 Run .\start.ps1 from the repository root. Existing healthy services are reused.
 Use -Rebuild to rebuild and restart the UI, or -RebuildAll to also restart the API and validator.
+Use -RestartApi to apply API and optional trace-mirror configuration without rebuilding the UI.
 Database setup, migrations and seeding remain explicit operations.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('', 'api', 'web', 'validator')]
+    [ValidateSet('', 'api', 'web', 'validator', 'traces')]
     [string]$Worker = '',
     [switch]$Rebuild,
+    [switch]$RestartApi,
     [switch]$RebuildAll
 )
 
@@ -218,8 +220,31 @@ function Start-WorkbenchService([hashtable]$Service, [switch]$FrontendBuilt) {
     Write-Host "$($Service.Name): ready."
 }
 
+function Start-WorkbenchTraceMirror([switch]$Restart) {
+    $traceConfiguration = Join-Path $projectRoot '.local/workbench-observability.json'
+    if (-not $env:WORKBENCH_AGENT_TRACE_URL -and -not $env:WORKBENCH_OBSERVABILITY_CONFIG -and
+        -not (Test-Path -LiteralPath $traceConfiguration -PathType Leaf)) { return }
+    $tracePattern = '(?i)\s-File\s+"?' + [regex]::Escape($scriptPath) + '"?\s+-Worker\s+traces\s*$'
+    $running = Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -in @('powershell.exe', 'pwsh.exe') -and $_.CommandLine -match $tracePattern
+    }
+    if ($running) {
+        if (-not $Restart) {
+            Write-Host 'Agent trace mirror: already running.'
+            return
+        }
+        foreach ($traceWorker in $running) { Stop-WorkbenchWorker -Process $traceWorker }
+    }
+    $traceShell = (Get-Process -Id $PID).Path
+    $traceArguments = @('-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $scriptPath), '-Worker', 'traces')
+    Start-Process -FilePath $traceShell -ArgumentList $traceArguments -WorkingDirectory $projectRoot -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $logRoot 'traces.stdout.log') `
+        -RedirectStandardError (Join-Path $logRoot 'traces.stderr.log') | Out-Null
+    Write-Host 'Agent trace mirror: started independently of API readiness.'
+}
+
 if ($Worker) {
-    if ($Rebuild -or $RebuildAll) { throw '-Worker cannot be combined with rebuild flags.' }
+    if ($Rebuild -or $RebuildAll -or $RestartApi) { throw '-Worker cannot be combined with rebuild or restart flags.' }
     Push-Location $projectRoot
     try {
         foreach ($secretName in @('WORKBENCH_DB_ADMIN_DSN', 'WORKBENCH_DB_ADMIN_PASSWORD', 'WORKBENCH_DB_APP_PASSWORD', 'WORKBENCH_DB_DSN')) {
@@ -233,7 +258,14 @@ if ($Worker) {
             $hatch = Get-RequiredCommand -Name 'hatch.exe'
             & $hatch --version
             if ($LASTEXITCODE -ne 0) { throw 'Hatch is unavailable.' }
-            if ($Worker -eq 'api') {
+            if ($Worker -eq 'traces') {
+                $env:WORKBENCH_AGENT_OPERATIONS_DIR = Get-WorkbenchOperationsDirectory
+                if (-not $env:WORKBENCH_OBSERVABILITY_CONFIG -and -not $env:WORKBENCH_AGENT_TRACE_URL) {
+                    $env:WORKBENCH_OBSERVABILITY_CONFIG = Join-Path $projectRoot '.local/workbench-observability.json'
+                }
+                & $hatch run workbench-api:agent-traces
+            }
+            elseif ($Worker -eq 'api') {
                 . (Join-Path $projectRoot 'apps/workbench/postgres/use-dev-env.ps1')
                 $env:WORKBENCH_API_HOST = '127.0.0.1'
                 $env:WORKBENCH_API_PORT = '8011'
@@ -275,11 +307,11 @@ try {
         (Test-ServiceResponse -Kind 'api' -Url $apiService.Url) -and
         -not (Test-ServiceResponse -Kind 'agents' -Url 'http://127.0.0.1:8011/api/v1/agents')
     $frontendBuilt = $Rebuild -or $RebuildAll
-    if ($frontendBuilt -or $refreshApiForAgents) {
+    if ($frontendBuilt -or $refreshApiForAgents -or $RestartApi) {
         # Check all selected owners before building or stopping any service.
         $workers = @(foreach ($service in $services) {
             if ($RebuildAll -or ($Rebuild -and $service.Kind -eq 'web') -or
-                ($refreshApiForAgents -and $service.Kind -eq 'api')) {
+                (($refreshApiForAgents -or $RestartApi) -and $service.Kind -eq 'api')) {
                 Get-WorkbenchWorker -Service $service
             }
         })
@@ -290,6 +322,7 @@ try {
     & (Join-Path $projectRoot 'apps/workbench/embedding/start.ps1') -StartOnly
     & (Join-Path $projectRoot 'apps/workbench/reranking/start.ps1') -StartOnly
     foreach ($service in $services) { Start-WorkbenchService -Service $service -FrontendBuilt:$frontendBuilt }
+    if ($operationsPrepared) { Start-WorkbenchTraceMirror -Restart:($RestartApi -or $RebuildAll) }
     if (-not (Wait-ServiceResponse -Kind 'ready' -Url 'http://127.0.0.1:4173/api/v1/health/ready' -Seconds 15)) {
         throw "The site and API are running, but Live readiness is unavailable. Check explicit database setup and logs in $logRoot."
     }

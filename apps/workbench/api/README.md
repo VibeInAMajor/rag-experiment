@@ -214,13 +214,29 @@ Only the local operator can access the bridge. The history keeps up to 100 termi
 
 The default pool uses one to four connections, at most 16 waiters, and three-second acquisition/statement/lock timeouts. Each search reads its persisted workspace generation and active-version hits in one read-only REPEATABLE READ transaction, through a fresh Haystack pipeline with genuine async SQL. Search snapshot qualification no longer enumerates and hashes every active chunk. Cancellation reaches transaction cleanup before its admission slot is released. Synchronous component execution explicitly refuses this loop-bound pool. The [generation operations guide](../../../docs-website/docs/architecture/persisted-index-generations.md) covers migration, reconciliation, benchmark boundaries and recovery.
 
+### Optional agent trace mirror
+
+The approved local collector configuration lives in ignored `.local/workbench-observability.json` (schema version 1, `base_url`, `public_key`, `secret_key`). This checkout is connected to the separate **RAG Workbench** project on the existing local Langfuse instance. No new container is required. Keys remain local and are represented as secret values in validated configuration.
+
+The runtime API factory loads that configuration and records measured HTTP, search, Haystack, SQL and implemented ingestion/model stages through a bounded background exporter. Raw content tracing remains disabled. Ordinary `create_app(settings=...)` composition stays isolated from local collector configuration for tests and embedded callers. Missing or invalid collector configuration preserves local tracing and readiness. `WORKBENCH_OBSERVABILITY_CONFIG` can select an explicit absolute local configuration file; a complete explicit collector environment triplet takes precedence, while partial credentials refuse export.
+
+Run `.\start.ps1 -RestartApi` once after changing runtime collector settings; this restarts only this checkout's verified API worker and reuses the UI, validator and model services. Later `.\start.ps1` launches reuse that API and start/reuse the independent agent journal mirror when an approved collector configuration exists. Mirror readiness is never an API prerequisite.
+
+`hatch run workbench-api:agent-traces --once` runs one bounded mirror poll; omit `--once` for continuous polling. For manual use with the local key file, set `WORKBENCH_OBSERVABILITY_CONFIG` to its absolute path and `WORKBENCH_AGENT_OPERATIONS_DIR` to the local journal. Without an explicit destination/configuration this standalone command remains disabled.
+
+For an approved collector, configure its origin in `WORKBENCH_AGENT_TRACE_URL` (HTTPS, or HTTP on loopback), the absolute `WORKBENCH_AGENT_OPERATIONS_DIR`, and the collector project's `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` in the worker's environment. Keep credentials outside Git and chat. The adapter appends `/api/public/otel/v1/traces` and uses Langfuse v4 OTLP/HTTP JSON; it refuses URL credentials, paths, query strings and redirects. No new SDK, server or model request is required.
+
+Only durably finished agent runs are mirrored. Each actual physical call becomes one generation; checkpoint reuse and pre-egress rejection remain events. Runtime stages export when the measured stage finishes. Arbitrary IDs, model names and revisions are hashed. Exact canonical usage, cache categories, estimated cost and safe errors remain metadata; Langfuse's automatic model/pricing dashboards are not populated. The local Agents view remains the readable accounting source. Completed calls in an unterminated crashed agent run remain local until a terminal event exists.
+
+The worker holds at most one batch per send (64 spans by default, at most 1 MiB), bounds journal/cursor reads, serializes workers with a local lock, and atomically checkpoints acknowledged batches. A collector outage never changes local accounting or readiness. Delivery is at least once: a crash after acknowledgement or an ambiguous timeout can replay stable IDs. No remote deduplication guarantee is claimed. [Recovery, retention, diagnostics and verification](../../../docs-website/docs/architecture/rag-observability.md)
+
 PostgreSQL `simple` FTS + GIN uses case-folded AND terms with raw `ts_rank_cd`, score type `postgres_ts_rank_cd`. It is not BM25 or a probability. Responses expose authoritative source/chunk/version identity, corpus revision and measured corpus-load/retrieval/projection stages. Synthetic-vector storage tests do not enable semantic search or qualify TEI/model output.
 
 ## Local security and diagnostics
 
 This service is local development infrastructure, not authenticated production access or tenant isolation. CORS uses an explicit loopback origin allowlist rather than wildcard credential access. Future remote deployment requires its own authentication, TLS, origin policy and operational limits.
 
-Operational diagnostics contain bounded IDs, operation/status metadata, counts and timings. They omit query/document bodies, credentials, vectors and exception internals. Haystack telemetry, content tracing and external tracing are disabled. The deployment owner controls console capture and must define access, retention and deletion before persisting logs.
+Operational diagnostics contain bounded IDs, operation/status metadata, counts and timings. They omit query/document bodies, credentials, vectors and exception internals. Haystack telemetry, content tracing and automatic SDK tracing remain disabled; explicitly configured app-owned metadata export is separate. The deployment owner controls console capture and must define access, retention and deletion before persisting logs.
 
 ## Checks
 
