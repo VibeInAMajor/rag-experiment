@@ -1,0 +1,843 @@
+{
+  "artifact_hashes": {
+    "exact_declaration": "3cc7d6d37036fa563bbc223b5b93a6094c16d558d55d420394ab37f8e1e023a1",
+    "exact_predictions": "70dee6855eeae7fe6ac929333551141315a44d779c4318194733d00770c373e9",
+    "exact_summary": "74a70105bc30ac19fd86cc1a63b660f046eda17bd779f6db0e08bc03ab0a9602",
+    "local_reranker": "8c554fad3dd7507a37eb1084ccbdea2be7ec604815d66247f2afc4fdbd609106",
+    "open_evidence_review": "e1c5ff1caecadf7beea56c033d643b7c2b2ac8596c00736881ea9847cd3a6f2d",
+    "open_query_revisions": "a1f0c8bf15efdd75d8b804935b94a6fbd01395aaf40e124043abb6903e943065",
+    "original_ingestion": "1c31c301697b60157cdf03be65dd990bf1b457a68cdff143ed1a75b899f7ecc4",
+    "replay": "ead6ad146a02ad81cbb4fafe90d472fc7e82ac1d3ecb7548d846476f3d2a2dfc",
+    "source_fidelity_audit": "6f34373fae6eb1b819b1530b8b8e5cfca0ff3528fc9aaca3e883e7ad2de3fb7d"
+  },
+  "capture_sha256": "5f0e547e24c8fad466529b89b269dab420198aa2952c3caad0ce66ee84e31cd8",
+  "limits": "Exact source-backed episode locations and known witness quotes, not full-question sufficiency, new relevance labels, a union-pool extension, or an overall reranker release gate. K10/K20 orders reuse the existing pointwise scores, filtered to their original candidate prefixes by the existing replay owner. No saved data or runtime order changed.",
+  "new_provider_calls": 0,
+  "new_reranker_calls": 0,
+  "reranker_capture_sha256": "aa02e22d8787029d288975b186212c82d3c5f1e9f5d078c3d04b906b90989a39",
+  "reranker_manifest_sha256": "27676b41aabdd2d9ee787248aa9492dc12866e1683b1ccb630ecfdcbf4597d2f",
+  "rows": [
+    {
+      "arm": "dense",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 4,
+          "source_tokens": 1716
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 3742
+        }
+      },
+      "episode_ranks": {
+        "f4": 25,
+        "f5": 16
+      },
+      "language": "en",
+      "query_id": "EXT-LIT-020-EN"
+    },
+    {
+      "arm": "rerank_k10",
+      "candidate_count": 10,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 3742
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": null
+      },
+      "language": "en",
+      "query_id": "EXT-LIT-020-EN"
+    },
+    {
+      "arm": "rerank_k20",
+      "candidate_count": 20,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d",
+            "db6db30c9561f1bf34913e3a366a7627568232709189d9b51b6314fdd82056e2",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 3906
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": 13
+      },
+      "language": "en",
+      "query_id": "EXT-LIT-020-EN"
+    },
+    {
+      "arm": "rerank_k50",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "a609845c4352c86a1800d8bc0843932c2b6c170be1d2e6c4c0aaf43bc9add328",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1893
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "a609845c4352c86a1800d8bc0843932c2b6c170be1d2e6c4c0aaf43bc9add328",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d",
+            "db6db30c9561f1bf34913e3a366a7627568232709189d9b51b6314fdd82056e2",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 3884
+        }
+      },
+      "episode_ranks": {
+        "f4": 39,
+        "f5": 15
+      },
+      "language": "en",
+      "query_id": "EXT-LIT-020-EN"
+    },
+    {
+      "arm": "dense",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e"
+          ],
+          "selected_chunks": 4,
+          "source_tokens": 1797
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 3845
+        }
+      },
+      "episode_ranks": {
+        "f4": 30,
+        "f5": 18
+      },
+      "language": "ru",
+      "query_id": "EXT-LIT-020-RU"
+    },
+    {
+      "arm": "rerank_k10",
+      "candidate_count": 10,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 4,
+          "source_tokens": 1716
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 3902
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": null
+      },
+      "language": "ru",
+      "query_id": "EXT-LIT-020-RU"
+    },
+    {
+      "arm": "rerank_k20",
+      "candidate_count": 20,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": true
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 3,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "a609845c4352c86a1800d8bc0843932c2b6c170be1d2e6c4c0aaf43bc9add328",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64",
+            "878eb16270c3ded624515ee75546270f916c604332ae51ab567cf515e5ad4a2d"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 4004
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": 10
+      },
+      "language": "ru",
+      "query_id": "EXT-LIT-020-RU"
+    },
+    {
+      "arm": "rerank_k50",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "a609845c4352c86a1800d8bc0843932c2b6c170be1d2e6c4c0aaf43bc9add328",
+            "db6db30c9561f1bf34913e3a366a7627568232709189d9b51b6314fdd82056e2",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 4082
+        }
+      },
+      "episode_ranks": {
+        "f4": 33,
+        "f5": 12
+      },
+      "language": "ru",
+      "query_id": "EXT-LIT-020-RU"
+    },
+    {
+      "arm": "dense",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1911
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "862306671a3eb264fd5a51d7ac648f4c9462927796d5a215c1928b24d4fafcb4",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 3841
+        }
+      },
+      "episode_ranks": {
+        "f4": 31,
+        "f5": 16
+      },
+      "language": "uk",
+      "query_id": "EXT-LIT-020-UK"
+    },
+    {
+      "arm": "rerank_k10",
+      "candidate_count": 10,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 4,
+          "source_tokens": 1716
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c",
+            "861a8cc4c0e4e27ca2d67084e6ba383d1a89c0df13c84dd5b6dc5a0c73f9392d"
+          ],
+          "selected_chunks": 9,
+          "source_tokens": 4086
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": null
+      },
+      "language": "uk",
+      "query_id": "EXT-LIT-020-UK"
+    },
+    {
+      "arm": "rerank_k20",
+      "candidate_count": 20,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "be72d1b8e82a5f6921f6e3c6bb8e57e7fe7b3ecbfa8daa187318a553207e0d80",
+            "f134982e1b0250ed0cad63a5313ac84a4c2353caa4c00240087dc5dd0222978c"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 3983
+        }
+      },
+      "episode_ranks": {
+        "f4": null,
+        "f5": 11
+      },
+      "language": "uk",
+      "query_id": "EXT-LIT-020-UK"
+    },
+    {
+      "arm": "rerank_k50",
+      "candidate_count": 50,
+      "contexts": {
+        "2048": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9"
+          ],
+          "selected_chunks": 5,
+          "source_tokens": 1915
+        },
+        "4096": {
+          "both_episode_chunks_selected": false,
+          "episode_chunks_selected": {
+            "f4": false,
+            "f5": false
+          },
+          "known_exact_witness_coverage": {
+            "f4": {
+              "covered_quotes": 0,
+              "expected_quotes": 1
+            },
+            "f5": {
+              "covered_quotes": 0,
+              "expected_quotes": 3
+            }
+          },
+          "selected_chunk_ids": [
+            "bc427b2948e959386853b8df920a8c7e1bb35cf3678039f77c4dfc2ade4a1c4e",
+            "bed0bcb55ec23894f8671e771e98e0145d60ba10714be6089a5e773a74ee83e6",
+            "5659697d984c554795cc345b3dd896cbd6f0eceff78a4e516fc8600b861541b7",
+            "f734a4abaa213ec084996ed9abf33c40ddf40f8a6983c08462ecd8a3303b6945",
+            "cc3e73b0d9cbc54922152934513df7c4f920b019ca1974f7f0313287693c26c9",
+            "99782776386a02cafa8e10daf999fb9da6442e3c46041fa6edc88477de59ad1d",
+            "a0a6426bf3c5afd226c1c29d7a9a5f8f183bd269d06cc89f9d0094f9fea87c64",
+            "83ffe8035001e37937116b12ede12d6225d96aa0b6c199e8e61b4ed8d77a90c3",
+            "a609845c4352c86a1800d8bc0843932c2b6c170be1d2e6c4c0aaf43bc9add328",
+            "550544fbd8fdf47ed113b5e69fad355062e1544677f15c568fe16f4a2a270e9e"
+          ],
+          "selected_chunks": 10,
+          "source_tokens": 3937
+        }
+      },
+      "episode_ranks": {
+        "f4": 30,
+        "f5": 13
+      },
+      "language": "uk",
+      "query_id": "EXT-LIT-020-UK"
+    }
+  ],
+  "schema_version": 1,
+  "source_diagnosis_sha256": "d8bbe7f768556b86504b8f835c7be1538bf74d02dd576342caf1044b48c0f82a",
+  "source_snapshot": "cbb2c98047d4dfe2bb5dd1ed23ceb6d08332ebb5",
+  "status": "SAVED_ACTUAL_RERANK_TARGETED_SOURCE_DIAGNOSIS"
+}

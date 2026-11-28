@@ -1,7 +1,7 @@
 # OPEN Golden Reference Answer Set — V1
 
 **Created:** 2026-11-27  
-**Updated:** 2026-11-27  
+**Updated:** 2026-11-28
 **Status:** SOURCE_CHECKED_CANDIDATE — complete authored answer coverage; independent MAF Semantic Review not run.  
 **Dataset scope:** existing public external OPEN questions; 31 pinned source files.  
 **Source snapshot:** `cbb2c98047d4dfe2bb5dd1ed23ceb6d08332ebb5`  
@@ -23,6 +23,8 @@ The golden reference set describes what a correct answer should contain, derived
 | Total | 102 | 306 |
 
 The three files contain actual reference answers, not a task plan. Each row maps an unchanged query ID to a localized reference answer, expected answerability, original source evidence (or an absence scope) and the required semantic facts. English, Russian and Ukrainian variants share the same family facts. Correct equivalent formulations are acceptable; exact string equality is not a semantic metric. The expected source-language constraint remains binding for questions that explicitly request a Russian/Ukrainian article.
+
+**Captured-question compatibility check, 2026-11-28:** the preserved post-cleanup retrieval baseline used the existing local `OPEN_QUERY_REVISIONS_V2.json`. Fifteen variants in CS-007, CS-010, K8S-005, K8S-019 and LIT-016 have narrower question wording than the legacy question documents linked below. The current DATASET-002 audit uses those exact captured questions and separately verified original-source windows; it retains an additive correction manifest and verifies all 306 question hashes. These historical candidate rows remain unchanged and unadmitted. Stable query IDs alone do not establish reference compatibility with the saved execution.
 
 ## Frozen input and answer manifest
 

@@ -26,6 +26,7 @@ def test_profiles_cover_all_model_efforts_and_preserve_the_environment_override(
         assert {profile.reasoning_effort for profile in variants} == {"low", "medium", "high", "xhigh", "max"}
         assert all(profile.max_input_tokens == baseline.max_input_tokens for profile in variants)
         assert all(profile.max_output_tokens == baseline.max_output_tokens for profile in variants)
+        assert all(profile.timeout_seconds == 90 for profile in variants)
 
 
 @pytest.mark.parametrize("effort", ["none", "minimal", "ultra", "invented"])
@@ -225,6 +226,26 @@ def test_runtime_timeout_cancels_port_and_does_not_retry() -> None:
 
     assert result.error is not None and result.error.code == ErrorCode.TIMEOUT
     assert result.output is None
+    port.invoke.assert_awaited_once()
+
+
+def test_application_uses_the_configured_ninety_second_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    deadlines = []
+    actual_timeout = asyncio.timeout
+
+    def capture_timeout(delay: float | None) -> asyncio.Timeout:
+        deadlines.append(delay)
+        return actual_timeout(delay)
+
+    monkeypatch.setattr(asyncio, "timeout", capture_timeout)
+    port = AsyncMock(spec=AgentRuntime)
+    port.invoke.return_value = '{"marker":"cobalt"}'
+    app = AgentApplication(lambda: port, load_profiles({}))
+
+    result = asyncio.run(app.invoke(_request(), policy=_APPROVED, environ={"OPENAI_API_KEY": _KEY}))
+
+    assert result.outcome == "ok"
+    assert deadlines == [90]
     port.invoke.assert_awaited_once()
 
 

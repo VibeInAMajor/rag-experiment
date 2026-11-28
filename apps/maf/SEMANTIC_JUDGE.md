@@ -6,6 +6,8 @@ The runtime also registers effort-specific Sol profiles for `low`, `medium`, `hi
 
 Runtime 0.4.0 completes the separate cache/accounting engineering contract. The four semantic modes, their prompt/schema revisions and exact evidence validators stay unchanged. Default CLI results retain version 1; opt-in version 2 supplies typed cache, redacted wire-component, quota and accounting metadata. Scoped reference caching requires an explicit authorized scope and 30-minute data-reuse permission, with exact reconstruction of the user JSON. [Cache controls and compatibility](README.md#explicit-scoped-cache-controls)
 
+Runtime 0.4.1 raises the configured provider/application deadline from 45 to 90 seconds for both Sol models and every reasoning profile. The SDK and application use the same profile deadline; callers must allow additional process startup/teardown time. Prompts, schemas, validators, token/byte caps, pricing and zero retries are unchanged. Historical timeout outcomes retain their original identity. [Deadline amendment](../../tasks/maf/TASK-MAF-002-semantic-judge-agent.md#deadline-amendment--operator-decision-2026-11-28)
+
 ## Invoke the judge
 
 Save this authored example as `judge-request.json` in `apps/maf`.

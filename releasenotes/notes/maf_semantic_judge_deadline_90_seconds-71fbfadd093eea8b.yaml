@@ -1,0 +1,8 @@
+---
+upgrade:
+  - |
+    The standalone MAF runtime now allows 90 seconds for a provider invocation,
+    increased from 45 seconds for both configured Sol models and all reasoning
+    profiles. Callers with an external process timeout must allow the longer
+    deadline plus startup and shutdown time. Timed-out calls are not retried
+    automatically; existing results and cost records retain their original policy.

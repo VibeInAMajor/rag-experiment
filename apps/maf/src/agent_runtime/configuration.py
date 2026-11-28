@@ -96,7 +96,7 @@ class ModelProfile:
     capabilities: frozenset[str] = frozenset({"structured_output", "reasoning"})
     max_input_tokens: int = 8_192
     max_output_tokens: int = 2_048
-    timeout_seconds: float = 45
+    timeout_seconds: float = 90
     max_response_bytes: int = 131_072
 
     @property

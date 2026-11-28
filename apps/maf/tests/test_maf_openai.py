@@ -122,6 +122,7 @@ def test_real_sdk_wire_applies_stateless_responses_policy(monkeypatch: pytest.Mo
     assert _call(capture, observation) == _OUTPUT
     assert len(requests) == observation.requests == 1
     request = requests[0]
+    assert request.extensions["timeout"] == {"connect": 90, "read": 90, "write": 90, "pool": 90}
     assert (request.method, str(request.url)) == ("POST", "https://api.openai.com/v1/responses")
     assert request.headers["Authorization"] == f"Bearer {_KEY}"
     assert request.headers["Host"] == "api.openai.com"

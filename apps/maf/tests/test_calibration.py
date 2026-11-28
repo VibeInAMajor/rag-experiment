@@ -65,6 +65,7 @@ def test_frozen_controls_fit_runtime_with_no_credentials() -> None:
     assert manifest["limits"]["judge_context_fragments"] == 12
     assert manifest["limits"]["estimated_input_tokens"] == 16_384
     assert manifest["limits"]["output_tokens"] == 32_000
+    assert manifest["limits"]["provider_timeout_seconds"] == 90
     assert manifest["estimated_max_cost_usd"] == "12.705792"
     assert manifest["budget_ceiling_usd"] == "15.00"
     assert len(manifest["calibration_sha256"]) == 64

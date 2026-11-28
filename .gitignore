@@ -191,6 +191,16 @@ apps/workbench/embedding/.env
 apps/workbench/postgres/backups/
 
 tasks/evidence/*
+!tasks/evidence/dataset-semantic-review/
+tasks/evidence/dataset-semantic-review/*
+!tasks/evidence/dataset-semantic-review/2026-11-28-interim-213528/
+tasks/evidence/dataset-semantic-review/2026-11-28-interim-213528/*
+!tasks/evidence/dataset-semantic-review/2026-11-28-interim-213528/report.md
+!tasks/evidence/dataset-semantic-review/2026-11-28-interim-213528/metrics.json
+!tasks/evidence/dataset-semantic-review/2026-11-28-lit020-reranker/
+tasks/evidence/dataset-semantic-review/2026-11-28-lit020-reranker/*
+!tasks/evidence/dataset-semantic-review/2026-11-28-lit020-reranker/report.md
+!tasks/evidence/dataset-semantic-review/2026-11-28-lit020-reranker/metrics.json
 !tasks/evidence/index-2026-11-23/
 tasks/evidence/index-2026-11-23/*
 !tasks/evidence/index-2026-11-23/benchmark.json
