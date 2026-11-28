@@ -127,6 +127,7 @@ export type AgentProfile = {
     reason: string | null;
   };
   tariff: AgentTariff | null;
+  execution_eligible?: boolean;
   selectable: boolean;
 };
 export type AgentOperationsAgent = {
@@ -159,6 +160,14 @@ export const agentRunStatuses = [
   "blocked",
 ] as const;
 export type AgentRunStatus = (typeof agentRunStatuses)[number];
+export const agentOperations = [
+  "derive_reference",
+  "judge_evidence",
+  "judge_context",
+  "judge_answer",
+  "scoring",
+] as const;
+export type AgentOperation = (typeof agentOperations)[number];
 export type AgentUsage = {
   input_tokens: number | null;
   ordinary_input_tokens: number | null;
@@ -190,10 +199,18 @@ export type AgentRun = {
   status: AgentRunStatus;
   stage: string | null;
   last_sequence: number;
+  last_event_at?: string | null;
+  operation?: AgentOperation | null;
+  stage_progress?: {
+    mode: AgentOperation;
+    planned_cases: number | null;
+    completed_cases: number;
+  }[];
   completed_cases: number;
   reused_cases: number;
   failed_cases: number;
   blocked_cases: number;
+  unknown_cases?: number | null;
   actual_models: string[];
   selection_revision: string | null;
   physical_requests: number;
@@ -202,6 +219,8 @@ export type AgentRun = {
   cache_hit_requests: number;
   cache_hit_percent: number | null;
   cache_read_percent: number | null;
+  cache_read_share_observed_requests?: number | null;
+  cache_write_observed_requests?: number | null;
   usage: AgentUsage | null;
   usage_coverage: AgentCoverage;
   estimated_cost_usd: AgentMoney;
@@ -225,6 +244,30 @@ export type AgentEvent = {
   status: AgentRunStatus | null;
   reason: string | null;
   case_id: string | null;
+  mode?: AgentOperation | null;
+  language?: "en" | "ru" | "uk" | null;
+  call_id?: string | null;
+  replayed?: boolean;
+  diagnostic?: {
+    stage?:
+      | "request_guard"
+      | "transport"
+      | "provider_response"
+      | "output_schema"
+      | "evidence_validation"
+      | null;
+    reason?: string | null;
+    field?: string | null;
+    validation?: "passed" | "failed" | null;
+  } | null;
+  semantic?: {
+    category?: string | null;
+    grade?: 0 | 1 | 3 | null;
+    sufficiency?: string | null;
+    answerability?: string | null;
+    abstention?: string | null;
+    expected_no_answer?: boolean | null;
+  } | null;
   call: {
     call_id: string;
     case_id: string;
@@ -235,6 +278,11 @@ export type AgentEvent = {
     elapsed_ms: number | null;
     usage: AgentUsage | null;
     estimated_cost_usd: AgentMoney;
+    estimated_cost_kind?:
+      "exact_categories" | "conservative_upper_bound" | null;
+    cache_layout_revision?: "static-developer/v1" | "no-breakpoint/v1" | null;
+    wire_request_bytes?: number | null;
+    estimated_cache_prefix_tokens?: number | null;
     reserve_usd: AgentMoney;
   } | null;
 };
@@ -248,6 +296,7 @@ export type AgentRunDetail = ApiMeta & {
   run: AgentRun;
   events: AgentEvent[];
   next_cursor: string | null;
+  older_cursor?: string | null;
   has_more: boolean;
 };
 

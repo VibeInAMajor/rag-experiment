@@ -20,7 +20,7 @@ from agent_runtime.agents.semantic_judge.instructions import INSTRUCTIONS
 from agent_runtime.composition import create_runtime
 from agent_runtime.configuration import PRICING_VERSION, SEMANTIC_REVIEW_PROFILE, ModelProfile, RunPolicy, load_profiles
 from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationRequest, InvocationResult
-from agent_runtime.operations import begin_call, call_status, finish_call, run_identity
+from agent_runtime.operations import accounting_metadata, begin_call, call_status, finish_call, run_identity
 from agent_runtime.operations_journal import OperationsJournal, operations_directory
 from agent_runtime.runtime import AgentApplication, ProviderObservation
 from calibration.controls import CASES, DEVELOPMENT_CASES, CalibrationCase
@@ -67,7 +67,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             journal = OperationsJournal.start(
                 operations_directory(os.environ),
                 run_identity(
-                    profile, origin="calibration", mode="batch", planned_cases=len(cases), budget=_MAX_RESERVED_COST
+                    profile,
+                    origin="calibration",
+                    mode="batch",
+                    planned_cases=len(cases),
+                    budget=_MAX_RESERVED_COST,
+                    planned_by_mode=Counter(str(case.input["mode"]) for case in cases),
                 ),
             )
             try:
@@ -202,7 +207,18 @@ async def _run_live(
             break
         observation = ProviderObservation()
         mode = str(case.input["mode"])
-        call = begin_call(journal, mode=mode, reserve=reserve) if journal and reserve is not None else None
+        call = (
+            begin_call(
+                journal,
+                mode=mode,
+                request_id=case.case_id,
+                language=case.input.get("language"),
+                reserve=reserve,
+                observation=observation,
+            )
+            if journal and reserve is not None
+            else None
+        )
         try:
             async with asyncio.timeout_at(deadline):
                 result = await application.invoke(
@@ -216,7 +232,7 @@ async def _run_live(
             terminal_status, terminal_reason = "interrupted", ErrorCode.TIMEOUT
             break
         if journal and call:
-            finish_call(journal, call, result, stage=observation.failure_stage)
+            finish_call(journal, call, result, observation=observation, expected_no_answer=_expected_no_answer(case))
         results.append(result)
         score = score_case(case, result)
         record = result.model_dump(mode="json")
@@ -234,6 +250,7 @@ async def _run_live(
                 "failure_stage": observation.failure_stage,
                 "failure_reason": observation.failure_reason,
                 "failure_field": observation.failure_field,
+                "usage_accounting": accounting_metadata(result, observation=observation) or None,
                 "expected": case.expected,
                 "checks": {
                     "passed": score.passed,
@@ -256,6 +273,8 @@ async def _run_live(
             terminal_status, terminal_reason = "failed", "MODEL_MISMATCH"
             break
 
+    if journal:
+        journal.emit("stage_changed", stage="finalizing", mode="scoring")
     scores = [score_case(case, results[index] if index < len(results) else None) for index, case in enumerate(cases)]
     summary = summarize(scores, development=development)
     if stop_reason is not None and summary["status"] == "PASS":
@@ -280,6 +299,16 @@ async def _run_live(
             terminal_status = "failed"
         journal.emit("run_finished", stage="finalizing", status=terminal_status, reason=terminal_reason)
     return summary_record
+
+
+def _expected_no_answer(case: CalibrationCase) -> bool | None:
+    fields = case.expected.get("fields")
+    if isinstance(fields, dict) and (
+        fields.get("abstention") == ["appropriate"]
+        or fields.get("answerability") in (["not_found_in_complete_eligible_scope"], ["not_found_in_supplied_excerpt"])
+    ):
+        return True
+    return None
 
 
 def _request(case: CalibrationCase) -> InvocationRequest:

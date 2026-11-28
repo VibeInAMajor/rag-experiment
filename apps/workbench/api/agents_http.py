@@ -13,6 +13,7 @@ from apps.workbench.api.boundary import error_response, request_meta
 from apps.workbench.configuration.config import ApiSettings
 from apps.workbench.contracts.schemas import (
     AgentCatalogResponse,
+    AgentEventDirection,
     AgentKey,
     AgentRunDetail,
     AgentRunId,
@@ -102,10 +103,11 @@ class _AgentRoutes:
         run_id: AgentRunId,
         limit: Annotated[int, Query(ge=1, le=200)] = 100,
         cursor: _CURSOR | None = None,
+        direction: AgentEventDirection | None = None,
     ) -> AgentRunDetail | JSONResponse:
         try:
-            item, events, next_cursor, has_more = await self._work(
-                self._operations.run, run_id, limit=limit, cursor=cursor
+            item, events, next_cursor, has_more, older_cursor = await self._work(
+                self._operations.run, run_id, limit=limit, cursor=cursor, direction=direction
             )
         except AgentOperationsFailure as failure:
             return _error(request, failure)
@@ -116,6 +118,7 @@ class _AgentRoutes:
             events=events,
             next_cursor=next_cursor,
             has_more=has_more,
+            older_cursor=older_cursor,
         )
 
     async def select(

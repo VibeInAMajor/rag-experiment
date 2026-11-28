@@ -47,3 +47,20 @@ All 27 launcher tests, 117 offline MAF tests, six targeted API route tests and 3
 - The implementation commit containing this report includes the Workbench UI, API, schema, release note, project map and MAF catalog/operations support. The existing protected DATASET-002 caller changes live in the two ignored paths documented in the task's section I.4.
 
 [Operator setup and rollback](../../../apps/workbench/api/README.md#local-agent-operations) · [TASK-UI-005](../../TASK-UI-005-agent-operations-model-selection-and-live-usage.md)
+
+## Activity and configured selection follow-up
+
+The updated task and model-selection policy came from `dc58243`. The installed MAF CLI exported ten compatible profiles with the shared Sol caps and valid tariffs. The API advertised them all for future unpinned runs. A Chrome test saved and reloaded GPT-6.2 Sol Max against the actual isolated catalog. A separate CLI test resolved the same selection and stopped at the external-access guard with zero requests. Previous calibration and checkpoint bindings retain their original model and profile.
+
+| Verification | Result |
+| --- | --- |
+| Existing MAF calibration caller, SDK mock transport, real Workbench HTTP and Chrome | The run exposed one success with usage, one charged schema rejection (`output_schema`, `schema_list_type`, `coverage_gaps`) and one invocation blocked before egress. Two controlled requests supplied 152 input and 58 output tokens, 24 cache-read tokens and 48 cache-write tokens. The cumulative observed estimate was USD 0.00094864. No request reached OpenAI. |
+| Existing DATASET-002 caller, checkpoint-only, real Workbench HTTP and Chrome | The verified v8 plan restored 37 evidence and nine context checkpoints, with three independently established no-answer expectations on the context records. The API showed zero current physical requests and null current cost. The browser expanded the grouped context records and showed the expected-no-answer field on the individual record. A missing checkpoint was rejected before CLI invocation or credential access. |
+| Browser timing, retention and reconnect | The existing isolated Chrome smoke observed 30 controlled terminal events at 1,036 ms p95. The browser traversed 326 retained records to sequence 1, and the fixture still totaled 3,300 tokens and USD 0.0099660 exactly once. It exercised pause/reconnect and reloaded the selected profile. |
+| Standalone MAF | 141 offline tests, Hatch lint/format/types, 32-case offline calibration preflight and wheel build passed. The latest calibration mock recorded 4,972 wire bytes on each dispatched attempt, no wire bytes on the blocked attempt and the `no-breakpoint/v1` layout for the measured 317-token rubric. The Workbench HTTP contract decoded all three records. Separate SDK mock tests verified static developer-only breakpoints on an eligible synthetic rubric. |
+| Web | All 423 Vitest tests plus typecheck, Prettier and production build passed. |
+| Workbench API | All eight agent route tests and the checked-in OpenAPI parity test passed. The broader 39-test HTTP/API run had 38 passes and one pre-existing failure in the import-boundary test. The local reranker has imported `httpx` since `5bb7621`, and its adapter path is absent from that test's allowlist. |
+
+Token and cost telemetry came from the controlled SDK response and the existing standalone pricing path. Partial coverage and conservative estimates are shown separately. Run history presents the last committed update and reports per-operation counts only where their identities were observed. The actual provider/cache observation remains for the first useful authorized DATASET-002 workload. No new paid model qualification ran.
+
+The primary Workbench was rebuilt and verified on port 4173 in Live mode. The main API advertised five available reasoning levels per Sol model and served the existing checkpoint-only run with 46 reused results. The mock calibration records stayed in the isolated verification journal.

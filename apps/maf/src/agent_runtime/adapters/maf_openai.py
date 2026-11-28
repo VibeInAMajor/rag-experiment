@@ -5,13 +5,14 @@ import re
 from collections.abc import Callable
 
 import httpx2
-from agent_framework import Agent
+from agent_framework import Agent, Content, Message
 from agent_framework.exceptions import ChatClientContentFilterException
 from agent_framework.observability import disable_instrumentation
 from agent_framework.openai import OpenAIChatClient, OpenAIChatOptions
 from openai import APITimeoutError, AsyncOpenAI
 from pydantic import BaseModel
 
+from agent_runtime.adapters.prompt_cache import StaticPromptCache, select_static_prompt_cache
 from agent_runtime.configuration import CACHE_MODE, CACHE_TTL, ModelProfile
 from agent_runtime.contracts import ErrorCode, Usage, decode_json
 from agent_runtime.runtime import FailureStage, ProviderObservation, RuntimeFailure
@@ -20,6 +21,7 @@ _BASE_URL = "https://api.openai.com/v1"
 _RESPONSES_URL = f"{_BASE_URL}/responses"
 _REQUEST_ID = re.compile(r"req_[a-zA-Z0-9_-]{1,120}")
 _MODEL_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}")
+_CACHE_BREAKPOINT = {"mode": "explicit"}
 
 
 class MafOpenAIRuntime:
@@ -39,7 +41,7 @@ class MafOpenAIRuntime:
         observation: ProviderObservation,
     ) -> str:
         """Return the MAF agent's output text for independent application validation."""
-        response_format = {
+        response_format: dict[str, object] = {
             "type": "json_schema",
             "name": output_schema.__name__,
             "schema": output_schema.model_json_schema(),
@@ -55,6 +57,9 @@ class MafOpenAIRuntime:
             "service_tier": "default",
             "prompt_cache_options": {"mode": CACHE_MODE, "ttl": CACHE_TTL},
         }
+        cache = select_static_prompt_cache(profile=profile, instructions=instructions, response_format=response_format)
+        if cache.key is not None:
+            options["prompt_cache_key"] = cache.key
         try:
             disable_instrumentation()
             transport = (
@@ -68,6 +73,7 @@ class MafOpenAIRuntime:
                 input_json=input_json,
                 observation=observation,
                 api_key=api_key,
+                cache=cache,
             )
             async with (
                 httpx2.AsyncClient(transport=guard, follow_redirects=False, trust_env=False) as http,
@@ -89,8 +95,16 @@ class MafOpenAIRuntime:
                     async_client=sdk,
                     function_invocation_configuration={"enabled": False},
                 )
-                agent = Agent(client=client, instructions=instructions)
-                response = await agent.run(input_json, options=options)
+                if cache.key is None:
+                    agent = Agent(client=client, instructions=instructions)
+                    response = await agent.run(input_json, options=options)
+                else:
+                    rubric = Content.from_text(
+                        instructions, additional_properties={"core": {"prompt_cache_breakpoint": _CACHE_BREAKPOINT}}
+                    )
+                    messages = [Message(role="developer", contents=[rubric]), Message(role="user", contents=input_json)]
+                    agent = Agent(client=client)
+                    response = await agent.run(messages, options=options)
                 output = response.text
                 if api_key in output:
                     raise RuntimeFailure(ErrorCode.INVALID_OUTPUT)
@@ -110,6 +124,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         input_json: str,
         observation: ProviderObservation,
         api_key: str,
+        cache: StaticPromptCache,
     ) -> None:
         self._transport = transport
         self._profile = profile
@@ -118,6 +133,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         self._input_json = input_json
         self._observation = observation
         self._api_key = api_key
+        self._cache = cache
 
     async def aclose(self) -> None:
         await self._transport.aclose()
@@ -128,8 +144,10 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             request = self._guarded_request(request)
             self._observation.requests += 1
             stage = "transport"
+            self._observation.record_stage("provider")
             response = await self._transport.handle_async_request(request)
             stage = "provider_response"
+            self._observation.record_stage("provider_response")
             return await self._read_response(response)
         except Exception as exc:
             # MAF can log the SDK exception at debug level. Sanitize before it crosses into the SDK.
@@ -159,12 +177,11 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         payload = _decode_object(request.content, error=ErrorCode.PRIVACY_POLICY)
         # MAF requests encrypted reasoning for stateless replay, which this one-shot agent never uses.
         include = payload.pop("include", None)
-        required = {
+        required: dict[str, object] = {
             "background": False,
             "input": [
                 {"type": "message", "role": "user", "content": [{"type": "input_text", "text": self._input_json}]}
             ],
-            "instructions": self._instructions,
             "max_output_tokens": self._profile.max_output_tokens,
             "model": self._profile.model,
             "prompt_cache_options": {"mode": CACHE_MODE, "ttl": CACHE_TTL},
@@ -175,6 +192,20 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             "text": {"format": self._response_format},
             "truncation": "disabled",
         }
+        if self._cache.key is None:
+            required["instructions"] = self._instructions
+        else:
+            required["prompt_cache_key"] = self._cache.key
+            required["input"] = [
+                {
+                    "type": "message",
+                    "role": "developer",
+                    "content": [
+                        {"type": "input_text", "text": self._instructions, "prompt_cache_breakpoint": _CACHE_BREAKPOINT}
+                    ],
+                },
+                {"type": "message", "role": "user", "content": [{"type": "input_text", "text": self._input_json}]},
+            ]
         if (
             payload != required
             or any(payload.get(key) is not False for key in ("background", "store", "stream"))
@@ -184,6 +215,9 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
         encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         if len(encoded) > self._profile.max_input_tokens:
             raise RuntimeFailure(ErrorCode.INVALID_INPUT)
+        self._observation.wire_request_bytes = len(encoded)
+        self._observation.estimated_cache_prefix_tokens = self._cache.estimated_prefix_tokens
+        self._observation.cache_layout_revision = self._cache.revision
         # The SDK also reads OPENAI_CUSTOM_HEADERS. Construct the wire headers explicitly.
         headers = {
             "Accept": "application/json",
@@ -280,11 +314,32 @@ def _mapping(value: object) -> dict[str, object]:
 def _reported_usage(value: object) -> Usage | None:
     if not isinstance(value, dict):
         return None
+    input_tokens = _token_count(value.get("input_tokens"))
+    output_tokens = _token_count(value.get("output_tokens"))
+    details = _mapping(value.get("input_tokens_details"))
+    read = _token_count(details.get("cached_tokens"))
+    write = _token_count(details.get("cache_write_tokens"))
+    invalid_cache_accounting = (
+        (details.get("cached_tokens") is not None and read is None)
+        or (details.get("cache_write_tokens") is not None and write is None)
+        or (input_tokens is not None and (read or 0) + (write or 0) > input_tokens)
+    )
+    ttl_details = _mapping(details.get("cache_write_tokens_details"))
+    # The exact request guard permits only 30-minute writes. An unexpected TTL has no bound tariff here.
+    if ttl_details and (
+        _token_count(ttl_details.get("ttl_12h_tokens")) != 0 or _token_count(ttl_details.get("ttl_30m_tokens")) != write
+    ):
+        invalid_cache_accounting = True
+    reasoning = _token_count(_mapping(value.get("output_tokens_details")).get("reasoning_tokens"))
     return Usage(
-        input_tokens=_token_count(value.get("input_tokens")),
-        output_tokens=_token_count(value.get("output_tokens")),
-        reasoning_tokens=_token_count(_mapping(value.get("output_tokens_details")).get("reasoning_tokens")),
-        cached_input_tokens=_token_count(_mapping(value.get("input_tokens_details")).get("cached_tokens")),
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        reasoning_tokens=reasoning
+        if reasoning is not None and output_tokens is not None and reasoning <= output_tokens
+        else None,
+        cached_input_tokens=read if input_tokens is not None and not invalid_cache_accounting else None,
+        cached_write_input_tokens=write if input_tokens is not None and not invalid_cache_accounting else None,
+        invalid_cache_accounting=invalid_cache_accounting,
     )
 
 

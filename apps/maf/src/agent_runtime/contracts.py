@@ -12,6 +12,7 @@ MAX_REQUEST_BYTES = 16_384
 
 type InvocationId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
 type TokenCount = Annotated[int, Field(ge=0, le=2**53 - 1)]
+type CostEstimateKind = Literal["exact_categories", "conservative_upper_bound"]
 
 
 class _Contract(BaseModel):
@@ -65,6 +66,16 @@ class Usage(_Contract):
     output_tokens: TokenCount | None = None
     reasoning_tokens: TokenCount | None = None
     cached_input_tokens: TokenCount | None = None
+    # The strict version 1 envelope keeps its existing usage keys.
+    cached_write_input_tokens: TokenCount | None = Field(default=None, exclude=True)
+    invalid_cache_accounting: bool = Field(default=False, exclude=True)
+
+    @property
+    def ordinary_input_tokens(self) -> int | None:
+        total, reads, writes = self.input_tokens, self.cached_input_tokens, self.cached_write_input_tokens
+        if self.invalid_cache_accounting or total is None or reads is None or writes is None or reads + writes > total:
+            return None
+        return total - reads - writes
 
 
 class InvocationMetadata(_Contract):
@@ -82,6 +93,7 @@ class InvocationMetadata(_Contract):
     pricing_version: str | None = None
     estimated_max_cost_usd: Decimal | None = None
     estimated_cost_usd: Decimal | None = None
+    estimated_cost_kind: CostEstimateKind | None = Field(default=None, exclude=True)
 
 
 class InvocationError(_Contract):

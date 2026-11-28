@@ -228,7 +228,11 @@ AgentPriceSource = Annotated[
     str, StringConstraints(max_length=512, pattern=r"^https://[a-zA-Z0-9./_-]+$"), AfterValidator(_public_price_source)
 ]
 AgentRunStatus = Literal["queued", "running", "completed", "failed", "cancelled", "interrupted", "blocked"]
-AgentStage = Literal["queued", "admission", "provider", "output_validation", "evidence_validation", "finalizing"]
+AgentStage = Literal[
+    "queued", "admission", "provider", "provider_response", "output_validation", "evidence_validation", "finalizing"
+]
+AgentMode = Literal["derive_reference", "judge_evidence", "judge_context", "judge_answer", "scoring"]
+AgentEventDirection = Literal["latest", "older"]
 AgentEventKind = Literal[
     "run_queued",
     "run_started",
@@ -313,6 +317,7 @@ class AgentProfileDefinition(ContractModel):
     reserve_usd: AgentMoney | None = None
     cache_mode: AgentKey
     cache_ttl_seconds: AgentCount | None = None
+    execution_eligible: bool = False
     qualification: AgentQualification
     tariff: AgentTariff | None = None
 
@@ -392,6 +397,10 @@ class AgentCall(ContractModel):
     elapsed_ms: AgentCount | None = None
     usage: AgentUsage | None = None
     estimated_cost_usd: AgentMoney | None = None
+    estimated_cost_kind: Literal["exact_categories", "conservative_upper_bound"] | None = None
+    cache_layout_revision: Literal["static-developer/v1", "no-breakpoint/v1"] | None = None
+    wire_request_bytes: AgentCount | None = None
+    estimated_cache_prefix_tokens: AgentCount | None = None
     reserve_usd: AgentMoney | None = None
 
     @field_validator("requests", mode="before")
@@ -399,6 +408,135 @@ class AgentCall(ContractModel):
     def _integer_request_count(cls, value: object) -> object:
         if value is not None and type(value) is not int:
             raise ValueError("Physical requests must be an integer")
+        return value
+
+
+AgentDiagnosticReason = Literal[
+    "secret_like_identifier",
+    "text_empty",
+    "text_too_long",
+    "quote_text_empty",
+    "quote_text_too_long",
+    "quote_offsets_unpaired",
+    "quote_offset_length_mismatch",
+    "mode_mismatch",
+    "duplicate_identifier",
+    "complete_scope_required",
+    "coverage_gap_required",
+    "reference_answer_required",
+    "unresolved_reference_asserts_facts",
+    "reference_quote_required",
+    "grade_category_mismatch",
+    "candidate_quote_required",
+    "positive_grade_requires_fact_support",
+    "direct_evidence_violates_scope",
+    "nonpositive_span_marked_useful",
+    "category_conflicts_with_fact_support",
+    "contradiction_evidence_mismatch",
+    "sufficient_context_conflicts_with_scope_or_evidence",
+    "conflicting_context_lacks_counterevidence",
+    "complete_answer_missing_grounded_claims",
+    "correct_answer_lacks_grounded_claims",
+    "claim_text_not_verbatim",
+    "claim_references_unknown_fact",
+    "claim_quote_required",
+    "citation_references_unknown_claim",
+    "supported_citation_lacks_claim_or_quote",
+    "fact_status_quote_mismatch",
+    "quote_excerpt_unknown_or_ineligible",
+    "quote_interval_mismatch",
+    "quote_not_found",
+    "quote_ambiguous",
+    "assessment_identifiers_mismatch",
+    "complete_without_required_facts",
+    "incomplete_required_fact_support",
+    "schema_bool_type",
+    "schema_extra_forbidden",
+    "schema_greater_than_equal",
+    "schema_int_type",
+    "schema_less_than_equal",
+    "schema_list_type",
+    "schema_literal_error",
+    "schema_missing",
+    "schema_model_type",
+    "schema_string_pattern_mismatch",
+    "schema_string_too_long",
+    "schema_string_too_short",
+    "schema_string_type",
+    "schema_too_long",
+    "schema_too_short",
+    "schema_validation_failed",
+    "invalid_output_json",
+]
+
+
+class AgentDiagnostic(ContractModel):
+    stage: Literal["request_guard", "transport", "provider_response", "output_schema", "evidence_validation"] | None = (
+        None
+    )
+    reason: AgentDiagnosticReason | None = None
+    field: (
+        Literal[
+            "mode",
+            "rationale",
+            "answerability",
+            "reference_answer",
+            "constraints",
+            "facts",
+            "coverage_gaps",
+            "constraint_assessments",
+            "fact_assessments",
+            "category",
+            "grade",
+            "contradiction",
+            "spans",
+            "sufficiency",
+            "correctness",
+            "completeness",
+            "relevance",
+            "abstention",
+            "claims",
+            "citations",
+        ]
+        | None
+    ) = None
+    validation: Literal["passed", "failed"] | None = None
+
+
+class AgentSemanticSummary(ContractModel):
+    category: (
+        Literal[
+            "direct",
+            "partial",
+            "supporting",
+            "topically_related",
+            "irrelevant",
+            "wrong_scope",
+            "contradictory",
+            "unknown",
+        ]
+        | None
+    ) = None
+    grade: Literal[0, 1, 3] | None = None
+    sufficiency: Literal["sufficient", "partial", "insufficient", "conflicting", "unknown"] | None = None
+    answerability: (
+        Literal[
+            "answerable",
+            "partially_answerable",
+            "not_found_in_complete_eligible_scope",
+            "not_found_in_supplied_excerpt",
+            "unknown",
+        ]
+        | None
+    ) = None
+    abstention: Literal["not_abstained", "appropriate", "inappropriate", "unknown"] | None = None
+    expected_no_answer: bool | None = None
+
+    @field_validator("grade", mode="before")
+    @classmethod
+    def _integer_grade(cls, value: object) -> object:
+        if value is not None and type(value) is not int:
+            raise ValueError("Evidence grade must be an integer")
         return value
 
 
@@ -416,6 +554,7 @@ class AgentRunIdentity(ContractModel):
     tariff: AgentTariff | None = None
     selection_revision: Identifier | None = None
     planned_cases: AgentCount | None = None
+    planned_by_mode: dict[AgentMode, AgentCount] | None = None
     budget_usd: AgentMoney | None = None
 
 
@@ -430,6 +569,12 @@ class AgentEvent(ContractModel):
     status: AgentRunStatus | None = None
     reason: AgentReason | None = None
     case_id: AgentKey | None = None
+    call_id: AgentKey | None = None
+    mode: AgentMode | None = None
+    language: Literal["en", "ru", "uk"] | None = None
+    diagnostic: AgentDiagnostic | None = None
+    semantic: AgentSemanticSummary | None = None
+    replayed: bool = False
     run: AgentRunIdentity | None = None
     call: AgentCall | None = None
 
@@ -439,6 +584,15 @@ class AgentEvent(ContractModel):
             raise ValueError("A queued run requires its frozen identity")
         if (self.kind in {"call_pending", "call_completed"}) != (self.call is not None):
             raise ValueError("Call events require a call record")
+        if self.call is not None and any(
+            actual is not None and actual != expected
+            for actual, expected in (
+                (self.call_id, self.call.call_id),
+                (self.case_id, self.call.case_id),
+                (self.mode, self.call.mode),
+            )
+        ):
+            raise ValueError("Call event identifiers must agree")
         if self.kind in {"run_finished", "call_completed"} and self.status not in {
             "completed",
             "failed",
@@ -450,7 +604,15 @@ class AgentEvent(ContractModel):
         if (
             self.kind == "call_pending"
             and self.call is not None
-            and any(value is not None for value in (self.call.requests, self.call.usage, self.call.estimated_cost_usd))
+            and any(
+                value is not None
+                for value in (
+                    self.call.requests,
+                    self.call.usage,
+                    self.call.estimated_cost_usd,
+                    self.call.estimated_cost_kind,
+                )
+            )
         ):
             raise ValueError("A pending call cannot report terminal usage")
         return self
@@ -461,6 +623,12 @@ class AgentCoverage(ContractModel):
     total_calls: AgentCount
 
 
+class AgentStageProgress(ContractModel):
+    mode: AgentMode
+    planned_cases: AgentCount | None = None
+    completed_cases: AgentCount
+
+
 class AgentRunItem(AgentRunIdentity):
     run_id: AgentRunId
     status: AgentRunStatus
@@ -469,9 +637,13 @@ class AgentRunItem(AgentRunIdentity):
     started_at: AgentTimestamp | None
     finished_at: AgentTimestamp | None
     last_sequence: AgentSequence
+    last_event_at: AgentTimestamp | None = None
+    operation: AgentMode | None = None
+    stage_progress: list[AgentStageProgress] = Field(default_factory=list, max_length=5)
     completed_cases: AgentCount
     failed_cases: AgentCount
     blocked_cases: AgentCount
+    unknown_cases: AgentCount = 0
     reused_cases: AgentCount
     physical_requests: AgentCount
     pending_calls: AgentCount
@@ -479,6 +651,8 @@ class AgentRunItem(AgentRunIdentity):
     cache_hit_requests: AgentCount
     cache_hit_percent: float | None = Field(ge=0, le=100, allow_inf_nan=False)
     cache_read_percent: float | None = Field(ge=0, le=100, allow_inf_nan=False)
+    cache_read_share_observed_requests: AgentCount | None = None
+    cache_write_observed_requests: AgentCount | None = None
     actual_models: list[AgentKey]
     usage: AgentUsage
     usage_coverage: AgentCoverage
@@ -499,6 +673,7 @@ class AgentRunDetail(Meta):
     events: list[AgentEvent]
     next_cursor: str
     has_more: bool
+    older_cursor: str | None = None
 
 
 class SearchRequest(ContractModel):

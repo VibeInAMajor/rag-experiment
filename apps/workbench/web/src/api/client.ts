@@ -63,6 +63,9 @@ export type AgentRunOptions = WorkspaceOptions & {
   model?: string;
   status?: AgentRunStatus;
 };
+type AgentRunDetailOptions = WorkspaceOptions & {
+  direction?: "latest" | "older";
+};
 export type DocumentContextOptions = RequestOptions & DocumentDecodeContext;
 export type DocumentPageOptions = WorkspaceOptions & DocumentDecodeContext;
 export type ChunkPageOptions = DocumentPageOptions;
@@ -127,7 +130,7 @@ export type WorkbenchApiClient = {
   listAgentRuns(options?: AgentRunOptions): Promise<AgentRunPage>;
   getAgentRun(
     runId: string,
-    options?: WorkspaceOptions,
+    options?: AgentRunDetailOptions,
   ): Promise<AgentRunDetail>;
   saveAgentSelection(
     agentId: string,
@@ -597,10 +600,12 @@ export function createWorkbenchApiClient({
         operations: true,
       });
     },
-    getAgentRun: async (runId, options = {}) => {
+    getAgentRun: async (runId, { direction, ...options } = {}) => {
       const id = validateResourceId(runId);
+      const query = pageQuery(options);
+      if (direction) query.set("direction", direction);
       return request(
-        `/agents/runs/${encodeURIComponent(id)}?${pageQuery(options)}`,
+        `/agents/runs/${encodeURIComponent(id)}?${query}`,
         (value) => decodeAgentRunDetail(value, id),
         options,
         { operations: true, maxResponseChars: 500000 },

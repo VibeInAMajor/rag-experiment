@@ -48,6 +48,10 @@ const alternate = agent.profiles.find(
     profile.model !== primary.model &&
     profile.reasoning_effort === primary.reasoning_effort,
 );
+const alternateMax = agent.profiles.find(
+  (profile) =>
+    profile.model === alternate.model && profile.reasoning_effort === "max",
+);
 const runId = randomUUID().replaceAll("-", "");
 const runs = join(directory, "runs");
 mkdirSync(runs, { recursive: true });
@@ -95,11 +99,16 @@ try {
     .selectOption(alternate.model);
   assert.equal(
     await page.getByRole("button", { name: "Save selection" }).isDisabled(),
-    true,
+    false,
   );
-  await visible(
-    "This reasoning level is supported by the model; agent qualification is pending.",
-  );
+  const reasoning = page.getByRole("combobox", { name: "Reasoning" });
+  assert.deepEqual(await reasoning.getByRole("option").allTextContents(), [
+    "Low",
+    "Medium",
+    "High",
+    "Xhigh",
+    "Max",
+  ]);
   await page.getByText("Model details", { exact: true }).click();
   await visible("32,000");
   await visible("$2.50");
@@ -118,8 +127,8 @@ try {
       schema_revision: null,
       cache_mode: primary.cache_mode,
       tariff: primary.tariff,
-      planned_cases: 31,
-      budget_usd: "12.308736",
+      planned_cases: 32,
+      budget_usd: "12.705792",
     },
   });
   emit("run_started", { stage: "admission" });
@@ -137,8 +146,13 @@ try {
     .getByRole("button")
     .first()
     .click();
-  await visible("Waiting for the model. Usage will appear when it responds.");
+  await visible(
+    "Invocation pending. Usage is reported with the terminal result.",
+  );
+  await visible("Evidence review pending");
   const latencies = [];
+  let diagnosticSequence;
+  let semanticSequence;
   for (let index = 1; index <= 30; index += 1) {
     const call = {
       call_id: `synthetic-call-${index}`,
@@ -150,8 +164,26 @@ try {
         stage: "admission",
         call: { ...call, reserve_usd: "0.397056" },
       });
+    const invalid = index === 30;
+    const status = invalid ? "failed" : "completed";
     const event = emit("call_completed", {
-      status: "completed",
+      status,
+      ...(invalid && {
+        stage: "output_validation",
+        reason: "INVALID_OUTPUT",
+        diagnostic: {
+          stage: "output_schema",
+          reason: "invalid_output_json",
+          validation: "failed",
+        },
+      }),
+      ...(index === 29 && {
+        semantic: {
+          category: "unknown",
+          grade: null,
+          expected_no_answer: true,
+        },
+      }),
       call: {
         ...call,
         actual_model: primary.model,
@@ -166,7 +198,9 @@ try {
         estimated_cost_usd: "0.0003322",
       },
     });
-    emit("case_completed", { case_id: call.case_id, status: "completed" });
+    if (index === 29) semanticSequence = event.sequence;
+    if (invalid) diagnosticSequence = event.sequence;
+    emit("case_completed", { case_id: call.case_id, status });
     const latency = await page.evaluate(
       ({ sequence, timestamp }) =>
         new Promise((resolve, reject) => {
@@ -189,18 +223,74 @@ try {
     );
     latencies.push(latency);
   }
+  const activity = page.getByRole("table", { name: "Run activity" });
+  await activity
+    .locator(`[data-event-sequence='${diagnosticSequence}']`)
+    .getByRole("button")
+    .click();
+  await visible("INVALID_OUTPUT");
+  await visible("invalid_output_json");
+  await activity
+    .locator(`[data-event-sequence='${semanticSequence}']`)
+    .getByRole("button")
+    .click();
+  await visible("Expected no answer");
+  await visible("Ungraded");
+  const blockedCall = {
+    call_id: "synthetic-blocked",
+    case_id: "synthetic-no-egress",
+    mode: "judge_evidence",
+  };
+  emit("call_completed", {
+    status: "blocked",
+    reason: "EGRESS_DISABLED",
+    call: { ...blockedCall, requests: 0 },
+  });
+  emit("case_completed", { case_id: blockedCall.case_id, status: "blocked" });
+  await visible("No request");
+  if (process.env.AGENTS_SMOKE_SCREENSHOT) {
+    await page.screenshot({ path: process.env.AGENTS_SMOKE_SCREENSHOT });
+  }
+  await page.getByRole("button", { name: "Pause updates" }).click();
+  // Use one retained run with more events than the previous 300-row client window.
+  for (let index = 0; index < 230; index += 1)
+    emit("stage_changed", { stage: "finalizing" });
   emit("checkpoint_reused", {
     reason: "CHECKPOINT_REUSED",
     case_id: "synthetic-reuse",
   });
   emit("run_finished", { status: "completed", stage: "finalizing" });
-  await visible("31 / 31");
+  await visible("Follow live");
+  assert.equal(
+    await activity.getByText("1 saved result reused", { exact: true }).count(),
+    0,
+  );
+  await page.getByRole("button", { name: "Follow live" }).click();
+  await visible("32 / 32");
   await visible("$0.0099660");
   await visible("3,000");
   await visible("1 saved result reused");
-  if (process.env.AGENTS_SMOKE_SCREENSHOT) {
-    await page.screenshot({ path: process.env.AGENTS_SMOKE_SCREENSHOT });
+  const firstEvent = activity.locator('[data-event-sequence="1"]');
+  const older = page.getByRole("button", { name: "Older events" });
+  assert.ok(sequence > 300);
+  for (
+    let attempts = 0;
+    attempts < 15 && !(await firstEvent.count());
+    attempts += 1
+  ) {
+    await older.click();
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector(".agents-activity-range")
+          ?.textContent?.includes("Loading…"),
+    );
   }
+  await firstEvent.waitFor();
+  await page.getByRole("button", { name: "Newer events" }).click();
+  await firstEvent.waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Follow live" }).click();
+  await visible("1 saved result reused");
   assert.equal(
     await page
       .getByRole("region", { name: "Run details" })
@@ -211,9 +301,12 @@ try {
   );
   assert.equal(
     await page
-      .getByText("Waiting for the model. Usage will appear when it responds.", {
-        exact: true,
-      })
+      .getByText(
+        "Invocation pending. Usage is reported with the terminal result.",
+        {
+          exact: true,
+        },
+      )
       .count(),
     0,
   );
@@ -233,19 +326,10 @@ try {
   await page.goto(new URL("?page=agents&mode=live", baseUrl).href);
   await visible("1 saved result reused");
 
-  const qualified = {
-    state: "qualified",
-    revision: "isolated-smoke-qualification",
-    verified_at: primary.qualification.verified_at,
-    reason: "joint_pass",
-  };
-  primary.qualification = qualified;
-  alternate.qualification = qualified;
-  writeFileSync(catalogPath, JSON.stringify(catalog));
-  await page.getByRole("button", { name: "Refresh agent operations" }).click();
   await page
     .getByRole("combobox", { name: "Model", exact: true })
     .selectOption(alternate.model);
+  await reasoning.selectOption(alternateMax.profile_id);
   await page.getByRole("button", { name: "Save selection" }).click();
   await visible("Saved for the next eligible run.");
   await page.reload();
@@ -258,6 +342,7 @@ try {
       .inputValue(),
     alternate.model,
   );
+  assert.equal(await reasoning.inputValue(), alternateMax.profile_id);
   await page
     .getByRole("table", { name: "Agent run history" })
     .getByRole("button")
@@ -300,12 +385,12 @@ try {
       physical_requests: 30,
       tokens: 3300,
       estimated_cost_usd: "0.0099660",
+      retained_events: sequence,
       provider_egress: 0,
     }),
   );
 } finally {
   await browser.close();
-  writeFileSync(catalogPath, realCatalog);
   if (originalSelection) writeFileSync(selectionPath, originalSelection);
   else rmSync(selectionPath, { force: true });
   rmSync(journal, { force: true });

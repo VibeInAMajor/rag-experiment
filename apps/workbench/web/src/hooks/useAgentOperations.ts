@@ -8,6 +8,7 @@ import type {
   AgentCatalog,
   AgentEvent,
   AgentRun,
+  AgentRunDetail,
   AgentRunPage,
   AgentSelection,
 } from "../api/contracts";
@@ -20,7 +21,15 @@ type Timeline = {
   run: AgentRun;
   events: AgentEvent[];
   cursor: string | null;
+  olderCursor: string | null | undefined;
   hasMore: boolean;
+};
+
+type ActivityPage = { cursor: string; direction?: "older" };
+type ActivityPause = {
+  runId: string;
+  selectedRunId: string | null;
+  page?: ActivityPage;
 };
 
 type OperationsState = {
@@ -30,6 +39,8 @@ type OperationsState = {
   history: AgentRunPage | null;
   historyKey: string;
   timeline: Timeline | null;
+  activityPage: ActivityPage | null;
+  activityError: string | null;
   updatedAt: number | null;
 };
 
@@ -40,11 +51,22 @@ const initialState: OperationsState = {
   history: null,
   historyKey: "",
   timeline: null,
+  activityPage: null,
+  activityError: null,
   updatedAt: null,
 };
 
 const detailLimit = 50;
-const maxVisibleEvents = 300;
+
+function activityWindow(detail: AgentRunDetail): Timeline {
+  return {
+    run: detail.run,
+    events: detail.events,
+    cursor: detail.next_cursor,
+    olderCursor: detail.older_cursor,
+    hasMore: detail.has_more,
+  };
+}
 
 export function useAgentOperations(
   { agentId, model, status, cursor }: AgentRunOptions,
@@ -54,12 +76,18 @@ export function useAgentOperations(
   const [client] = useState(createWorkbenchApiClient);
   const [state, setState] = useState(initialState);
   const [refreshId, setRefreshId] = useState(0);
+  const [activityPause, setActivityPause] = useState<ActivityPause | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
   const [selectionMessage, setSelectionMessage] = useState("");
   const selectionRequest = useRef<AbortController | null>(null);
   const activePoll = useRef<AbortController | null>(null);
   const cache = useRef<OperationsState>(initialState);
   const historyKey = JSON.stringify([agentId, model, status, cursor]);
+  const paused =
+    activityPause?.selectedRunId === selectedRunId ? activityPause : null;
+  if (activityPause && !paused) setActivityPause(null);
   const refresh = () => setRefreshId((value) => value + 1);
 
   useEffect(() => {
@@ -119,42 +147,57 @@ export function useAgentOperations(
                 signal,
               })
             : head;
-        const selected = selectedRunId ?? currentRun?.run_id ?? null;
+        const selected = selectedRunId ?? paused?.runId ?? currentRun?.run_id;
         const candidate = [...head.runs, ...history.runs].find(
           (run) => run.run_id === selected,
         );
         let timeline =
           prior.timeline?.run.run_id === selected ? prior.timeline : null;
-        if (
-          selected &&
-          (!timeline ||
-            timeline.hasMore ||
-            (candidate?.last_sequence ?? timeline.run.last_sequence) !==
-              timeline.run.last_sequence ||
-            isAgentRunActive(timeline.run))
-        ) {
+        const requestedPage = paused?.page;
+        let activityPage = paused ? prior.activityPage : null;
+        let activityError = paused ? prior.activityError : null;
+        const olderServer = timeline?.olderCursor === undefined;
+        const legacyForward = olderServer
+          ? (timeline?.cursor ?? undefined)
+          : undefined;
+        const latestRequired =
+          !timeline ||
+          prior.activityPage !== null ||
+          (olderServer && timeline.hasMore) ||
+          (candidate?.last_sequence ?? timeline.run.last_sequence) >
+            (timeline.events.at(-1)?.sequence ?? 0) ||
+          (!candidate && isAgentRunActive(timeline.run));
+        if (selected && requestedPage && activityPage !== requestedPage) {
+          try {
+            const page = await client.getAgentRun(selected, {
+              ...requestedPage,
+              signal,
+              limit: detailLimit,
+            });
+            if (page.events.length) {
+              timeline = activityWindow(page);
+              activityError = null;
+            } else {
+              activityError = "No events were available on that page.";
+            }
+          } catch (error) {
+            if (signal.aborted) return;
+            activityError =
+              error instanceof WorkbenchApiError && error.httpStatus === 400
+                ? "The activity cursor expired. Follow live to refresh the history."
+                : "Could not load that activity page. Try again.";
+          }
+          activityPage = requestedPage;
+        } else if (selected && (!timeline || (!paused && latestRequired))) {
           try {
             const update = await client.getAgentRun(selected, {
               signal,
-              cursor: timeline?.cursor ?? undefined,
+              direction: legacyForward ? undefined : "latest",
+              cursor: legacyForward,
               limit: detailLimit,
             });
-            const last = timeline?.events.at(-1)?.sequence ?? 0;
-            if (
-              update.events.length &&
-              update.events[0].sequence !== last + 1
-            ) {
-              timeline = null;
-            } else {
-              timeline = {
-                run: update.run,
-                events: [...(timeline?.events ?? []), ...update.events].slice(
-                  -maxVisibleEvents,
-                ),
-                cursor: update.next_cursor,
-                hasMore: update.has_more,
-              };
-            }
+            if (update.events.length || !timeline)
+              timeline = activityWindow(update);
           } catch (error) {
             if (
               !(error instanceof WorkbenchApiError) ||
@@ -164,6 +207,12 @@ export function useAgentOperations(
             timeline = null;
           }
         }
+        if (
+          timeline &&
+          candidate &&
+          candidate.last_sequence >= timeline.run.last_sequence
+        )
+          timeline = { ...timeline, run: candidate };
         errors = 0;
         publish({
           connection: "connected",
@@ -172,14 +221,17 @@ export function useAgentOperations(
           history,
           historyKey,
           timeline,
+          activityPage,
+          activityError,
           updatedAt: Date.now(),
         });
-        delay = timeline?.hasMore
-          ? 30
-          : (currentRun && isAgentRunActive(currentRun)) ||
-              (timeline && isAgentRunActive(timeline.run))
-            ? 1000
-            : 3500;
+        delay =
+          !paused && olderServer && timeline?.hasMore
+            ? 30
+            : (currentRun && isAgentRunActive(currentRun)) ||
+                (timeline && isAgentRunActive(timeline.run))
+              ? 1000
+              : 3500;
       } catch (error) {
         if (signal.aborted) return;
         errors += 1;
@@ -235,9 +287,29 @@ export function useAgentOperations(
     status,
     cursor,
     selectedRunId,
+    paused,
     historyKey,
     onHistoryReset,
   ]);
+
+  const timeline =
+    state.timeline?.run.run_id ===
+    (selectedRunId ?? paused?.runId ?? state.currentRun?.run_id)
+      ? state.timeline
+      : null;
+  const activityLoading =
+    paused?.page != null && paused.page !== state.activityPage;
+  const hasNewerActivity = Boolean(
+    paused &&
+    timeline?.cursor &&
+    (timeline.hasMore ||
+      (timeline.events.at(-1)?.sequence ?? 0) < timeline.run.last_sequence),
+  );
+
+  function pauseActivity(page?: ActivityPage) {
+    if (!timeline || activityLoading) return;
+    setActivityPause({ runId: timeline.run.run_id, selectedRunId, page });
+  }
 
   async function selectProfile(
     agent: string,
@@ -276,10 +348,23 @@ export function useAgentOperations(
   return {
     ...state,
     history: state.historyKey === historyKey ? state.history : null,
-    timeline:
-      state.timeline?.run.run_id === (selectedRunId ?? state.currentRun?.run_id)
-        ? state.timeline
-        : null,
+    timeline,
+    following: !paused,
+    pauseActivity: () => pauseActivity(),
+    followActivity: () => setActivityPause(null),
+    showOlderActivity: () => {
+      if (timeline?.olderCursor)
+        pauseActivity({ cursor: timeline.olderCursor, direction: "older" });
+    },
+    showNewerActivity: () => {
+      if (hasNewerActivity && timeline?.cursor)
+        pauseActivity({ cursor: timeline.cursor });
+    },
+    hasOlderActivity: Boolean(timeline?.olderCursor),
+    hasNewerActivity,
+    activityLoading,
+    activityError:
+      paused?.page === state.activityPage ? state.activityError : null,
     refresh,
     saving,
     selectionMessage,

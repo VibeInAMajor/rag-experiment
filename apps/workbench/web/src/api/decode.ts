@@ -1,5 +1,6 @@
 import {
   contractRevision,
+  agentOperations,
   agentRunStatuses,
   type AgentCatalog,
   type AgentEvent,
@@ -533,6 +534,16 @@ function agentIdentity(value: unknown): string {
   return result;
 }
 
+function agentKey(value: unknown): string {
+  const key = text(value, 128);
+  if (
+    !/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(key) ||
+    /^(?:sk-|bearer|token_|apikey|api-key|password|secret)/i.test(key)
+  )
+    invalidResponse();
+  return key;
+}
+
 function agentTariff(value: unknown): AgentTariff {
   const item = object(value);
   const source_url = nullable(item.source_url, (value) => {
@@ -595,6 +606,10 @@ function agentProfile(value: unknown): AgentProfile {
       reason: nullable(qualification.reason, agentIdentity),
     },
     tariff: nullable(item.tariff, agentTariff),
+    execution_eligible:
+      item.execution_eligible === undefined
+        ? undefined
+        : boolean(item.execution_eligible),
     selectable: boolean(item.selectable),
   };
 }
@@ -680,6 +695,21 @@ function agentCoverage(value: unknown) {
 
 function agentRun(value: unknown): AgentRun {
   const item = object(value);
+  const progress = nullable(item.stage_progress, (value) =>
+    array(value, agentOperations.length).map((entry) => {
+      const stage = object(entry);
+      return {
+        mode: choice(stage.mode, agentOperations),
+        planned_cases: nullable(stage.planned_cases, agentCount),
+        completed_cases: agentCount(stage.completed_cases),
+      };
+    }),
+  );
+  if (
+    progress &&
+    new Set(progress.map((stage) => stage.mode)).size !== progress.length
+  )
+    invalidResponse();
   return {
     run_id: identifier(item.run_id),
     agent_id: identifier(item.agent_id),
@@ -693,7 +723,7 @@ function agentRun(value: unknown): AgentRun {
     schema_revision: nullable(item.schema_revision, agentIdentity),
     cache_mode: agentIdentity(item.cache_mode),
     tariff: nullable(item.tariff, agentTariff),
-    planned_cases: nullable(item.planned_cases, positiveInteger),
+    planned_cases: nullable(item.planned_cases, agentCount),
     budget_usd: agentMoney(item.budget_usd),
     queued_at: timestamp(item.queued_at),
     started_at: nullable(item.started_at, timestamp),
@@ -701,10 +731,16 @@ function agentRun(value: unknown): AgentRun {
     status: choice(item.status, agentRunStatuses),
     stage: nullable(item.stage, agentIdentity),
     last_sequence: positiveInteger(item.last_sequence),
+    last_event_at: nullable(item.last_event_at, timestamp),
+    operation: nullable(item.operation, (value) =>
+      choice(value, agentOperations),
+    ),
+    stage_progress: progress ?? undefined,
     completed_cases: agentCount(item.completed_cases),
     reused_cases: agentCount(item.reused_cases),
     failed_cases: agentCount(item.failed_cases ?? 0),
     blocked_cases: agentCount(item.blocked_cases ?? 0),
+    unknown_cases: nullable(item.unknown_cases, agentCount),
     actual_models: array(item.actual_models ?? [], 16).map(agentIdentity),
     selection_revision: nullable(item.selection_revision, agentIdentity),
     physical_requests: agentCount(item.physical_requests),
@@ -713,11 +749,171 @@ function agentRun(value: unknown): AgentRun {
     cache_hit_requests: agentCount(item.cache_hit_requests),
     cache_hit_percent: nullable(item.cache_hit_percent, agentPercent),
     cache_read_percent: nullable(item.cache_read_percent, agentPercent),
+    cache_read_share_observed_requests: nullable(
+      item.cache_read_share_observed_requests,
+      agentCount,
+    ),
+    cache_write_observed_requests: nullable(
+      item.cache_write_observed_requests,
+      agentCount,
+    ),
     usage: nullable(item.usage, agentUsage),
     usage_coverage: agentCoverage(item.usage_coverage),
     estimated_cost_usd: agentMoney(item.estimated_cost_usd),
     cost_coverage: agentCoverage(item.cost_coverage),
     pending_reserve_usd: agentMoney(item.pending_reserve_usd),
+  };
+}
+
+function agentDiagnostic(
+  value: unknown,
+): NonNullable<AgentEvent["diagnostic"]> {
+  const item = object(value);
+  return {
+    stage: nullable(item.stage, (value) =>
+      choice(value, [
+        "request_guard",
+        "transport",
+        "provider_response",
+        "output_schema",
+        "evidence_validation",
+      ] as const),
+    ),
+    reason: nullable(item.reason, (value) =>
+      choice(value, [
+        "secret_like_identifier",
+        "text_empty",
+        "text_too_long",
+        "quote_text_empty",
+        "quote_text_too_long",
+        "quote_offsets_unpaired",
+        "quote_offset_length_mismatch",
+        "mode_mismatch",
+        "duplicate_identifier",
+        "complete_scope_required",
+        "coverage_gap_required",
+        "reference_answer_required",
+        "unresolved_reference_asserts_facts",
+        "reference_quote_required",
+        "grade_category_mismatch",
+        "candidate_quote_required",
+        "positive_grade_requires_fact_support",
+        "direct_evidence_violates_scope",
+        "nonpositive_span_marked_useful",
+        "category_conflicts_with_fact_support",
+        "contradiction_evidence_mismatch",
+        "sufficient_context_conflicts_with_scope_or_evidence",
+        "conflicting_context_lacks_counterevidence",
+        "complete_answer_missing_grounded_claims",
+        "correct_answer_lacks_grounded_claims",
+        "claim_text_not_verbatim",
+        "claim_references_unknown_fact",
+        "claim_quote_required",
+        "citation_references_unknown_claim",
+        "supported_citation_lacks_claim_or_quote",
+        "fact_status_quote_mismatch",
+        "quote_excerpt_unknown_or_ineligible",
+        "quote_interval_mismatch",
+        "quote_not_found",
+        "quote_ambiguous",
+        "assessment_identifiers_mismatch",
+        "complete_without_required_facts",
+        "incomplete_required_fact_support",
+        "schema_bool_type",
+        "schema_extra_forbidden",
+        "schema_greater_than_equal",
+        "schema_int_type",
+        "schema_less_than_equal",
+        "schema_list_type",
+        "schema_literal_error",
+        "schema_missing",
+        "schema_model_type",
+        "schema_string_pattern_mismatch",
+        "schema_string_too_long",
+        "schema_string_too_short",
+        "schema_string_type",
+        "schema_too_long",
+        "schema_too_short",
+        "schema_validation_failed",
+        "invalid_output_json",
+      ]),
+    ),
+    field: nullable(item.field, (value) =>
+      choice(value, [
+        "mode",
+        "rationale",
+        "answerability",
+        "reference_answer",
+        "constraints",
+        "facts",
+        "coverage_gaps",
+        "constraint_assessments",
+        "fact_assessments",
+        "category",
+        "grade",
+        "contradiction",
+        "spans",
+        "sufficiency",
+        "correctness",
+        "completeness",
+        "relevance",
+        "abstention",
+        "claims",
+        "citations",
+      ]),
+    ),
+    validation: nullable(item.validation, (value) =>
+      choice(value, ["passed", "failed"] as const),
+    ),
+  };
+}
+
+function agentSemantic(value: unknown): NonNullable<AgentEvent["semantic"]> {
+  const item = object(value);
+  return {
+    category: nullable(item.category, (value) =>
+      choice(value, [
+        "direct",
+        "partial",
+        "supporting",
+        "topically_related",
+        "irrelevant",
+        "wrong_scope",
+        "contradictory",
+        "unknown",
+      ]),
+    ),
+    grade: nullable(item.grade, (value) => {
+      if (value !== 0 && value !== 1 && value !== 3) invalidResponse();
+      return value;
+    }),
+    sufficiency: nullable(item.sufficiency, (value) =>
+      choice(value, [
+        "sufficient",
+        "partial",
+        "insufficient",
+        "conflicting",
+        "unknown",
+      ]),
+    ),
+    answerability: nullable(item.answerability, (value) =>
+      choice(value, [
+        "answerable",
+        "partially_answerable",
+        "not_found_in_complete_eligible_scope",
+        "not_found_in_supplied_excerpt",
+        "unknown",
+      ]),
+    ),
+    abstention: nullable(item.abstention, (value) =>
+      choice(value, [
+        "not_abstained",
+        "appropriate",
+        "inappropriate",
+        "unknown",
+      ]),
+    ),
+    expected_no_answer: nullable(item.expected_no_answer, boolean),
   };
 }
 
@@ -755,21 +951,56 @@ function agentEvent(value: unknown, runId: string): AgentEvent {
     stage: nullable(item.stage, agentIdentity),
     status: nullable(item.status, (value) => choice(value, agentRunStatuses)),
     reason: nullable(item.reason, agentIdentity),
-    case_id: nullable(item.case_id, identifier),
+    case_id: nullable(item.case_id, agentKey),
+    call_id:
+      item.call_id === undefined ? undefined : nullable(item.call_id, agentKey),
+    mode:
+      item.mode === undefined
+        ? undefined
+        : nullable(item.mode, (value) => choice(value, agentOperations)),
+    language:
+      item.language === undefined
+        ? undefined
+        : nullable(item.language, (value) =>
+            choice(value, ["en", "ru", "uk"] as const),
+          ),
+    replayed: item.replayed === undefined ? undefined : boolean(item.replayed),
+    diagnostic:
+      item.diagnostic === undefined
+        ? undefined
+        : nullable(item.diagnostic, agentDiagnostic),
+    semantic:
+      item.semantic === undefined
+        ? undefined
+        : nullable(item.semantic, agentSemantic),
     call: nullable(item.call, (value) => {
       const call = object(value);
       return {
-        call_id: identifier(call.call_id),
-        case_id: identifier(call.case_id),
+        call_id: agentKey(call.call_id),
+        case_id: agentKey(call.case_id),
         mode: nullable(call.mode, agentIdentity),
         actual_model: nullable(call.actual_model, agentIdentity),
-        provider_request_id: nullable(call.provider_request_id, identifier),
+        provider_request_id: nullable(call.provider_request_id, agentKey),
         requests: nullable(call.requests, (value) =>
           agentCount(value) > 1 ? invalidResponse() : agentCount(value),
         ),
         elapsed_ms: nullable(call.elapsed_ms, agentCount),
         usage: nullable(call.usage, agentUsage),
         estimated_cost_usd: agentMoney(call.estimated_cost_usd),
+        estimated_cost_kind: nullable(call.estimated_cost_kind, (value) =>
+          choice(value, [
+            "exact_categories",
+            "conservative_upper_bound",
+          ] as const),
+        ),
+        cache_layout_revision: nullable(call.cache_layout_revision, (value) =>
+          choice(value, ["static-developer/v1", "no-breakpoint/v1"] as const),
+        ),
+        wire_request_bytes: nullable(call.wire_request_bytes, agentCount),
+        estimated_cache_prefix_tokens: nullable(
+          call.estimated_cache_prefix_tokens,
+          agentCount,
+        ),
         reserve_usd: agentMoney(call.reserve_usd),
       };
     }),
@@ -800,6 +1031,10 @@ export function decodeAgentRunDetail(
     run,
     events,
     next_cursor: nullable(item.next_cursor, validateCursor),
+    older_cursor:
+      item.older_cursor === undefined
+        ? undefined
+        : nullable(item.older_cursor, validateCursor),
     has_more: boolean(item.has_more),
   };
 }

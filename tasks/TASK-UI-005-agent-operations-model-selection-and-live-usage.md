@@ -2,7 +2,7 @@
 
 **Created:** 2026-11-28  
 **Updated:** 2026-11-28  
-**Status:** REOPENED — complete informative Activity Log, actual cache/cost telemetry and configured Sol model selection without paid qualification gates. Existing local navigation/catalog/journal integration remains implemented.
+**Status:** Implemented and verified locally. Actual OpenAI usage and cache behavior remain to be observed during the next authorized DATASET-002 workload.
 
 **Priority:** P0 for visibility during the upcoming full Semantic Review  
 **Repository snapshot inspected:** `397296440c196d8851b1c5f74106db20154a18f7` (file-level implementation map); initial baseline `9dbc64ac90bc523873098e11b3d19e43de79f039`  
@@ -290,6 +290,8 @@ User reports the current Activity Log is uninformative. Reinspect current source
 
 **Current evidence:** [agentActivity.ts](../apps/workbench/web/src/domain/agentActivity.ts) collapses checkpoint events into a single count, humanizes reason codes and reduces call data to titles. [AgentsView.tsx](../apps/workbench/web/src/views/AgentsView.tsx) Timeline renders Time/Event/Outcome only, although [AgentCall and AgentEvent](../apps/workbench/contracts/schemas.py) carry case/call identity, mode, elapsed_ms, physical request count, usage, cost, reserve and provider/model metadata. RunSummary hides cache details in a disclosure and does not show all reported cache metrics. [useAgentOperations.ts](../apps/workbench/web/src/hooks/useAgentOperations.ts) keeps the newest 300 events; it does not expose a complete older-event explorer. [operations.py](../apps/maf/src/agent_runtime/operations.py) begin_call uses random case IDs and emits admission before the provider boundary; finish_call maps only schema/evidence validation failures to stages and emits terminal usage/error code, not the detailed failure_reason/failure_field already present in calibration JSONL. A call_pending is not proof of physical egress. The [verification report](evidence/agent-operations-qualification/report.md) used 46 checkpoint reuses with zero provider requests and controlled browser events; it does not establish a live paid audit timeline. The user-visible complaint is consistent with these limitations; no direct screenshot or live journal was available in this review.
 
+Implementation baseline `dc58243` includes the revised selection decision. Installed MAF and Workbench now share additive version 1 metadata for execution eligibility, observed stages, accounting and semantic case summaries. The protected caller bridge is `.local/evaluation-holdout/quality-check/rag_quality/semantic_judge_cli.py`. It reads opt-in bounded MAF stderr metadata and supports checkpoint-only replay through the existing verifier. The separate archived `runs/semantic-judge-pilot-full-v8-2026-11-28/replay.py` and `runs/semantic-judge-pilot-full-v9-2026-11-28/replay.py` represent frozen pilot configurations. The next full OPEN audit owns its source manifest and paid workload.
+
 **Required behavior:**
 1. Make the compact Activity table informative by default: timestamp, actual stage/operation, safe human-readable case/family and language or stable scoped case label, operational status, elapsed time, input/output/cache-read/cache-write counts (where reported), per-call estimated cost or pending/unknown. Use expandable details or a drawer for call/provider IDs, requested/served model, runtime/profile, raw allowlisted error code, diagnostic stage/reason/field, reserve, tariff revision and validation outcome; keep raw source/question text, model payloads, secrets and hidden reasoning out. Safe labels may come from the approved public benchmark manifest, not arbitrary untrusted document text or guessed mapping.
 2. Within the expanded Run history row, show run-level current stage (reference derivation, evidence judgment, context judgment, scoring/reporting as actually observed), completed/planned counts by stage and overall, physical calls vs reused checkpoints, failures, blocked/unknown, last update, actual cumulative cost, pending reserve and token totals/coverage. Display cache read share/hit rate and writes when observed; missing counts and incomplete costs are not zero. Keep verdict category/grade, context sufficiency and expected-no-answer distinct from operational completion. If semantic summaries are unavailable, explicitly label them unavailable; do not infer them from status.
@@ -337,14 +339,14 @@ No API keys, provider credentials, raw payloads, source excerpts, personal/priva
 
 ## M. Acceptance Criteria
 
-- [ ] Activity shows meaningful case/mode, stage, timing, status, per-call reported usage/cost, and actionable safe diagnostic reason; no generic-only timeline, fabricated dispatch, or lost safe metadata.
-- [ ] Run progress, cache coverage, pending and observed cost, failures, semantic outcomes when available and checkpoint reuse are distinguishable. Older events and grouped checkpoint details remain accessible through bounded controls; preserve original records and accounting.
-- [ ] Verify a coherent observable batch using existing caller and real HTTP/browser with controlled terminal usage, success/failure/blocked/resume, no double counting, safe legacy event decoding and existing freshness target. Actual paid-run UI evidence remains pending unless observed under authorized execution.
+- [x] Activity shows meaningful case/mode, stage, timing, status, per-call reported usage/cost, and actionable safe diagnostic reason; no generic-only timeline, fabricated dispatch, or lost safe metadata.
+- [x] Run progress, cache coverage, pending and observed cost, failures, semantic outcomes when available and checkpoint reuse are distinguishable. Older events and grouped checkpoint details remain accessible through bounded controls; preserve original records and accounting.
+- [x] Verify a coherent observable batch using existing caller and real HTTP/browser with controlled terminal usage, success/failure/blocked/resume, no double counting, safe legacy event decoding and existing freshness target. Actual paid-run UI evidence remains pending unless observed under authorized execution. [Local evidence](evidence/agent-operations-qualification/report.md#activity-and-configured-selection-follow-up)
 
 
 - [x] Agents menu and URL remount work using the existing visual/navigation system; Configuration adjacency, dirty guard and other views pass regression tests.
 - [x] The real backend catalog shows Semantic Judge, default GPT-6.1 Sol and alternate GPT-6.2 Sol, actual profile limits, eligibility and selected/served identity, with verified model-specific rates or explicit unknown/unavailable state.
-- [ ] Both configured Sol profiles advertise equal shared limits and are selectable/persisted for future runs using configured capabilities and valid tariffs, without a historical/joint PASS gate; unknown/incompatible profiles are rejected server-side. Historical/in-flight/resumed and explicitly pinned qualification identities remain unchanged.
+- [x] Both configured Sol profiles advertise equal shared limits and are selectable/persisted for future runs using configured capabilities and valid tariffs, without a historical/joint PASS gate; unknown/incompatible profiles are rejected server-side. Historical/in-flight/resumed and explicitly pinned qualification identities remain unchanged.
 - [x] Each displayed rate has currency, per-million unit, source, tariff version and applicable cache TTL; price snapshots and actual usage are tied to runs, not the current UI selection.
 - [ ] Usage/cost projection matches independently calculated fixtures and actual observed provider records, including cache read/write, reasoning subset, charged failures and unknowns, with zero double-counting on replay.
 - [x] During active work, show truthful stage, pending reserve and latest observed totals; completed-call updates arrive within 2 seconds p95 on the documented healthy-local test (at least 30 events), with no fabricated intra-call token/cost updates.
@@ -362,8 +364,8 @@ Use a versioned additive operations interface and bounded metadata store. Preser
 
 - [x] Reinspect actual repository, scoped guidance, local caller and final MAF-002 contracts; verify the EDIT/ADD/REUSE map in I, record exact local-only caller paths, and amend any material scope changes before implementation.
 - [x] Implement registry/navigation, optional bridge, durable sanitized event projection, history and live usage/cost dashboard without cross-package SDK imports.
-- [ ] Verify equal shared limits, configured-capability selection for both models, model-specific tariffs, caller propagation and immutable run binding.
-- [ ] Verify applicable offline, security, integration and browser tests; document actual live observation on DATASET-002 when available, not a separate paid prerequisite.
+- [x] Verify equal shared limits, configured-capability selection for both models, model-specific tariffs, caller propagation and immutable run binding.
+- [x] Verify applicable offline, security, integration and browser tests. Actual provider observation belongs to the next authorized DATASET-002 run.
 - [x] Publish sanitized verification evidence and measured local latency/fixture usage parity; preserve historical artifacts and no-answer semantics.
 - [x] Update documentation, compatibility and rollback instructions; list changed areas and record the local implementation commit.
 - [ ] Mark COMPLETE only after applicable criteria pass with actual evidence; do not treat the specification or a synthetic UI as implementation.

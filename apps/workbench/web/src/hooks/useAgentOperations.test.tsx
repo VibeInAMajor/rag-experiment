@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { contractRevision } from "../api/contracts";
 import { useAgentOperations } from "./useAgentOperations";
 import {
   agentOperationsFixture,
@@ -80,4 +81,113 @@ it("keeps the recorded event list unchanged across a refresh without new events"
       String(input).includes(`/runs/${fixture.run.run_id}`),
     ),
   ).toHaveLength(1);
+});
+
+it("reaches older retained events in bounded windows and returns to the live edge", async () => {
+  const fixture = agentOperationsFixture();
+  fixture.run.last_sequence = 375;
+  fixture.events = Array.from({ length: 375 }, (_, index) => ({
+    ...fixture.events[0],
+    sequence: index + 1,
+  }));
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) =>
+    agentOperationsResponse(fixture, input, init),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const reset = vi.fn();
+  const { result } = renderHook(() => useAgentOperations({}, null, reset));
+  const firstSequence = () => result.current.timeline?.events[0].sequence;
+  await waitFor(() => expect(firstSequence()).toBe(326));
+  expect(result.current.following).toBe(true);
+
+  for (const start of [276, 226, 176, 126, 76, 26, 1]) {
+    act(() => result.current.showOlderActivity());
+    await waitFor(() => expect(firstSequence()).toBe(start));
+    expect(result.current.timeline?.events.length).toBeLessThanOrEqual(50);
+  }
+  expect(result.current.following).toBe(false);
+  expect(result.current.hasOlderActivity).toBe(false);
+  expect(result.current.hasNewerActivity).toBe(true);
+
+  act(() => result.current.showNewerActivity());
+  await waitFor(() => expect(firstSequence()).toBe(26));
+  act(() => result.current.followActivity());
+  await waitFor(() => expect(firstSequence()).toBe(326));
+  expect(result.current.following).toBe(true);
+  expect(result.current.hasNewerActivity).toBe(false);
+});
+
+it("keeps the activity snapshot while paused and still refreshes the run", async () => {
+  const fixture = agentOperationsFixture();
+  fixture.run.status = "running";
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) =>
+    agentOperationsResponse(fixture, input, init),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const reset = vi.fn();
+  const { result } = renderHook(() => useAgentOperations({}, null, reset));
+  await waitFor(() => expect(result.current.timeline?.events).toHaveLength(4));
+  const snapshot = result.current.timeline?.events;
+
+  act(() => result.current.pauseActivity());
+  fixture.events.push({ ...fixture.events[3], sequence: 5 });
+  fixture.run.last_sequence = 5;
+  act(() => result.current.refresh());
+  await waitFor(() =>
+    expect(result.current.timeline?.run.last_sequence).toBe(5),
+  );
+  expect(result.current.timeline?.events).toBe(snapshot);
+  expect(result.current.hasNewerActivity).toBe(true);
+
+  act(() => result.current.followActivity());
+  await waitFor(() => expect(result.current.timeline?.events).toHaveLength(5));
+  expect(result.current.following).toBe(true);
+});
+
+it("refreshes an expired activity cursor while preserving the visible window", async () => {
+  const fixture = agentOperationsFixture();
+  fixture.run.last_sequence = 51;
+  fixture.events = Array.from({ length: 51 }, (_, index) => ({
+    ...fixture.events[0],
+    sequence: index + 1,
+  }));
+  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+    const url = new URL(String(input), "http://localhost");
+    if (url.searchParams.get("direction") === "older")
+      return Response.json(
+        {
+          contract_revision: contractRevision,
+          request_id: "expired-request",
+          trace_id: "expired-trace",
+          error: {
+            http_status: 400,
+            code: "INVALID_AGENT_CURSOR",
+            message: "The cursor expired.",
+            retryable: false,
+          },
+        },
+        { status: 400 },
+      );
+    return agentOperationsResponse(fixture, input, init);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const reset = vi.fn();
+  const { result } = renderHook(() => useAgentOperations({}, null, reset));
+  await waitFor(() => expect(result.current.hasOlderActivity).toBe(true));
+  const snapshot = result.current.timeline?.events;
+
+  act(() => result.current.showOlderActivity());
+  await waitFor(() =>
+    expect(result.current.activityError).toMatch(/activity cursor expired/),
+  );
+  expect(result.current.timeline?.events).toBe(snapshot);
+  expect(result.current.connection).toBe("connected");
+
+  act(() => result.current.followActivity());
+  await waitFor(() =>
+    expect(result.current.timeline?.events).not.toBe(snapshot),
+  );
+  expect(result.current.timeline?.events).toEqual(snapshot);
+  expect(result.current.activityError).toBeNull();
+  expect(result.current.following).toBe(true);
 });

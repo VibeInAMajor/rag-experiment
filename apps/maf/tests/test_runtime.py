@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from agent_runtime.configuration import SOL_PROFILE_IDS, RunPolicy, load_profiles
+from agent_runtime.configuration import SOL_PROFILE_IDS, RunPolicy, execution_profile_ids, load_profiles
 from agent_runtime.contracts import ErrorCode, InvocationRequest, Usage
 from agent_runtime.runtime import AgentApplication, AgentRuntime, ProviderObservation
 
@@ -18,6 +18,7 @@ def test_profiles_cover_all_model_efforts_and_preserve_the_environment_override(
     profiles = load_profiles({"MAF_OPENAI_REASONING_EFFORT": configured_effort})
     assert len(profiles) == 10
     assert profiles.keys() <= SOL_PROFILE_IDS
+    assert execution_profile_ids(profiles) == profiles.keys()
     for profile_id, model in (("semantic-review", "gpt-6.1-sol"), ("semantic-review-6.2", "gpt-6.2-sol")):
         baseline = profiles[profile_id]
         assert baseline.reasoning_effort == configured_effort
@@ -87,6 +88,7 @@ def test_incompatible_profile_fails_before_provider_execution() -> None:
     port = AsyncMock(spec=AgentRuntime)
     profiles = dict(load_profiles({}))
     profiles["semantic-review"] = replace(profiles["semantic-review"], capabilities=frozenset({"structured_output"}))
+    assert "semantic-review" not in execution_profile_ids(profiles)
     app = AgentApplication(lambda: port, profiles)
 
     result = asyncio.run(app.invoke(_request(), policy=_APPROVED, environ={"OPENAI_API_KEY": _KEY}))
@@ -95,8 +97,24 @@ def test_incompatible_profile_fails_before_provider_execution() -> None:
     port.invoke.assert_not_called()
 
 
-def test_success_reports_provider_observation_and_configured_profile() -> None:
-    usage = Usage(input_tokens=90, output_tokens=20, reasoning_tokens=13, cached_input_tokens=15)
+@pytest.mark.parametrize(
+    ("cache_writes", "expected_cost", "expected_kind"),
+    [
+        (None, Decimal("0.0004279"), "conservative_upper_bound"),
+        (20, Decimal("0.00039765"), "exact_categories"),
+        (80, None, None),
+    ],
+)
+def test_success_reports_provider_observation_and_configured_profile(
+    cache_writes: int | None, expected_cost: Decimal | None, expected_kind: str | None
+) -> None:
+    usage = Usage(
+        input_tokens=90,
+        output_tokens=20,
+        reasoning_tokens=13,
+        cached_input_tokens=15,
+        cached_write_input_tokens=cache_writes,
+    )
 
     async def respond(*, observation: ProviderObservation, **_kwargs: object) -> str:
         observation.model = "gpt-6.2-sol"
@@ -125,8 +143,11 @@ def test_success_reports_provider_observation_and_configured_profile() -> None:
     assert result.metadata.pricing_version
     estimate = result.metadata.estimated_cost_usd
     maximum = result.metadata.estimated_max_cost_usd
-    assert estimate == Decimal("0.0004279")
-    assert maximum is not None and estimate <= maximum <= _APPROVED.max_cost_usd
+    assert estimate == expected_cost
+    assert result.metadata.estimated_cost_kind == expected_kind
+    assert maximum is not None and maximum <= _APPROVED.max_cost_usd
+    if estimate is not None:
+        assert estimate <= maximum
     assert result.metadata.prompt_revision
     assert result.metadata.output_schema_revision
     assert _KEY not in result.model_dump_json()

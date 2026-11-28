@@ -15,6 +15,7 @@ from agent_runtime.composition import create_runtime
 from agent_runtime.configuration import RunPolicy, load_profiles
 from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationError, InvocationRequest, decode_json
 from agent_runtime.operations import (
+    accounting_metadata,
     begin_call,
     call_status,
     finish_call,
@@ -24,6 +25,8 @@ from agent_runtime.operations import (
 )
 from agent_runtime.operations_journal import OperationsJournal, operations_directory, publish_operations_catalog
 from agent_runtime.runtime import AgentApplication, ProviderObservation, local_error
+
+_DIAGNOSTICS_ENV = "MAF_OPERATIONS_DIAGNOSTICS"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -99,11 +102,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                             mode=mode,
                             planned_cases=1,
                             budget=policy.max_cost_usd,
+                            planned_by_mode={mode: 1},
                             selection_revision=selection,
                         ),
                     )
                     if journal:
-                        call = begin_call(journal, mode=mode, reserve=profile.estimated_max_cost_usd)
+                        call = begin_call(
+                            journal,
+                            mode=mode,
+                            request_id=request.request_id,
+                            language=request.input.get("language"),
+                            reserve=profile.estimated_max_cost_usd,
+                            observation=observation,
+                        )
                 application = AgentApplication(create_runtime, profiles)
                 result = asyncio.run(
                     application.invoke(request, policy=policy, environ=os.environ, observation=observation)
@@ -114,9 +125,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = local_error(ErrorCode.CANCELLED, request)
 
     if journal and call:
-        finish_call(journal, call, result, stage=observation.failure_stage)
+        finish_call(journal, call, result, observation=observation)
         code = result.error.code if result.error else None
         journal.emit("run_finished", stage="finalizing", status=call_status(code), reason=code)
+    if request is not None and request.agent_id == AGENT_ID and os.environ.get(_DIAGNOSTICS_ENV) == "1":
+        diagnostic = observation.diagnostic_metadata(succeeded=result.error is None)
+        if diagnostic:
+            sys.stderr.write("maf-operations-diagnostic " + json.dumps(diagnostic, separators=(",", ":")) + "\n")
+        accounting = accounting_metadata(result, observation=observation)
+        if accounting:
+            sys.stderr.write("maf-operations-accounting " + json.dumps(accounting, separators=(",", ":")) + "\n")
     if args.smoke and result.outcome == "ok" and result.output != SMOKE_EXPECTED_OUTPUT:
         result = result.model_copy(
             update={"outcome": "error", "output": None, "error": InvocationError(code=ErrorCode.INVALID_OUTPUT)}

@@ -1994,6 +1994,26 @@
               ],
               "title": "Cursor"
             }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "latest",
+                    "older"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Direction"
+            }
           }
         ],
         "responses": {
@@ -2441,6 +2461,62 @@
             ],
             "title": "Estimated Cost Usd"
           },
+          "estimated_cost_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact_categories",
+                  "conservative_upper_bound"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Kind"
+          },
+          "cache_layout_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "static-developer/v1",
+                  "no-breakpoint/v1"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Layout Revision"
+          },
+          "wire_request_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wire Request Bytes"
+          },
+          "estimated_cache_prefix_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cache Prefix Tokens"
+          },
           "reserve_usd": {
             "anyOf": [
               {
@@ -2531,6 +2607,147 @@
         ],
         "title": "AgentCoverage"
       },
+      "AgentDiagnostic": {
+        "properties": {
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "request_guard",
+                  "transport",
+                  "provider_response",
+                  "output_schema",
+                  "evidence_validation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "secret_like_identifier",
+                  "text_empty",
+                  "text_too_long",
+                  "quote_text_empty",
+                  "quote_text_too_long",
+                  "quote_offsets_unpaired",
+                  "quote_offset_length_mismatch",
+                  "mode_mismatch",
+                  "duplicate_identifier",
+                  "complete_scope_required",
+                  "coverage_gap_required",
+                  "reference_answer_required",
+                  "unresolved_reference_asserts_facts",
+                  "reference_quote_required",
+                  "grade_category_mismatch",
+                  "candidate_quote_required",
+                  "positive_grade_requires_fact_support",
+                  "direct_evidence_violates_scope",
+                  "nonpositive_span_marked_useful",
+                  "category_conflicts_with_fact_support",
+                  "contradiction_evidence_mismatch",
+                  "sufficient_context_conflicts_with_scope_or_evidence",
+                  "conflicting_context_lacks_counterevidence",
+                  "complete_answer_missing_grounded_claims",
+                  "correct_answer_lacks_grounded_claims",
+                  "claim_text_not_verbatim",
+                  "claim_references_unknown_fact",
+                  "claim_quote_required",
+                  "citation_references_unknown_claim",
+                  "supported_citation_lacks_claim_or_quote",
+                  "fact_status_quote_mismatch",
+                  "quote_excerpt_unknown_or_ineligible",
+                  "quote_interval_mismatch",
+                  "quote_not_found",
+                  "quote_ambiguous",
+                  "assessment_identifiers_mismatch",
+                  "complete_without_required_facts",
+                  "incomplete_required_fact_support",
+                  "schema_bool_type",
+                  "schema_extra_forbidden",
+                  "schema_greater_than_equal",
+                  "schema_int_type",
+                  "schema_less_than_equal",
+                  "schema_list_type",
+                  "schema_literal_error",
+                  "schema_missing",
+                  "schema_model_type",
+                  "schema_string_pattern_mismatch",
+                  "schema_string_too_long",
+                  "schema_string_too_short",
+                  "schema_string_type",
+                  "schema_too_long",
+                  "schema_too_short",
+                  "schema_validation_failed",
+                  "invalid_output_json"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mode",
+                  "rationale",
+                  "answerability",
+                  "reference_answer",
+                  "constraints",
+                  "facts",
+                  "coverage_gaps",
+                  "constraint_assessments",
+                  "fact_assessments",
+                  "category",
+                  "grade",
+                  "contradiction",
+                  "spans",
+                  "sufficiency",
+                  "correctness",
+                  "completeness",
+                  "relevance",
+                  "abstention",
+                  "claims",
+                  "citations"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AgentDiagnostic"
+      },
       "AgentEvent": {
         "properties": {
           "schema_version": {
@@ -2581,6 +2798,7 @@
                   "queued",
                   "admission",
                   "provider",
+                  "provider_response",
                   "output_validation",
                   "evidence_validation",
                   "finalizing"
@@ -2657,6 +2875,77 @@
               }
             ],
             "title": "Case Id"
+          },
+          "call_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Id"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "derive_reference",
+                  "judge_evidence",
+                  "judge_context",
+                  "judge_answer",
+                  "scoring"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "ru",
+                  "uk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "diagnostic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentDiagnostic"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "semantic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentSemanticSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed",
+            "default": false
           },
           "run": {
             "anyOf": [
@@ -2879,6 +3168,11 @@
             ],
             "title": "Cache Ttl Seconds"
           },
+          "execution_eligible": {
+            "type": "boolean",
+            "title": "Execution Eligible",
+            "default": false
+          },
           "qualification": {
             "$ref": "#/components/schemas/AgentQualification"
           },
@@ -3015,6 +3309,17 @@
           "has_more": {
             "type": "boolean",
             "title": "Has More"
+          },
+          "older_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Older Cursor"
           }
         },
         "additionalProperties": false,
@@ -3133,6 +3438,31 @@
               }
             ],
             "title": "Planned Cases"
+          },
+          "planned_by_mode": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer",
+                  "maximum": 9007199254740991.0,
+                  "minimum": 0.0
+                },
+                "propertyNames": {
+                  "enum": [
+                    "derive_reference",
+                    "judge_evidence",
+                    "judge_context",
+                    "judge_answer",
+                    "scoring"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned By Mode"
           },
           "budget_usd": {
             "anyOf": [
@@ -3267,6 +3597,31 @@
             ],
             "title": "Planned Cases"
           },
+          "planned_by_mode": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer",
+                  "maximum": 9007199254740991.0,
+                  "minimum": 0.0
+                },
+                "propertyNames": {
+                  "enum": [
+                    "derive_reference",
+                    "judge_evidence",
+                    "judge_context",
+                    "judge_answer",
+                    "scoring"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned By Mode"
+          },
           "budget_usd": {
             "anyOf": [
               {
@@ -3303,6 +3658,7 @@
               "queued",
               "admission",
               "provider",
+              "provider_response",
               "output_validation",
               "evidence_validation",
               "finalizing"
@@ -3344,6 +3700,44 @@
             "minimum": 1.0,
             "title": "Last Sequence"
           },
+          "last_event_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|\\+00:00)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Event At"
+          },
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "derive_reference",
+                  "judge_evidence",
+                  "judge_context",
+                  "judge_answer",
+                  "scoring"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation"
+          },
+          "stage_progress": {
+            "items": {
+              "$ref": "#/components/schemas/AgentStageProgress"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Stage Progress"
+          },
           "completed_cases": {
             "type": "integer",
             "maximum": 9007199254740991.0,
@@ -3361,6 +3755,13 @@
             "maximum": 9007199254740991.0,
             "minimum": 0.0,
             "title": "Blocked Cases"
+          },
+          "unknown_cases": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Unknown Cases",
+            "default": 0
           },
           "reused_cases": {
             "type": "integer",
@@ -3417,6 +3818,32 @@
               }
             ],
             "title": "Cache Read Percent"
+          },
+          "cache_read_share_observed_requests": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Read Share Observed Requests"
+          },
+          "cache_write_observed_requests": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Observed Requests"
           },
           "actual_models": {
             "items": {
@@ -3636,6 +4063,155 @@
           "selection"
         ],
         "title": "AgentSelectionResponse"
+      },
+      "AgentSemanticSummary": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "partial",
+                  "supporting",
+                  "topically_related",
+                  "irrelevant",
+                  "wrong_scope",
+                  "contradictory",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "sufficiency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sufficient",
+                  "partial",
+                  "insufficient",
+                  "conflicting",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sufficiency"
+          },
+          "answerability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "answerable",
+                  "partially_answerable",
+                  "not_found_in_complete_eligible_scope",
+                  "not_found_in_supplied_excerpt",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerability"
+          },
+          "abstention": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_abstained",
+                  "appropriate",
+                  "inappropriate",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention"
+          },
+          "expected_no_answer": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected No Answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AgentSemanticSummary"
+      },
+      "AgentStageProgress": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "derive_reference",
+              "judge_evidence",
+              "judge_context",
+              "judge_answer",
+              "scoring"
+            ],
+            "title": "Mode"
+          },
+          "planned_cases": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9007199254740991.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Cases"
+          },
+          "completed_cases": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Completed Cases"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "completed_cases"
+        ],
+        "title": "AgentStageProgress"
       },
       "AgentTariff": {
         "properties": {

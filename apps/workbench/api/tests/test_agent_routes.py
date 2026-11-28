@@ -44,7 +44,7 @@ def _tariff(model: str, revision: str = "tariff-reviewed-r1") -> dict[str, Any]:
     }
 
 
-def _profile(profile_id: str, model: str, *, qualified: bool) -> dict[str, Any]:
+def _profile(profile_id: str, model: str, *, qualified: bool, configured: bool = True) -> dict[str, Any]:
     return {
         "profile_id": profile_id,
         "provider": "openai",
@@ -59,6 +59,7 @@ def _profile(profile_id: str, model: str, *, qualified: bool) -> dict[str, Any]:
         "reserve_usd": None,
         "cache_mode": "provider_default",
         "cache_ttl_seconds": None,
+        "execution_eligible": configured,
         "tariff": _tariff(model),
         "qualification": {
             "state": "qualified" if qualified else "unqualified",
@@ -69,7 +70,7 @@ def _profile(profile_id: str, model: str, *, qualified: bool) -> dict[str, Any]:
     }
 
 
-def _write_catalog(directory: Path, *, alternate_qualified: bool = False) -> dict[str, Any]:
+def _write_catalog(directory: Path, *, alternate_configured: bool = False) -> dict[str, Any]:
     agent = {
         "agent_id": "semantic-judge",
         "display_name": "Semantic Judge",
@@ -78,7 +79,7 @@ def _write_catalog(directory: Path, *, alternate_qualified: bool = False) -> dic
         "default_profile_id": "semantic-review",
         "profiles": [
             _profile("semantic-review", "gpt-6.1-sol", qualified=True),
-            _profile("semantic-review-6.2", "gpt-6.2-sol", qualified=alternate_qualified),
+            _profile("semantic-review-6.2", "gpt-6.2-sol", qualified=False, configured=alternate_configured),
         ],
     }
     (directory / "catalog.json").write_text(
@@ -154,8 +155,8 @@ def test_agent_operations_are_optional_and_independent_of_retrieval(tmp_path: Pa
         assert client.get("/api/v1/health/live").is_success
 
 
-def test_agent_selection_rechecks_scope_revision_qualification_and_tariff(tmp_path: Path) -> None:
-    """Only matching revisions and independently qualified models persist to the caller's selection file."""
+def test_agent_selection_rechecks_scope_revision_capability_and_tariff(tmp_path: Path) -> None:
+    """Only a configured compatible profile with a verified tariff and matching revision may persist."""
     agent = _write_catalog(tmp_path)
     canonical = json.dumps(agent, sort_keys=True, separators=(",", ":")).encode("utf-8")
     default_revision = f"catalog-{hashlib.sha256(canonical).hexdigest()}"
@@ -179,10 +180,17 @@ def test_agent_selection_rechecks_scope_revision_qualification_and_tariff(tmp_pa
         assert response.json()["error"]["code"] == "AGENT_PROFILE_INELIGIBLE"
         assert not (tmp_path / "selection.json").exists()
 
-        _write_catalog(tmp_path, alternate_qualified=True)
+        _write_catalog(tmp_path, alternate_configured=True)
         stale = client.put(_SELECTION, json=change, headers=_INTENT)
         assert stale.json()["error"]["code"] == "AGENT_SELECTION_CONFLICT"
-        revision = client.get(_ROOT).json()["agents"][0]["selection"]["revision"]
+        current = client.get(_ROOT).json()["agents"][0]
+        revision = current["selection"]["revision"]
+        enabled = current["profiles"][1]
+        assert enabled["selectable"] and enabled["qualification"]["state"] == "unqualified"
+        unknown = client.put(
+            _SELECTION, json={"profile_id": "invented", "expected_revision": revision}, headers=_INTENT
+        )
+        assert unknown.json()["error"]["code"] == "AGENT_PROFILE_INELIGIBLE"
         response = client.put(_SELECTION, json={**change, "expected_revision": revision}, headers=_INTENT)
         assert response.status_code == 200
         saved = response.json()["selection"]
@@ -195,7 +203,7 @@ def test_agent_selection_rechecks_scope_revision_qualification_and_tariff(tmp_pa
 
 
 def test_max_reasoning_is_discoverable_without_copying_medium_qualification(tmp_path: Path) -> None:
-    """Expose model-supported Max while keeping unqualified activation refused."""
+    """Select a configured Max variant while keeping historical evidence and tariff checks separate."""
     agent = _write_catalog(tmp_path)
     variant = _profile("semantic-review-max", "gpt-6.1-sol", qualified=False)
     variant["reasoning_effort"] = "max"
@@ -209,10 +217,17 @@ def test_max_reasoning_is_discoverable_without_copying_medium_qualification(tmp_
         exported = response.json()["agents"][0]
         maximum = next(profile for profile in exported["profiles"] if profile["profile_id"] == variant["profile_id"])
         assert maximum["reasoning_effort"] == "max"
-        assert maximum["selectable"] is False
+        assert maximum["selectable"] is True
+        assert maximum["qualification"]["state"] == "unqualified"
+        variant["tariff"]["status"] = "stale"
+        (tmp_path / "catalog.json").write_text(
+            json.dumps({"schema_version": 1, "scope": _SCOPE, "agents": [agent]}), encoding="utf-8"
+        )
+        updated = client.get(_ROOT).json()["agents"][0]
+        assert not updated["profiles"][-1]["selectable"]
         rejected = client.put(
             _SELECTION,
-            json={"profile_id": variant["profile_id"], "expected_revision": exported["selection"]["revision"]},
+            json={"profile_id": variant["profile_id"], "expected_revision": updated["selection"]["revision"]},
             headers=_INTENT,
         )
         assert rejected.status_code == 409
@@ -268,6 +283,7 @@ def test_pending_per_call_progress_and_completed_counts_survive_reload(tmp_path:
                 "actual_model": "gpt-6.1-sol",
                 "usage": used,
                 "estimated_cost_usd": "0.0001425",
+                "estimated_cost_kind": "exact_categories",
             },
         )
         followup = _event(
@@ -293,7 +309,7 @@ def test_pending_per_call_progress_and_completed_counts_survive_reload(tmp_path:
             call={"call_id": "call-3", "case_id": "case-3", "requests": 0},
         )
         reused = _event(run_id, 7, "checkpoint_reused", case_id="case-4")
-        finished = _event(run_id, 8, "run_finished", status="completed", stage="finalizing")
+        finished = _event(run_id, 9, "run_finished", status="completed", stage="finalizing")
         _write_events(
             tmp_path,
             run_id,
@@ -305,10 +321,11 @@ def test_pending_per_call_progress_and_completed_counts_survive_reload(tmp_path:
             followup,
             blocked,
             reused,
+            {**charged_failure, "sequence": 8},
             finished,
         )
         body = client.get(path, params={"cursor": waiting["next_cursor"]}).json()
-        assert [event["sequence"] for event in body["events"]] == [4, 5, 6, 7, 8]
+        assert [event["sequence"] for event in body["events"]] == [4, 5, 6, 7, 8, 9]
         assert body["run"]["status"] == "completed"
         assert body["run"]["prompt_revision"] == "derive_reference/2"
         assert body["run"]["actual_models"] == ["gpt-6.1-sol"]
@@ -327,8 +344,17 @@ def test_pending_per_call_progress_and_completed_counts_survive_reload(tmp_path:
         assert body["run"]["cost_coverage"] == {"known_calls": 2, "total_calls": 2}
         assert body["run"]["cache_observed_requests"] == body["run"]["cache_hit_requests"] == 1
         assert body["run"]["cache_hit_percent"] == 100
-        assert body["run"]["cache_read_percent"] is None
+        assert body["run"]["cache_read_percent"] == 26.32
+        assert body["run"]["cache_read_share_observed_requests"] == 1
+        assert body["run"]["cache_write_observed_requests"] == 1
+        assert body["events"][0]["call"]["estimated_cost_kind"] == "exact_categories"
         assert body["run"]["pending_reserve_usd"] is None
+        duplicate = body["events"][4]
+        assert duplicate["replayed"]
+        assert duplicate["call"]["call_id"] == "call-1"
+        assert duplicate["call"]["requests"] is None
+        assert duplicate["call"]["estimated_cost_usd"] is None
+        assert duplicate["call"]["estimated_cost_kind"] is None
         unchanged = client.get(path, params={"cursor": body["next_cursor"]}).json()
         assert unchanged["events"] == [] and unchanged["next_cursor"] == body["next_cursor"]
     with _api(tmp_path) as client:
@@ -369,6 +395,12 @@ def test_unsafe_records_and_conflicting_sequences_are_unavailable(tmp_path: Path
     _write_catalog(tmp_path)
     _write_events(tmp_path, "raw-data", _queued("raw-data", raw_prompt="DO NOT SHOW THIS"))
     _write_events(tmp_path, "wrong-scope", _queued("wrong-scope", scope="other-operator"))
+    _write_events(
+        tmp_path,
+        "raw-diagnostic",
+        _queued("raw-diagnostic"),
+        _event("raw-diagnostic", 2, "case_completed", diagnostic={"reason": "DO NOT SHOW THIS"}),
+    )
     run_id = "conflicting"
     _write_events(
         tmp_path,
@@ -380,13 +412,88 @@ def test_unsafe_records_and_conflicting_sequences_are_unavailable(tmp_path: Path
     with _api(tmp_path) as client:
         prefix = _ROOT + "/runs"
         assert client.get(prefix).json()["runs"] == []
-        for unsafe in ["raw-data", "wrong-scope", "conflicting"]:
+        for unsafe in ["raw-data", "wrong-scope", "raw-diagnostic", "conflicting"]:
             response = client.get(f"{prefix}/{unsafe}")
             assert response.status_code == 503
             assert response.json()["error"]["code"] == "AGENT_RUN_UNAVAILABLE"
             assert "DO NOT SHOW THIS" not in response.text
         assert client.get(_ROOT, headers={"Origin": "https://example.com"}).status_code == 403
         assert client.get(_ROOT, headers={"Host": "example.com"}).status_code == 403
+
+
+def test_diagnostic_and_reverse_activity_pages_preserve_safe_progress(tmp_path: Path) -> None:
+    """Keep old journal decoding and scope opaque cursors with more than 300 records."""
+    run_id = "diagnostic"
+    queued = _queued(run_id)
+    queued["run"]["planned_by_mode"] = {"judge_context": 3}
+    common = {"case_id": "case-stable", "mode": "judge_context", "language": "uk"}
+    case_events = [
+        _event(run_id, 2, "run_started"),
+        _event(run_id, 3, "stage_changed", stage="output_validation", call_id="attempt-1", **common),
+        _event(
+            run_id,
+            4,
+            "call_completed",
+            status="failed",
+            reason="INVALID_OUTPUT",
+            call={"call_id": "attempt-1", "case_id": "case-stable", "mode": "judge_context", "requests": 1},
+            diagnostic={
+                "stage": "output_schema",
+                "reason": "schema_literal_error",
+                "field": "sufficiency",
+                "validation": "failed",
+            },
+            **common,
+        ),
+        _event(run_id, 5, "case_completed", status="failed", call_id="attempt-1", **common),
+        _event(
+            run_id,
+            6,
+            "checkpoint_reused",
+            case_id="case-resumed",
+            mode="judge_context",
+            reason="CHECKPOINT_REUSED",
+            semantic={"sufficiency": "insufficient", "expected_no_answer": True},
+        ),
+        _event(run_id, 7, "case_completed", case_id="unknown", mode="judge_context", status="interrupted"),
+    ]
+    _write_events(
+        tmp_path,
+        run_id,
+        queued,
+        *case_events,
+        *(_event(run_id, seq, "stage_changed", stage="finalizing", mode="scoring") for seq in range(8, 318)),
+        _event(run_id, 318, "run_finished", status="completed"),
+    )
+    _write_events(tmp_path, "another-run", _queued("another-run"))
+    path = f"{_ROOT}/runs/{run_id}"
+    with _api(tmp_path) as client:
+        latest = client.get(path, params={"direction": "latest", "limit": 50}).json()
+        assert [event["sequence"] for event in latest["events"]] == list(range(269, 319))
+        assert latest["has_more"] is False
+        assert latest["older_cursor"]
+        assert latest["run"]["last_event_at"] == latest["events"][-1]["timestamp"]
+        assert latest["run"]["operation"] == "scoring"
+        assert latest["run"]["stage_progress"] == [{"mode": "judge_context", "planned_cases": 3, "completed_cases": 3}]
+        assert latest["run"]["unknown_cases"] == latest["run"]["failed_cases"] == latest["run"]["reused_cases"] == 1
+        assert latest["run"]["physical_requests"] == 1
+        assert client.get(path, params={"direction": "older", "cursor": latest["next_cursor"]}).status_code == 400
+        assert (
+            client.get(
+                f"{_ROOT}/runs/another-run", params={"direction": "older", "cursor": latest["older_cursor"]}
+            ).status_code
+            == 400
+        )
+        page = latest
+        while page["older_cursor"] is not None:
+            page = client.get(path, params={"direction": "older", "cursor": page["older_cursor"], "limit": 50}).json()
+        assert [event["sequence"] for event in page["events"]] == list(range(1, 19))
+        assert page["events"][1]["diagnostic"] is None
+        assert page["events"][3]["diagnostic"]["reason"] == "schema_literal_error"
+        assert page["events"][3]["call"]["case_id"] == page["events"][4]["case_id"]
+        assert page["events"][5]["semantic"]["expected_no_answer"] is True
+        newer = client.get(path, params={"cursor": page["next_cursor"], "limit": 50}).json()
+        assert newer["events"][0]["sequence"] == 19
 
 
 def test_journal_rejects_linked_metadata_file(tmp_path: Path) -> None:

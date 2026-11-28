@@ -45,26 +45,27 @@ export function agentOperationsFixture() {
       cached_read: "0.10",
       cached_write: "2.50",
       output: "10",
-      source_url: null,
-      effective_at: null,
-      verified_at: null,
+      source_url: "https://developers.openai.com/api/docs/pricing",
+      effective_at: "2026-11-28T00:00:00Z",
+      verified_at: "2026-11-28T00:00:00Z",
       cache_ttl_seconds: 1800,
-      status: "unknown",
+      status: "verified",
     },
+    execution_eligible: true,
     selectable: true,
   };
   const alternate: AgentProfile = {
     ...profile,
     profile_id: "semantic-review-6.2",
     model: "gpt-6.2-sol",
-    tariff: null,
+    tariff: profile.tariff && { ...profile.tariff, model: "gpt-6.2-sol" },
     qualification: {
       state: "unqualified",
       revision: null,
       verified_at: null,
       reason: "offline_only",
     },
-    selectable: false,
+    selectable: true,
   };
   const catalog: AgentCatalog = {
     ...meta,
@@ -191,19 +192,28 @@ export function agentOperationsResponse(
     });
   }
   if (url.pathname.endsWith("/agents")) return json(fixture.catalog);
-  if (url.pathname.endsWith(`/runs/${fixture.run.run_id}`))
+  if (url.pathname.endsWith(`/runs/${fixture.run.run_id}`)) {
+    const limit = Number(url.searchParams.get("limit") ?? 50);
+    const cursor = url.searchParams.get("cursor") ?? "";
+    const sequence = Number(cursor.split("-").at(-1) ?? 0);
+    const direction = url.searchParams.get("direction");
+    const end = direction === "older" ? sequence - 1 : fixture.events.length;
+    const start = direction ? Math.max(0, end - limit) : sequence;
+    const page = fixture.events.slice(start, Math.min(end, start + limit));
     return json({
       ...meta,
       scope: "local-operator",
       run: fixture.run,
-      events: fixture.events.map((event) => ({
+      events: page.map((event) => ({
         schema_version: 1,
         scope: "local-operator",
         ...event,
       })),
-      next_cursor: "test-cursor",
-      has_more: false,
+      next_cursor: `after-${page.at(-1)?.sequence ?? sequence}`,
+      older_cursor: start > 0 ? `older-${start + 1}` : null,
+      has_more: start + page.length < fixture.events.length,
     });
+  }
   if (url.pathname.endsWith("/runs")) {
     const model = url.searchParams.get("model");
     return json({

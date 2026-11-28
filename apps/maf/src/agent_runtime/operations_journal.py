@@ -7,6 +7,7 @@ import re
 import stat
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Lock
@@ -168,6 +169,12 @@ class OperationsJournal:
         self._sequence = 0
         self._lock = Lock()
 
+    @staticmethod
+    def case_id_for(*, mode: str, request_id: str) -> str:
+        """Keep a caller's Semantic Judge case identity stable without storing its original ID."""
+        digest = sha256(f"semantic-judge:{mode}:{request_id}".encode()).hexdigest()[:32]
+        return f"case-{digest}"
+
     @classmethod
     def start(cls, configured_path: str | None, identity: Mapping[str, object]) -> "OperationsJournal | None":
         """Publish a frozen run identity or leave the underlying invocation independent."""
@@ -186,7 +193,7 @@ class OperationsJournal:
             _LOGGER.warning("Agent operations journal unavailable")
             return None
         writer.emit("run_queued", stage="queued", run=dict(identity))
-        writer.emit("run_started", stage="admission")
+        writer.emit("run_started")
         return writer
 
     def emit(self, kind: str, **metadata: object) -> None:

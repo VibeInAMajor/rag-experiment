@@ -340,7 +340,9 @@ class RequestBoundary:
         allowed = {"limit", "cursor"}
         if scope["path"] == "/api/v1/agents/runs":
             allowed.update(("agent_id", "status", "model"))
-        elif not _list_path(scope) and not re.fullmatch(r"/api/v1/agents/runs/[^/]+", scope["path"]):
+        elif re.fullmatch(r"/api/v1/agents/runs/[^/]+", scope["path"]):
+            allowed.add("direction")
+        elif not _list_path(scope):
             return False
         try:
             pairs = parse_qsl(

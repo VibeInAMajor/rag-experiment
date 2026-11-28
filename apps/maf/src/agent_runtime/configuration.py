@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Final, Literal, get_args
 
-from agent_runtime.contracts import Usage
+from agent_runtime.contracts import CostEstimateKind, Usage
 
 type DataClassification = Literal["synthetic", "public"]
 ReasoningEffort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -25,6 +25,7 @@ _OUTPUT_RATE = Decimal("10")
 _REGIONAL_ALLOWANCE = Decimal("1.10")
 _SOL_MAX_INPUT_TOKENS = 16_384
 _SOL_MAX_OUTPUT_TOKENS = 32_000
+_EFFORT_ENV = "MAF_OPENAI_REASONING_EFFORT"
 _MODEL_MAPPING = {SEMANTIC_REVIEW_PROFILE: "gpt-6.1-sol", "semantic-review-6.2": "gpt-6.2-sol"}
 SOL_PROFILE_IDS = frozenset(_MODEL_MAPPING) | frozenset(
     f"{profile_id}-{effort}" for profile_id in _MODEL_MAPPING for effort in get_args(ReasoningEffort)
@@ -46,7 +47,7 @@ class ModelProfile:
 
     @property
     def estimated_max_cost_usd(self) -> Decimal:
-        return _cost(self.max_input_tokens, self.max_output_tokens, 0)
+        return _cost(ordinary=0, cached_reads=0, cache_writes=self.max_input_tokens, output=self.max_output_tokens)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -58,7 +59,7 @@ class RunPolicy:
 
 def load_profiles(environ: Mapping[str, str]) -> dict[str, ModelProfile]:
     """Resolve local model settings for a single CLI invocation."""
-    effort = environ.get("MAF_OPENAI_REASONING_EFFORT", "medium")
+    effort = environ.get(_EFFORT_ENV, "medium")
     efforts: dict[str, ReasoningEffort] = {level: level for level in get_args(ReasoningEffort)}
     if effort not in efforts:
         raise ValueError("Unsupported reasoning effort")
@@ -80,11 +81,39 @@ def load_profiles(environ: Mapping[str, str]) -> dict[str, ModelProfile]:
     return profiles
 
 
-def estimate_usage_cost(profile: ModelProfile, model: str | None, usage: Usage | None) -> Decimal | None:
-    """Estimate using reported counts and an upper rate for uncategorized input."""
+def execution_profile_ids(profiles: Mapping[str, ModelProfile]) -> frozenset[str]:
+    """Return canonical configured profiles eligible for operator selection."""
+    primary = profiles.get(SEMANTIC_REVIEW_PROFILE)
+    if primary is None or primary.reasoning_effort not in get_args(ReasoningEffort):
+        return frozenset()
+    trusted = load_profiles({_EFFORT_ENV: primary.reasoning_effort})
+    return frozenset(profile_id for profile_id, profile in profiles.items() if trusted.get(profile_id) == profile)
+
+
+def estimate_usage_cost(
+    profile: ModelProfile, model: str | None, usage: Usage | None
+) -> tuple[Decimal | None, CostEstimateKind | None]:
+    """Price complete reported categories or reserve the higher rate for uncategorized input."""
     if model != profile.model or usage is None or usage.input_tokens is None or usage.output_tokens is None:
-        return None
-    return _cost(usage.input_tokens, usage.output_tokens, usage.cached_input_tokens or 0)
+        return None, None
+    reads, writes = usage.cached_input_tokens, usage.cached_write_input_tokens
+    if usage.invalid_cache_accounting or (reads or 0) + (writes or 0) > usage.input_tokens:
+        return None, None
+    ordinary = usage.ordinary_input_tokens
+    if ordinary is not None and reads is not None and writes is not None:
+        return _cost(
+            ordinary=ordinary, cached_reads=reads, cache_writes=writes, output=usage.output_tokens
+        ), "exact_categories"
+    charged_reads = reads or 0
+    return (
+        _cost(
+            ordinary=0,
+            cached_reads=charged_reads,
+            cache_writes=usage.input_tokens - charged_reads,
+            output=usage.output_tokens,
+        ),
+        "conservative_upper_bound",
+    )
 
 
 def standard_tariff_rates() -> dict[str, str]:
@@ -97,7 +126,6 @@ def standard_tariff_rates() -> dict[str, str]:
     }
 
 
-def _cost(input_tokens: int, output_tokens: int, cached_tokens: int) -> Decimal:
-    cached = min(cached_tokens, input_tokens)
-    charge = (input_tokens - cached) * _INPUT_CACHE_WRITE_RATE + cached * _CACHED_INPUT_RATE
-    return (charge + output_tokens * _OUTPUT_RATE) * _REGIONAL_ALLOWANCE / _PER_MILLION
+def _cost(*, ordinary: int, cached_reads: int, cache_writes: int, output: int) -> Decimal:
+    charge = ordinary * _INPUT_RATE + cached_reads * _CACHED_INPUT_RATE + cache_writes * _INPUT_CACHE_WRITE_RATE
+    return (charge + output * _OUTPUT_RATE) * _REGIONAL_ALLOWANCE / _PER_MILLION

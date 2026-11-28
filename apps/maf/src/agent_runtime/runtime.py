@@ -12,6 +12,7 @@ from pydantic import BaseModel, JsonValue, ValidationError
 
 from agent_runtime.agents.registration import AgentDefinition, VerdictRejected
 from agent_runtime.agents.semantic_judge.agent import AGENT_ID, JUDGE_MODES
+from agent_runtime.agents.semantic_judge.violations import VerdictRule
 from agent_runtime.agents.structured_smoke import SMOKE_INSTRUCTIONS, SMOKE_REQUEST, SmokeInput, SmokeOutput
 from agent_runtime.configuration import (
     INPUT_FRAMING_TOKENS,
@@ -51,8 +52,18 @@ _SCHEMA_ERRORS = frozenset(
         "too_short",
     }
 )
+_DIAGNOSTIC_REASONS = frozenset(
+    {
+        *(f"schema_{kind}" for kind in _SCHEMA_ERRORS),
+        *(rule.value for rule in VerdictRule),
+        "schema_validation_failed",
+        "invalid_output_json",
+    }
+)
+_DIAGNOSTIC_FIELDS = frozenset(field for agent in JUDGE_MODES.values() for field in agent.output_schema.model_fields)
 
 type FailureStage = Literal["request_guard", "transport", "provider_response", "output_schema", "evidence_validation"]
+type ObservedStage = Literal["admission", "provider", "provider_response", "output_validation", "evidence_validation"]
 
 
 @dataclass(slots=True)
@@ -66,6 +77,29 @@ class ProviderObservation:
     failure_stage: FailureStage | None = None
     failure_reason: str | None = None
     failure_field: str | None = None
+    wire_request_bytes: int | None = None
+    estimated_cache_prefix_tokens: int | None = None
+    cache_layout_revision: str | None = None
+    on_stage: Callable[[ObservedStage], None] | None = None
+
+    def record_stage(self, stage: ObservedStage) -> None:
+        """Report a stage only at its observed execution boundary."""
+        if self.on_stage is not None:
+            self.on_stage(stage)
+
+    def diagnostic_metadata(self, *, succeeded: bool) -> dict[str, str]:
+        """Return only fixed stage, rule and schema-field codes for an operator caller."""
+        stage = self.failure_stage
+        reason = self.failure_reason
+        field = self.failure_field
+        validation = "passed" if succeeded else "failed" if stage in ("output_schema", "evidence_validation") else None
+        values = {
+            "stage": stage,
+            "reason": reason if reason in _DIAGNOSTIC_REASONS else None,
+            "field": field if field in _DIAGNOSTIC_FIELDS else None,
+            "validation": validation,
+        }
+        return {key: value for key, value in values.items() if value is not None}
 
 
 class RuntimeFailure(Exception):
@@ -123,6 +157,7 @@ class AgentApplication:
         output: dict[str, JsonValue] | None = None
         error = None
         try:
+            observation.record_stage("admission")
             agent = _select_agent(request)
             if profile is None:
                 raise RuntimeFailure(ErrorCode.UNKNOWN_PROFILE)
@@ -149,6 +184,9 @@ class AgentApplication:
         except Exception:
             error = ErrorCode.PROVIDER_FAILURE
 
+        cost, cost_kind = (
+            estimate_usage_cost(profile, observation.model, observation.usage) if profile else (None, None)
+        )
         metadata = InvocationMetadata(
             runtime_revision=_RUNTIME_REVISION,
             elapsed_ms=round((perf_counter() - start) * 1_000),
@@ -162,7 +200,8 @@ class AgentApplication:
             requests=observation.requests,
             pricing_version=PRICING_VERSION if profile else None,
             estimated_max_cost_usd=profile.estimated_max_cost_usd if profile else None,
-            estimated_cost_usd=estimate_usage_cost(profile, observation.model, observation.usage) if profile else None,
+            estimated_cost_usd=cost,
+            estimated_cost_kind=cost_kind,
         )
         return InvocationResult(
             request_id=request.request_id,
@@ -250,6 +289,7 @@ def _validate_output(
     ):
         raise RuntimeFailure(ErrorCode.BUDGET_EXCEEDED)
     try:
+        observation.record_stage("output_validation")
         if len(output.encode("utf-8")) > profile.max_response_bytes:
             raise RuntimeFailure(ErrorCode.RESPONSE_TOO_LARGE)
         validated_output = agent.output_schema.model_validate(decode_json(output))
@@ -263,6 +303,7 @@ def _validate_output(
         raise RuntimeFailure(ErrorCode.INVALID_OUTPUT) from None
     if agent.validate_output is not None:
         try:
+            observation.record_stage("evidence_validation")
             validated_output = agent.validate_output(validated_input, validated_output)
         except (ValueError, RecursionError) as exc:
             observation.failure_stage = "evidence_validation"

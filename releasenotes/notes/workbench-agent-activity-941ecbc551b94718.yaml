@@ -1,0 +1,8 @@
+---
+enhancements:
+  - |
+    Workbench Agents now shows per-case activity, token and cost estimates,
+    and safe validation diagnostics. Operators can pause live updates and
+    browse older activity. Both configured Sol models and their supported
+    reasoning levels are available for future runs when their configured
+    capabilities and tariffs pass validation.

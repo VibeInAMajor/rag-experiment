@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import openApiText from "../../../api/openapi.json?raw";
 import { createWorkbenchApiClient, WorkbenchApiError } from "./client";
+import { decodeAgentRunDetail } from "./decode";
 import {
   contractRevision,
   type ApiMeta,
   type BackendCapabilities,
   type BackendProfile,
 } from "./contracts";
+import { agentOperationsFixture } from "../test/agentOperations";
 
 const meta: ApiMeta = {
   contract_revision: contractRevision,
@@ -88,6 +90,47 @@ function clientFor(value: unknown, status = 200) {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
+});
+
+it("decodes safe activity metadata and legacy events without it", () => {
+  const { run, events } = agentOperationsFixture();
+  const response = {
+    ...meta,
+    scope: "local-operator",
+    run,
+    events: events.map((event) => ({
+      schema_version: 1,
+      scope: "local-operator",
+      ...event,
+    })),
+    next_cursor: "activity-cursor",
+    has_more: false,
+  };
+  expect(decodeAgentRunDetail(response, run.run_id).events).toEqual(events);
+
+  const diagnostic = {
+    stage: "output_schema",
+    reason: "grade_category_mismatch",
+    field: "grade",
+    validation: "failed",
+  } as const;
+  const safe = {
+    mode: "judge_evidence" as const,
+    language: "uk" as const,
+    diagnostic,
+  };
+  response.events[1] = { ...response.events[1], ...safe };
+  expect(decodeAgentRunDetail(response, run.run_id).events[1]).toMatchObject(
+    safe,
+  );
+
+  response.events[1] = {
+    ...response.events[1],
+    diagnostic: { ...diagnostic, field: "arbitrary_raw_response" },
+  };
+  expect(() => decodeAgentRunDetail(response, run.run_id)).toThrow(
+    WorkbenchApiError,
+  );
 });
 
 describe("Workbench API discovery transport", () => {

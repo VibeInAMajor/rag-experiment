@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock
 import pytest
 
 from agent_runtime import cli, operations_journal
-from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationResult
-from agent_runtime.runtime import AgentRuntime
+from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationResult, Usage
+from agent_runtime.runtime import AgentRuntime, ProviderObservation
 from calibration.controls import DEVELOPMENT_CASES
 
 _ENVELOPE = {
@@ -75,7 +75,8 @@ def test_builtin_smoke_is_offline_by_default(tmp_path: Path) -> None:
     assert result.metadata.requests == 0
 
 
-def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_path: Path) -> None:
+@pytest.mark.parametrize("selected_profile", ["semantic-review", "semantic-review-6.2-max"])
+def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_path: Path, selected_profile: str) -> None:
     directory = tmp_path / "checkout journal" / "local"
     environment = {**os.environ, "WORKBENCH_AGENT_OPERATIONS_DIR": str(directory)}
     environment.pop("OPENAI_API_KEY", None)
@@ -96,6 +97,7 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
         item for item in agent["profiles"] if item["profile_id"] in {"semantic-review", "semantic-review-6.2"}
     )
     assert len(agent["profiles"]) == 10
+    assert all(item["execution_eligible"] for item in agent["profiles"])
     for model in ("gpt-6.1-sol", "gpt-6.2-sol"):
         assert {item["reasoning_effort"] for item in agent["profiles"] if item["model"] == model} == {
             "low",
@@ -120,7 +122,7 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
             {
                 "schema_version": 1,
                 "scope": "local-operator",
-                "selections": {"semantic-judge": {"profile_id": primary["profile_id"], "revision": revision}},
+                "selections": {"semantic-judge": {"profile_id": selected_profile, "revision": revision}},
             }
         ),
         encoding="utf-8",
@@ -144,7 +146,7 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
     )
     assert invocation.returncode == 1
     terminal = InvocationResult.model_validate_json(invocation.stdout)
-    assert terminal.profile_id == primary["profile_id"]
+    assert terminal.profile_id == selected_profile
     assert terminal.error is not None and terminal.error.code is ErrorCode.EGRESS_DISABLED
     assert terminal.metadata.requests == 0
     (journal,) = (directory / "runs").glob("*.jsonl")
@@ -153,13 +155,21 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
         "run_queued",
         "run_started",
         "call_pending",
+        "stage_changed",
         "call_completed",
         "case_completed",
         "run_finished",
     ]
     assert events[0]["run"]["selection_revision"] == revision
-    assert events[3]["call"]["requests"] == 0
-    assert events[3]["call"]["usage"] is None
+    assert events[0]["run"]["planned_by_mode"] == {DEVELOPMENT_CASES[0].input["mode"]: 1}
+    pending, admission, completed, case = events[2:6]
+    assert "stage" not in pending
+    assert admission["stage"] == "admission"
+    assert pending["call_id"] == admission["call_id"] == completed["call_id"] == case["call_id"]
+    assert pending["case_id"] == admission["case_id"] == completed["case_id"] == case["case_id"]
+    assert completed["call"]["requests"] == 0
+    assert completed["call"]["usage"] is None
+    assert completed["reason"] == "EGRESS_DISABLED"
     assert events[-1]["status"] == "blocked"
     assert b"operation-cli-test" not in journal.read_bytes()
 
@@ -176,6 +186,61 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
     assert refresh.stdout == b""
     assert (directory / "catalog.json").read_bytes() == catalog_run.stdout
     assert {file: file.read_bytes() for file in state} == state
+
+
+@pytest.mark.parametrize("opt_in", [False, True])
+def test_cli_can_emit_only_allowlisted_validation_diagnostics_on_stderr(
+    monkeypatch: pytest.MonkeyPatch, capfdbinary: pytest.CaptureFixture[bytes], opt_in: bool
+) -> None:
+    private_content = "private-diagnostics-sentinel"
+    control = next(case for case in DEVELOPMENT_CASES if case.input["mode"] == "derive_reference")
+    payload = json.dumps({**_ENVELOPE, "agent_id": "semantic-judge", "input": control.input}).encode()
+    port = AsyncMock(spec=AgentRuntime)
+
+    async def respond(*, observation: ProviderObservation, **_kwargs: object) -> str:
+        observation.model = "gpt-6.1-sol"
+        observation.requests = 1
+        observation.usage = Usage(
+            input_tokens=90, output_tokens=20, cached_input_tokens=15, cached_write_input_tokens=20
+        )
+        return json.dumps({"mode": "derive_reference", "rationale": {"raw": private_content}})
+
+    port.invoke.side_effect = respond
+    monkeypatch.setattr(cli, "create_runtime", lambda: port)
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-provider-key-sentinel")
+    monkeypatch.setenv("MAF_OPERATIONS_DIAGNOSTICS", "1" if opt_in else "0")
+    with TextIOWrapper(BytesIO(payload), encoding="utf-8") as stdin:
+        monkeypatch.setattr(sys, "stdin", stdin)
+        assert cli.main(_OPT_IN) == 1
+
+    captured = capfdbinary.readouterr()
+    assert private_content.encode() not in captured.out + captured.err
+    assert len(captured.out.splitlines()) == 1
+    assert set(json.loads(captured.out)["metadata"]["usage"]) == {
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "cached_input_tokens",
+    }
+    result = InvocationResult.model_validate_json(captured.out)
+    assert result.error is not None and result.error.code == ErrorCode.INVALID_OUTPUT
+    if opt_in:
+        record, accounting = captured.err.splitlines()
+        assert record.startswith(b"maf-operations-diagnostic ")
+        assert json.loads(record.removeprefix(b"maf-operations-diagnostic ")) == {
+            "stage": "output_schema",
+            "reason": "schema_string_type",
+            "field": "rationale",
+            "validation": "failed",
+        }
+        assert accounting.startswith(b"maf-operations-accounting ")
+        assert json.loads(accounting.removeprefix(b"maf-operations-accounting ")) == {
+            "cached_write_input_tokens": 20,
+            "ordinary_input_tokens": 55,
+            "estimate_kind": "exact_categories",
+        }
+    else:
+        assert captured.err == b""
 
 
 def test_journal_lookup_respects_checkout_availability_and_override(

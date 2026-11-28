@@ -3,6 +3,7 @@
 import json
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from decimal import Decimal
 from hashlib import sha256
 from importlib.metadata import version
@@ -19,10 +20,12 @@ from agent_runtime.configuration import (
     PRICING_VERSION,
     SEMANTIC_REVIEW_PROFILE,
     ModelProfile,
+    execution_profile_ids,
     standard_tariff_rates,
 )
 from agent_runtime.contracts import MAX_REQUEST_BYTES, ErrorCode, InvocationResult, decode_json
 from agent_runtime.operations_journal import OPERATIONS_SCOPE, OperationsJournal, local_directory, read_operations_file
+from agent_runtime.runtime import ObservedStage, ProviderObservation
 
 _PRICE_VERIFIED_AT = "2026-11-27T23:40:00Z"
 _V8_VERIFIED_AT = "2026-11-27T22:26:15.469459Z"
@@ -38,6 +41,26 @@ _BLOCKED_CODES = frozenset(
         ErrorCode.RATE_LIMITED,
     }
 )
+_SEMANTIC_FIELDS = {
+    "derive_reference": ("answerability",),
+    "judge_evidence": ("category", "grade"),
+    "judge_context": ("sufficiency",),
+    "judge_answer": ("abstention",),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _CallIdentity:
+    case_id: str
+    call_id: str
+    mode: str
+    language: str | None
+
+    def case_metadata(self) -> dict[str, str | None]:
+        return {"case_id": self.case_id, "call_id": self.call_id, "mode": self.mode, "language": self.language}
+
+    def call_metadata(self) -> dict[str, str]:
+        return {"case_id": self.case_id, "call_id": self.call_id, "mode": self.mode}
 
 
 def tariff_snapshot(profile: ModelProfile) -> dict[str, object]:
@@ -60,8 +83,9 @@ def tariff_snapshot(profile: ModelProfile) -> dict[str, object]:
 
 def _agent_catalog(profiles: Mapping[str, ModelProfile]) -> dict[str, object]:
     modes = list(JUDGE_MODES)
+    eligible = execution_profile_ids(profiles)
     entries = []
-    for profile in profiles.values():
+    for profile_id, profile in profiles.items():
         entries.append(
             {
                 "profile_id": profile.profile_id,
@@ -78,7 +102,8 @@ def _agent_catalog(profiles: Mapping[str, ModelProfile]) -> dict[str, object]:
                 "cache_mode": CACHE_MODE,
                 "cache_ttl_seconds": CACHE_TTL_SECONDS,
                 "qualification": _qualification(profile),
-                "tariff": tariff_snapshot(profile),
+                "execution_eligible": profile_id in eligible,
+                "tariff": tariff_snapshot(profile) if profile_id in eligible else None,
             }
         )
     return {
@@ -92,7 +117,12 @@ def _agent_catalog(profiles: Mapping[str, ModelProfile]) -> dict[str, object]:
 
 
 def _qualification(profile: ModelProfile) -> dict[str, str | None]:
-    historical = profile.profile_id == SEMANTIC_REVIEW_PROFILE and profile.reasoning_effort == "medium"
+    historical = (
+        profile.profile_id == SEMANTIC_REVIEW_PROFILE
+        and profile.provider == "openai"
+        and profile.model == "gpt-6.1-sol"
+        and profile.reasoning_effort == "medium"
+    )
     return {
         "state": "qualified" if historical else "unqualified",
         "revision": _V8_FINGERPRINT if historical else None,
@@ -114,6 +144,7 @@ def resolve_operations_selection(configured_path: str | None, profiles: Mapping[
     catalog = operations_catalog(profiles)
     if _read_metadata(directory / "catalog.json") != catalog:
         raise ValueError("Agent operations catalog does not match current runtime")
+    eligible = execution_profile_ids(profiles)
     try:
         saved = _read_metadata(directory / "selection.json")
     except FileNotFoundError:
@@ -126,7 +157,7 @@ def resolve_operations_selection(configured_path: str | None, profiles: Mapping[
     ):
         raise ValueError("Invalid agent operations selection")
     if AGENT_ID not in selections:
-        if _qualification(profiles[SEMANTIC_REVIEW_PROFILE])["state"] != "qualified":
+        if SEMANTIC_REVIEW_PROFILE not in eligible:
             raise ValueError("Default agent profile is ineligible")
         encoded = json.dumps(_agent_catalog(profiles), sort_keys=True, separators=(",", ":")).encode("utf-8")
         return SEMANTIC_REVIEW_PROFILE, f"catalog-{sha256(encoded).hexdigest()}"
@@ -134,10 +165,9 @@ def resolve_operations_selection(configured_path: str | None, profiles: Mapping[
     if (
         not isinstance(selection, dict)
         or not isinstance(profile_id := selection.get("profile_id"), str)
-        or profile_id not in profiles
+        or profile_id not in eligible
         or not isinstance(revision := selection.get("revision"), str)
         or not _REVISION.fullmatch(revision)
-        or _qualification(profiles[profile_id])["state"] != "qualified"
     ):
         raise ValueError("Selected agent profile is ineligible")
     return profile_id, revision
@@ -157,6 +187,7 @@ def run_identity(
     mode: str,
     planned_cases: int,
     budget: Decimal,
+    planned_by_mode: Mapping[str, int] | None = None,
     selection_revision: str | None = None,
 ) -> dict[str, object]:
     """Freeze the configured identity and tariff for one operation."""
@@ -175,14 +206,37 @@ def run_identity(
         "tariff": tariff_snapshot(profile),
         "selection_revision": selection_revision,
         "planned_cases": planned_cases,
+        "planned_by_mode": dict(planned_by_mode) if planned_by_mode is not None else None,
         "budget_usd": _money(budget),
     }
 
 
-def begin_call(journal: OperationsJournal, *, mode: str, reserve: Decimal) -> dict[str, str]:
-    """Mark invocation start before the caller can enter the provider boundary."""
-    identity = {"call_id": uuid4().hex, "case_id": uuid4().hex, "mode": mode}
-    journal.emit("call_pending", stage="admission", call={**identity, "reserve_usd": _money(reserve)})
+def begin_call(
+    journal: OperationsJournal,
+    *,
+    mode: str,
+    request_id: str,
+    language: JsonValue,
+    reserve: Decimal,
+    observation: ProviderObservation,
+) -> _CallIdentity:
+    """Track a local invocation before admission and attach observed stage events."""
+    identity = _CallIdentity(
+        case_id=journal.case_id_for(mode=mode, request_id=request_id),
+        call_id=uuid4().hex,
+        mode=mode,
+        language=language if isinstance(language, str) and language in ("en", "ru", "uk") else None,
+    )
+    journal.emit(
+        "call_pending",
+        **identity.case_metadata(),
+        call={**identity.call_metadata(), "reserve_usd": _money(reserve)},
+    )
+
+    def record_stage(stage: ObservedStage) -> None:
+        journal.emit("stage_changed", stage=stage, **identity.case_metadata())
+
+    observation.on_stage = record_stage
     return identity
 
 
@@ -195,33 +249,74 @@ def call_status(error: ErrorCode | None) -> Literal["completed", "blocked", "can
     return "blocked" if error in _BLOCKED_CODES else "failed"
 
 
+def accounting_metadata(result: InvocationResult, *, observation: ProviderObservation) -> dict[str, JsonValue]:
+    """Expose observed usage categories and guarded wire measurements omitted from v1."""
+    usage = result.metadata.usage
+    values = {
+        "ordinary_input_tokens": usage.ordinary_input_tokens if usage is not None else None,
+        "cached_write_input_tokens": usage.cached_write_input_tokens if usage is not None else None,
+        "estimate_kind": result.metadata.estimated_cost_kind,
+        **_wire_metadata(observation),
+    }
+    return {key: value for key, value in values.items() if value is not None}
+
+
+def _wire_metadata(observation: ProviderObservation) -> dict[str, int | str | None]:
+    return {
+        "wire_request_bytes": observation.wire_request_bytes,
+        "estimated_cache_prefix_tokens": observation.estimated_cache_prefix_tokens,
+        "cache_layout_revision": observation.cache_layout_revision,
+    }
+
+
 def finish_call(
-    journal: OperationsJournal, identity: Mapping[str, object], result: InvocationResult, *, stage: str | None = None
+    journal: OperationsJournal,
+    identity: _CallIdentity,
+    result: InvocationResult,
+    *,
+    observation: ProviderObservation,
+    expected_no_answer: bool | None = None,
 ) -> None:
     """Publish only allowed terminal details from the validated invocation result."""
     error = result.error.code if result.error else None
     metadata = result.metadata
     usage = metadata.usage
     safe_call = {
-        **identity,
+        **identity.call_metadata(),
         "actual_model": metadata.model,
         "provider_request_id": metadata.correlation_id,
         "requests": metadata.requests,
         "elapsed_ms": metadata.elapsed_ms,
         "usage": {
             "input_tokens": usage.input_tokens,
+            "ordinary_input_tokens": usage.ordinary_input_tokens,
             "cached_read_tokens": usage.cached_input_tokens,
+            "cached_write_tokens": usage.cached_write_input_tokens,
             "output_tokens": usage.output_tokens,
             "reasoning_tokens": usage.reasoning_tokens,
         }
         if usage is not None
         else None,
         "estimated_cost_usd": _money(metadata.estimated_cost_usd),
+        "estimated_cost_kind": metadata.estimated_cost_kind,
         "reserve_usd": _money(metadata.estimated_max_cost_usd),
+        **_wire_metadata(observation),
     }
-    safe_stage = {"output_schema": "output_validation", "evidence_validation": "evidence_validation"}.get(stage or "")
-    journal.emit("call_completed", call=safe_call, status=call_status(error), reason=error, stage=safe_stage)
-    journal.emit("case_completed", case_id=identity["case_id"], status=call_status(error))
+    case_metadata = identity.case_metadata()
+    status = call_status(error)
+    journal.emit(
+        "call_completed",
+        **case_metadata,
+        call=safe_call,
+        status=status,
+        reason=error,
+        diagnostic=observation.diagnostic_metadata(succeeded=error is None) or None,
+    )
+    # These fields come from the application's independently validated result, or the caller's own control.
+    semantic = {key: result.output[key] for key in _SEMANTIC_FIELDS[identity.mode]} if result.output else {}
+    if expected_no_answer is not None:
+        semantic["expected_no_answer"] = expected_no_answer
+    journal.emit("case_completed", **case_metadata, status=status, semantic=semantic or None)
 
 
 def _money(value: Decimal | None) -> str | None:

@@ -4,10 +4,12 @@ import hashlib
 import hmac
 import json
 from base64 import b64decode, urlsafe_b64encode
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, localcontext
 from secrets import token_bytes
+from typing import get_args
 from uuid import uuid4
 
 from apps.workbench.agents.journal import AgentJournal, AgentOperationsFailure, SelectionFile
@@ -16,7 +18,9 @@ from apps.workbench.contracts.schemas import (
     AgentCoverage,
     AgentDefinition,
     AgentEvent,
+    AgentEventDirection,
     AgentItem,
+    AgentMode,
     AgentProfileDefinition,
     AgentProfileItem,
     AgentRunIdentity,
@@ -25,6 +29,7 @@ from apps.workbench.contracts.schemas import (
     AgentSelection,
     AgentSelectionRequest,
     AgentStage,
+    AgentStageProgress,
     AgentTariff,
     AgentUsage,
 )
@@ -42,6 +47,7 @@ _USAGE_KEYS = (
     "total_tokens",
 )
 _CASE_RESULTS = {"completed", "failed", "cancelled", "interrupted", "blocked"}
+_MODES: tuple[AgentMode, ...] = get_args(AgentMode)
 _MAX_SAFE_COUNT = 2**53 - 1
 
 
@@ -72,27 +78,17 @@ def _capacity(profile: AgentProfileDefinition) -> tuple[object, ...]:
         profile.max_request_bytes,
         profile.max_response_bytes,
         profile.timeout_seconds,
-        profile.reasoning_effort,
         profile.cache_mode,
         profile.cache_ttl_seconds,
     )
 
 
 def _selectable(agent: AgentDefinition, profile: AgentProfileDefinition, now: datetime) -> bool:
-    qualification = profile.qualification
     tariff = profile.tariff
     baseline = next(item for item in agent.profiles if item.profile_id == agent.default_profile_id)
     return (
-        qualification.state == "qualified"
-        and qualification.reason in {"historical_pass", "joint_pass"}
-        and qualification.revision is not None
-        and qualification.verified_at is not None
-        and datetime.fromisoformat(qualification.verified_at) <= now
-        and (
-            profile.profile_id == agent.default_profile_id
-            or qualification.reason == "joint_pass"
-            and qualification.revision == baseline.qualification.revision
-        )
+        profile.execution_eligible
+        and profile.provider == baseline.provider
         and set(agent.modes).issubset(profile.modes)
         and _capacity(profile) == _capacity(baseline)
         and tariff is not None
@@ -166,10 +162,19 @@ def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
         return event
     match = call.actual_model in {run.model, None}
     chargeable = call.requests == 1 and call.actual_model == run.model
+    usage = _valid_usage(call.usage) if call.requests == 1 else None
+    cost_kind = call.estimated_cost_kind
+    if cost_kind == "exact_categories" and (
+        usage is None
+        or None
+        in (usage.ordinary_input_tokens, usage.cached_read_tokens, usage.cached_write_tokens, usage.output_tokens)
+    ):
+        chargeable = False
     safe = call.model_copy(
         update={
-            "usage": _valid_usage(call.usage) if call.requests == 1 else None,
+            "usage": usage,
             "estimated_cost_usd": call.estimated_cost_usd if chargeable else None,
+            "estimated_cost_kind": cost_kind if chargeable and call.estimated_cost_usd is not None else None,
         }
     )
     return event.model_copy(update={"call": safe, "reason": event.reason or (None if match else "MODEL_MISMATCH")})
@@ -180,26 +185,25 @@ class _RunState:
     identity: AgentRunIdentity
     pending: dict[str, AgentCall]
     terminal_calls: dict[str, AgentEvent]
-    cases: dict[str, str]
+    cases: dict[str, tuple[str, AgentMode | None]]
     reused: set[str]
     status: AgentRunStatus = "queued"
     stage: AgentStage = "queued"
+    operation: AgentMode | None = None
     started_at: str | None = None
     finished_at: str | None = None
 
-    def _call(self, event: AgentEvent) -> None:
+    def _call(self, event: AgentEvent) -> bool:
         call = event.call
         if call is None:
             raise _unavailable_run()
         terminal = self.terminal_calls.get(call.call_id)
         waiting = self.pending.get(call.call_id)
         if terminal is not None:
-            if event.kind == "call_completed" and (terminal.call, terminal.status, terminal.reason) == (
-                call,
-                event.status,
-                event.reason,
+            if event.model_dump(exclude={"sequence", "timestamp"}) == terminal.model_dump(
+                exclude={"sequence", "timestamp"}
             ):
-                return
+                return False
             raise _unavailable_run()
         if waiting is not None and (waiting.case_id, waiting.mode) != (call.case_id, call.mode):
             raise _unavailable_run()
@@ -207,22 +211,37 @@ class _RunState:
             if waiting is not None and call != waiting:
                 raise _unavailable_run()
             self.pending[call.call_id] = call
-            return
+            return True
         self.terminal_calls[call.call_id] = event
         self.pending.pop(call.call_id, None)
+        return True
 
     def _case(self, event: AgentEvent) -> None:
         key = event.case_id or f"{event.sequence}"
         status = event.status or "completed"
-        if status not in _CASE_RESULTS or key in self.cases and self.cases[key] != status:
+        terminal = self.terminal_calls.get(event.call_id) if event.call_id is not None else None
+        mode = event.mode
+        if terminal is not None and terminal.call is not None:
+            if terminal.call.case_id != key or (mode is not None and mode != terminal.call.mode):
+                raise _unavailable_run()
+            if mode is None:
+                mode = terminal.mode
+        previous_status, previous_mode = self.cases.get(key, (status, mode))
+        if (
+            status not in _CASE_RESULTS
+            or previous_status != status
+            or previous_mode is not None
+            and mode is not None
+            and previous_mode != mode
+        ):
             raise _unavailable_run()
-        self.cases[key] = status
+        self.cases[key] = status, mode or previous_mode
         if event.kind == "checkpoint_reused":
             self.reused.add(key)
 
     def apply(self, event: AgentEvent) -> AgentEvent:
         """Apply a validated event in sequence, preserving terminal identities."""
-        if self.finished_at is not None or event.kind == "run_queued":
+        if self.finished_at is not None or event.kind == "run_queued" or event.replayed:
             raise _unavailable_run()
         if event.kind == "run_started":
             if self.started_at is not None:
@@ -236,9 +255,15 @@ class _RunState:
             self._case(event)
         elif event.kind in {"call_pending", "call_completed"}:
             event = _call_evidence(event, self.identity)
-            self._call(event)
-        if event.stage is not None:
+            if not self._call(event) and event.call is not None:
+                call = event.call.model_copy(
+                    update={"requests": None, "usage": None, "estimated_cost_usd": None, "estimated_cost_kind": None}
+                )
+                return event.model_copy(update={"call": call, "replayed": True})
+        if event.stage is not None and event.kind not in {"call_pending", "run_started"}:
             self.stage = event.stage
+        if event.mode is not None:
+            self.operation = event.mode
         return event
 
 
@@ -261,7 +286,7 @@ def _run_usage(calls: list[AgentCall]) -> AgentUsage:
     return AgentUsage.model_validate({key: totals[key] for key in observed if totals[key] <= _MAX_SAFE_COUNT})
 
 
-def _cache_metrics(calls: list[AgentCall]) -> tuple[int, int, float | None, float | None]:
+def _cache_metrics(calls: list[AgentCall]) -> tuple[int, int, float | None, float | None, int]:
     reads = [call.usage for call in calls if call.usage is not None and call.usage.cached_read_tokens is not None]
     observed = len(reads)
     hits = sum((usage.cached_read_tokens or 0) > 0 for usage in reads)
@@ -269,21 +294,25 @@ def _cache_metrics(calls: list[AgentCall]) -> tuple[int, int, float | None, floa
     paired = [usage for usage in reads if usage.input_tokens is not None]
     input_total = sum(usage.input_tokens or 0 for usage in paired)
     read_total = sum(usage.cached_read_tokens or 0 for usage in paired)
-    read_share = round(100 * read_total / input_total, 2) if input_total and len(paired) == len(calls) else None
-    return observed, hits, hit_share, read_share
+    read_share = round(100 * read_total / input_total, 2) if input_total else None
+    return observed, hits, hit_share, read_share, len(paired)
 
 
 def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
     first, last = events[0], events[-1]
     calls = [event.call for event in state.terminal_calls.values() if event.call is not None]
     physical = [call for call in calls if call.requests == 1]
-    cache_observed, cache_hits, cache_hit_share, cache_read_share = _cache_metrics(physical)
+    cache_observed, cache_hits, cache_hit_share, cache_read_share, cache_read_pairs = _cache_metrics(physical)
     costs = [call.estimated_cost_usd for call in physical]
     pending = list(state.pending.values()) if state.finished_at is None else []
     observed = sum(
         call.usage is not None and call.usage.input_tokens is not None and call.usage.output_tokens is not None
         for call in physical
     )
+    case_counts = Counter(status for status, _ in state.cases.values())
+    case_modes = Counter(mode for _, mode in state.cases.values() if mode is not None)
+    planned_modes = state.identity.planned_by_mode or {}
+    unknown = {call.case_id for call in state.pending.values() if call.case_id not in state.cases}
     return AgentRunItem(
         **state.identity.model_dump(),
         run_id=first.run_id,
@@ -293,9 +322,19 @@ def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
         started_at=state.started_at,
         finished_at=state.finished_at,
         last_sequence=last.sequence,
+        last_event_at=last.timestamp,
+        operation=state.operation,
+        stage_progress=[
+            AgentStageProgress(mode=mode, planned_cases=planned_modes.get(mode), completed_cases=case_modes[mode])
+            for mode in _MODES
+            if mode in planned_modes or mode in case_modes
+        ],
         completed_cases=len(state.cases),
-        failed_cases=sum(status == "failed" for status in state.cases.values()),
-        blocked_cases=sum(status == "blocked" for status in state.cases.values()),
+        failed_cases=case_counts["failed"],
+        blocked_cases=case_counts["blocked"],
+        unknown_cases=case_counts["cancelled"]
+        + case_counts["interrupted"]
+        + (len(unknown) if state.finished_at else 0),
         reused_cases=len(state.reused),
         physical_requests=len(physical),
         pending_calls=len(pending),
@@ -303,6 +342,10 @@ def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
         cache_hit_requests=cache_hits,
         cache_hit_percent=cache_hit_share,
         cache_read_percent=cache_read_share,
+        cache_read_share_observed_requests=cache_read_pairs,
+        cache_write_observed_requests=sum(
+            call.usage is not None and call.usage.cached_write_tokens is not None for call in physical
+        ),
         actual_models=sorted({call.actual_model for call in physical if call.actual_model is not None}),
         usage=_run_usage(physical),
         usage_coverage=AgentCoverage(known_calls=observed, total_calls=len(physical)),
@@ -454,15 +497,29 @@ class AgentOperations:
         next_cursor = self._cursor.encode(*prefix, page[-1].queued_at, page[-1].run_id) if len(items) > limit else None
         return page, next_cursor
 
-    def run(self, run_id: str, *, limit: int, cursor: str | None) -> tuple[AgentRunItem, list[AgentEvent], str, bool]:
-        """Read a run and a bounded forward page, retaining the head cursor when idle."""
+    def run(
+        self, run_id: str, *, limit: int, cursor: str | None, direction: AgentEventDirection | None = None
+    ) -> tuple[AgentRunItem, list[AgentEvent], str, bool, str | None]:
+        """Read one bounded page with signed forward and older boundaries."""
         projection = self._run(run_id)
         if projection.item.finished_at is not None and not any(item.run_id == run_id for item in self._retained()):
             raise AgentOperationsFailure("AGENT_RUN_NOT_FOUND", 404)
-        prefix = ("events", "local-operator", run_id, projection.item.queued_at)
-        after = int(self._cursor.decode(cursor, *prefix, fields=1)[0]) if cursor is not None else 0
-        if after > projection.item.last_sequence:
+        scope = ("local-operator", run_id, projection.item.queued_at)
+        forward, backward = ("events", *scope), ("events-older", *scope)
+        total = projection.item.last_sequence
+        if direction == "latest" and cursor is None:
+            start, stop = max(0, total - limit), total
+        elif direction == "older" and cursor is not None:
+            stop = int(self._cursor.decode(cursor, *backward, fields=1)[0])
+            start = max(0, stop - limit)
+        elif direction is None:
+            start = int(self._cursor.decode(cursor, *forward, fields=1)[0]) if cursor is not None else 0
+            stop = min(total, start + limit)
+        else:
             raise AgentOperationsFailure("INVALID_AGENT_CURSOR", 400)
-        page = list(projection.events[after : after + limit])
-        next_cursor = self._cursor.encode(*prefix, str(after + len(page)))
-        return projection.item, page, next_cursor, after + len(page) < len(projection.events)
+        if not 0 <= start <= stop <= total:
+            raise AgentOperationsFailure("INVALID_AGENT_CURSOR", 400)
+        page = list(projection.events[start:stop])
+        next_cursor = self._cursor.encode(*forward, str(stop))
+        older_cursor = self._cursor.encode(*backward, str(start)) if start > 0 else None
+        return projection.item, page, next_cursor, stop < total, older_cursor
