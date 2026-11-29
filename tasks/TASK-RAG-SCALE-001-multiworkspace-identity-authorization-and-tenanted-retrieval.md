@@ -1,7 +1,8 @@
 # TASK-RAG-SCALE-001 — Enterprise multi-workspace identity, permissions and data isolation
 
 **Created:** 2026-11-23  
-**Updated:** 2026-11-24  
+**Updated:** 2026-11-29
+
 **Status:** PROPOSED — implementation blueprint, no runtime claim  
 **Priority:** P0 before non-local access  
 **Dependencies:** completed DB-001/API-001/RAG-002; INDEX-001, PROFILE-001 and CONTENT-001  
@@ -22,6 +23,30 @@ Current single-workspace development access is not a multi-tenant security archi
 [resolve_development_workspace](../apps/workbench/persistence/models.py) authorizes one explicit workspace. [postgres.py](../apps/workbench/postgres/postgres.py) sets transaction-local workbench.workspace_id, RLS is FORCE enabled by schema 0001/0002, [config.py](../apps/workbench/configuration/config.py) and [boundary.py](../apps/workbench/api/boundary.py) are loopback-focused. [local_sources.py](../apps/workbench/sources/local_sources.py) reveals local files in Explorer and must not be exposed to remote users.
 
 **Verification limit:** this is a source-backed task, not proof that the proposed feature exists. Re-inspect current code at implementation start.
+
+### Enterprise consumer dependency — 2026-11-29
+
+Enterprise `TASK-M44-004-maf-context-rag-bridge.md` owns the standalone RAG
+consumer integration requested by TASK-M44-013 Stage 2. Read-only inspection of
+this checkout at base `cde6cdd` plus current working-tree changes confirmed that
+`api/application.py:_context` still calls
+`persistence/models.py:resolve_development_workspace`, which accepts only
+`development`. Actual local discovery was healthy with the lexical profile;
+foreign workspace access returned `WORKSPACE_NOT_FOUND`. Host/origin checks and
+SQL RLS do not establish authenticated service-principal membership.
+
+Keep authenticated principal, workspace membership and source/index resource
+authorization in this existing task. Before an Enterprise consumer cutover,
+agree and prove its workspace/project/repository/revision mapping through the
+existing API and persistence owners; a caller-supplied workspace or Enterprise
+Bearer header alone cannot grant that scope. The current Enterprise read port
+also requires a retained descriptor-bound lease with expiry/revalidation, while
+this API has no such protocol and current-generation SQL reads do not supply it.
+That cross-call lease/generation contract remains an explicitly **unallocated
+integration gap**, to be assigned with the existing generation/security owners
+through M44-004 before implementation. This note adds no authentication shortcut,
+endpoint, runtime capability or completed acceptance claim; local quality work
+and its existing gates remain independent.
 
 ## D. Goal
 

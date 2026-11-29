@@ -1,7 +1,8 @@
 # TASK-RAG-CONTENT-005 — Source evidence resolution, grounding, and citation verification
 
 **Created:** 2026-11-23  
-**Updated:** 2026-11-26  
+**Updated:** 2026-11-29
+
 **Status:** PROPOSED — implementation blueprint; source evidence resolver not yet present  
 **Priority:** P1 — trust boundary for multimodal retrieval and future answers  
 **Dependencies:** TASK-RAG-CONTENT-001; CONTENT-002/003/004 integrations provide format-specific evidence (may roll out separately); completed TASK-RAG-001/TASK-RAG-002  
@@ -18,6 +19,30 @@ A RAG result may contain a synthesized caption for a flowchart or an OCR reconst
 
 ## C. Current Repository State
 
+### Enterprise consumer dependency — 2026-11-29
+
+Enterprise TASK-M44-013 Stage 2 is coordinated by its existing M44-004 remote
+RAG bridge task. Current source inspection at base `cde6cdd` plus working-tree
+changes found `GET /api/v1/workspaces/{workspace_id}/documents/{source_id}/chunks`
+serves the active version with hashes and source-span/line metadata. The
+versioned `sources/{source_id}/versions/{version_id}/local-file` route describes
+local reveal capability, not original bytes or a source-range read. Actual local
+document/chunk reads agreed on current version/corpus identity, while document
+detail reported `original_content_available: false`. These are useful existing
+provenance boundaries, not proof of this proposed resolver.
+
+Reuse this task's exact source/version/hash/locator resolver and CONTENT-001's
+original storage owner for any missing Enterprise evidence mapping. The consumer
+must reopen an authorized reference at its admitted immutable revision without
+redirecting to the latest active version; Git source revision, RAG source-version
+identity and corpus generation require an explicit verified mapping. Enterprise
+may retain its existing authorized pinned Git reads for exact navigation, but
+must not create another indexed retrieval backend or use local reveal as source
+authorization. Cross-call read leases/historical generation selection remain an
+unallocated M44-004 integration gap with generation/security owners; this note
+does not expand this resolver into a second lease or index service. Proposed
+evidence endpoints below remain proposals until implemented and qualified.
+
 ### C0. Source and parser-family status reconciliation
 
 **Source reinspection 2026-11-23:** the current [api/contracts.py](../apps/workbench/contracts/schemas.py) provides `DocumentDetail.original_content_available=false` and [local_sources.py](../apps/workbench/sources/local_sources.py) optionally opens a registered host-local file, but neither supplies general asset/evidence IDs or byte retrieval. [PARSE-002..005](TASK-RAG-PARSE-002-office-and-web-document-parsers.md) are proposed extraction tasks. CONTENT-001 is the prospective durable `DocumentElement/ContentRepresentation/DocumentAsset` owner.
@@ -27,7 +52,7 @@ A RAG result may contain a synthesized caption for a flowchart or an OCR reconst
 | [models.py](../apps/workbench/persistence/models.py) | Chunk has workspace/source/version/chunk IDs, content, optional page and metadata; no mandatory original-asset evidence reference. |
 | [postgres.py](../apps/workbench/postgres/postgres.py) | Lexical search uses active scoped versions and real PostgreSQL ranking, can return document IDs, not original page crops. |
 | [lexical.py](../apps/workbench/retrieval/lexical.py) and [projection.py](../apps/workbench/api/projection.py) | Server-owned result ranks, trace IDs, source_version_id and score_type postgres_ts_rank_cd; no evidence-resolver link traversal. |
-| [schemas.py](../apps/workbench/contracts/schemas.py), [application.py](../apps/workbench/api/application.py) | v1 HTTP contracts and server-authenticated workspace scope; no asset/evidence read endpoint in inspected repository. |
+| [schemas.py](../apps/workbench/contracts/schemas.py), [application.py](../apps/workbench/api/application.py) | v1 HTTP contracts and server-resolved single-development-workspace scope; no authenticated principal or asset/evidence read endpoint in inspected repository. |
 | [ingestion.py](../apps/workbench/ingestion/ingestion.py), [ingestion_http.py](../apps/workbench/api/ingestion_http.py) | Existing idempotent publication and document/chunk read; must not be bypassed by a separate evidence store. |
 | [parsing.py](../apps/workbench/parsing/parsing.py) | SourceSpan of decoded text and line ranges for Markdown; distinguish byte offsets/Unicode when resolving original. |
 | [pdf_models.py](../apps/workbench/parsing/pdf/pdf_models.py) | Validated PDF page/bbox coordinates, tables; no original page raster/blob reader. |
