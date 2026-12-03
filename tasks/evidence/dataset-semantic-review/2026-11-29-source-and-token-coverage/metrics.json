@@ -1,0 +1,631 @@
+{
+  "budget": {
+    "authority_amendment": {
+      "added_usd": "10",
+      "amendment_sha256": "50992f555f7d80a789b2452661b926c48ccba03658c574764aa9ce2a602e8c61",
+      "effective_total_usd": "20",
+      "operator_approval_sha256": "cd9a1903afeda7c3aa964e392233f5df6102112c3a47d1658b8701543b33faec",
+      "original_authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+      "prior_effective_total_usd": "10",
+      "prior_ledger_sha256": "7d5d4913eca71c7da323bd9c1f4dc236ee23aae2cc96ecf0076bcb7f09714be1"
+    },
+    "authority_usd": "20",
+    "completed_attempts": 718,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "11.444224",
+    "historical_costs_repriced": false,
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "7.92936826",
+    "known_plus_held_usd": "19.37359226",
+    "physical_requests_or_uncertain": 719,
+    "prior_attempts_and_holds_included": true,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "0.62640774"
+  },
+  "constraint_semantic_agreement": "NOT_EVALUATED",
+  "evidence_canonical_sha256": {
+    "native_span_inputs": "c20abf7878e083e38b16201965e26d35f7de990fa25b13e10a9cdf7422e5305d",
+    "native_span_summary": "173cfc7b0a7a44d75ab189d83240e54e7580bf54e20ee50fa87ac4db1c940fac",
+    "source_aggregate": "1eabcddfbd75076826b9bb17652e5c49cbc5fe7dfa791e8084bc4750df764669",
+    "source_independent": "fafd77c1181eeafd3a8f45d8185fc481a34304ef1dca4aa113198895eb70f702",
+    "source_proof": "312dd47ed3a7476fe610c29520104723ff9f277003a1290343ae277635bad030"
+  },
+  "full_source_adjudicated_ranking": "INCOMPLETE_NOT_QUALIFIED_BY_PARTIAL_POSITION_DIAGNOSTIC",
+  "holdouts_opened_for_this_measurement": false,
+  "ledger_sha256": "d2f275376be8b983febe791ea25ce4b1b96af4559de87d4968d7e79f214554d0",
+  "native_span_annotation_coverage": {
+    "actual_input_negative_guards": [
+      "actual_body_changed_hash",
+      "actual_native_quote_shifted_offset",
+      "actual_native_quote_unknown_source",
+      "changed_token_bytes",
+      "changed_tokenizer_asset_authority_rejected_without_file_mutation"
+    ],
+    "full918_token_shares": {
+      "contradictory": null,
+      "irrelevant": null,
+      "redundant": null,
+      "useful": null
+    },
+    "full_scope": {
+      "families": 102,
+      "logical_context_states": {
+        "OPERATIONAL_ERROR": 28,
+        "SUCCESS": 149,
+        "UNOBSERVED": 741
+      },
+      "logical_contexts": 918,
+      "logical_contexts_without_registered_expectation": 9,
+      "queries": 306,
+      "registered_unique_context_requests": 584,
+      "unique_physical_request_states": {
+        "OPERATIONAL_ERROR": 17,
+        "SUCCESS": 98,
+        "UNOBSERVED": 469
+      }
+    },
+    "independent_byte_mask_recounts": 98,
+    "independent_source_certified_token_truth": false,
+    "logical_budget_views": {
+      "16384": {
+        "annotation_coverage_for_observed_successes_only": {
+          "annotation_coverage": 0.10440630763419277,
+          "classified_tokens": 14096,
+          "context_measurements": 48,
+          "independent_source_certified_token_truth": false,
+          "semantic_judgment_admission": false,
+          "source_occurrences": 480,
+          "source_tokens": 135011,
+          "span_annotations": 552,
+          "strict_token_shares": {
+            "contradictory": null,
+            "irrelevant": null,
+            "redundant": null,
+            "useful": null
+          },
+          "token_counts": {
+            "boundary": 474,
+            "conflicting": 0,
+            "contradictory": 0,
+            "irrelevant": 6012,
+            "redundant": 2777,
+            "unannotated": 120441,
+            "useful": 5307
+          },
+          "token_share_bounds": {
+            "contradictory": [
+              0.0,
+              0.8955936923658072
+            ],
+            "irrelevant": [
+              0.04452970498700106,
+              0.9401233973528083
+            ],
+            "redundant": [
+              0.0205686944026783,
+              0.9161623867684855
+            ],
+            "useful": [
+              0.03930790824451341,
+              0.9349016006103207
+            ]
+          },
+          "unknown_tokens": 120915
+        },
+        "declared_logical_contexts": 306,
+        "full_declared_budget_token_shares": {
+          "contradictory": null,
+          "irrelevant": null,
+          "redundant": null,
+          "useful": null
+        },
+        "states": {
+          "OPERATIONAL_ERROR": 11,
+          "SUCCESS": 48,
+          "UNOBSERVED": 247
+        },
+        "successful_source_comparison_states": {
+          "CONFIRMED": 46,
+          "DISPUTED": 2
+        }
+      },
+      "2048": {
+        "annotation_coverage_for_observed_successes_only": {
+          "annotation_coverage": 0.1442103938065166,
+          "classified_tokens": 13747,
+          "context_measurements": 53,
+          "independent_source_certified_token_truth": false,
+          "semantic_judgment_admission": false,
+          "source_occurrences": 373,
+          "source_tokens": 95326,
+          "span_annotations": 516,
+          "strict_token_shares": {
+            "contradictory": null,
+            "irrelevant": null,
+            "redundant": null,
+            "useful": null
+          },
+          "token_counts": {
+            "boundary": 410,
+            "conflicting": 0,
+            "contradictory": 0,
+            "irrelevant": 5867,
+            "redundant": 2882,
+            "unannotated": 81169,
+            "useful": 4998
+          },
+          "token_share_bounds": {
+            "contradictory": [
+              0.0,
+              0.8557896061934834
+            ],
+            "irrelevant": [
+              0.06154669240291211,
+              0.9173362985963955
+            ],
+            "redundant": [
+              0.030233094853450264,
+              0.8860227010469337
+            ],
+            "useful": [
+              0.052430606550154205,
+              0.9082202127436376
+            ]
+          },
+          "unknown_tokens": 81579
+        },
+        "declared_logical_contexts": 306,
+        "full_declared_budget_token_shares": {
+          "contradictory": null,
+          "irrelevant": null,
+          "redundant": null,
+          "useful": null
+        },
+        "states": {
+          "OPERATIONAL_ERROR": 6,
+          "SUCCESS": 53,
+          "UNOBSERVED": 247
+        },
+        "successful_source_comparison_states": {
+          "CONFIRMED": 52,
+          "DISPUTED": 1
+        }
+      },
+      "4096": {
+        "annotation_coverage_for_observed_successes_only": {
+          "annotation_coverage": 0.10586851788627138,
+          "classified_tokens": 13954,
+          "context_measurements": 48,
+          "independent_source_certified_token_truth": false,
+          "semantic_judgment_admission": false,
+          "source_occurrences": 473,
+          "source_tokens": 131805,
+          "span_annotations": 548,
+          "strict_token_shares": {
+            "contradictory": null,
+            "irrelevant": null,
+            "redundant": null,
+            "useful": null
+          },
+          "token_counts": {
+            "boundary": 458,
+            "conflicting": 0,
+            "contradictory": 0,
+            "irrelevant": 6064,
+            "redundant": 2721,
+            "unannotated": 117393,
+            "useful": 5169
+          },
+          "token_share_bounds": {
+            "contradictory": [
+              0.0,
+              0.8941314821137286
+            ],
+            "irrelevant": [
+              0.04600735935662532,
+              0.940138841470354
+            ],
+            "redundant": [
+              0.020644133378855126,
+              0.9147756154925838
+            ],
+            "useful": [
+              0.03921702515079094,
+              0.9333485072645196
+            ]
+          },
+          "unknown_tokens": 117851
+        },
+        "declared_logical_contexts": 306,
+        "full_declared_budget_token_shares": {
+          "contradictory": null,
+          "irrelevant": null,
+          "redundant": null,
+          "useful": null
+        },
+        "states": {
+          "OPERATIONAL_ERROR": 11,
+          "SUCCESS": 48,
+          "UNOBSERVED": 247
+        },
+        "successful_source_comparison_states": {
+          "CONFIRMED": 46,
+          "DISPUTED": 2
+        }
+      }
+    },
+    "new_semantic_labels": 0,
+    "source_disputed_unique_requests_retained": 5,
+    "token_universe": "Exact source-occurrence token bytes, each selected fragment encoded independently by the pinned offline ordinary-text tokenizer. Inter-fragment separators, prompt/question/schema/provider tokens are excluded. Physical request bodies counted once; logical budget views shown separately and must not be summed as new calls.",
+    "tokenizer_asset_sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+    "tokenizer_id": "tiktoken:0.14.0:o200k_base:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d:config:e3ede3bea82848fb66ef1274f343065d82013494c4b115448ed8f69c46c04667",
+    "unannotated_remainder_is_irrelevant": false,
+    "unique_successful_physical_requests": {
+      "annotation_coverage": 0.11525497263382727,
+      "classified_tokens": 27628,
+      "context_measurements": 98,
+      "independent_source_certified_token_truth": false,
+      "semantic_judgment_admission": false,
+      "source_occurrences": 816,
+      "source_tokens": 239712,
+      "span_annotations": 1032,
+      "strict_token_shares": {
+        "contradictory": null,
+        "irrelevant": null,
+        "redundant": null,
+        "useful": null
+      },
+      "token_counts": {
+        "boundary": 905,
+        "conflicting": 0,
+        "contradictory": 0,
+        "irrelevant": 11456,
+        "redundant": 5607,
+        "unannotated": 211179,
+        "useful": 10565
+      },
+      "token_share_bounds": {
+        "contradictory": [
+          0.0,
+          0.8847450273661728
+        ],
+        "irrelevant": [
+          0.047790682151915634,
+          0.9325357095180884
+        ],
+        "redundant": [
+          0.023390568682418903,
+          0.9081355960485916
+        ],
+        "useful": [
+          0.044073721799492725,
+          0.9288187491656654
+        ]
+      },
+      "unknown_tokens": 212084
+    }
+  },
+  "new_gold": 0,
+  "physical_attempts": 719,
+  "primary_quarantines_removed": 0,
+  "production_qualification": "NOT_ESTABLISHED",
+  "provider_requests_by_publication": 0,
+  "raw_native_results_changed": false,
+  "retrieval_improvement_claimed": false,
+  "schema_version": 1,
+  "source_decisions_changed": false,
+  "source_position_diagnostic": {
+    "context_sufficiency": "NOT_INFERRED_FROM_CHUNK_GRADES",
+    "exhaustive_recall_ndcg": "NOT_EVALUABLE_POOL_IS_NOT_CORPUS",
+    "full_open_assessment_criterion": "OPEN",
+    "new_gold": false,
+    "new_source_decisions": 0,
+    "primary_dispositions_changed": false,
+    "production_qualification": false,
+    "provider_requests": 0,
+    "retrieval_improvement_claimed": false,
+    "schema_version": "current-full-source-position-diagnostic/v1",
+    "scope": {
+      "candidate_occurrences": 1241,
+      "context_groups_by_budget": {
+        "16384": 306,
+        "2048": 306,
+        "4096": 306
+      },
+      "question_rankings": 306,
+      "selected_context_groups": 918,
+      "top10_positions": 3060
+    },
+    "source_known_labels": 276,
+    "source_label_bases": {
+      "EXISTING_AUTHORIZED_SOURCE_ADJUDICATION_ONLY": 23,
+      "EXISTING_CONFIRMED_SOURCE_REVIEW": 253,
+      "UNVERIFIED_OR_UNRESOLVED_SOURCE_LABEL": 965
+    },
+    "source_unknown_labels": 965,
+    "status": "FULL_CAPTURE_DENOMINATORS_PARTIAL_SOURCE_LABEL_COVERAGE",
+    "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES",
+    "views": {
+      "primary_masked": {
+        "all306_question_top10_positions": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 650,
+          "logical_groups": 306,
+          "positions": 3060,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 111,
+          "strict_direct_position_precision": null,
+          "strict_useful": 226,
+          "strict_useful_position_precision": null,
+          "unknown": 2410,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "all918_selected_context_groups": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 1743,
+          "logical_groups": 918,
+          "positions": 8188,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 319,
+          "strict_direct_position_precision": null,
+          "strict_useful": 617,
+          "strict_useful_position_precision": null,
+          "unknown": 6445,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "candidate_disposition_states": {
+          "blocked": 23,
+          "judged": 253,
+          "missing": 957,
+          "operational_error": 8
+        },
+        "candidate_grade_counts": {
+          "0": 172,
+          "1": 44,
+          "3": 37,
+          "None": 988
+        },
+        "candidate_known_labels": 253,
+        "candidate_occurrences": 1241,
+        "candidate_unknown_labels": 988,
+        "selected_contexts_by_budget": {
+          "16384": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 650,
+            "logical_groups": 306,
+            "positions": 3060,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 111,
+            "strict_direct_position_precision": null,
+            "strict_useful": 226,
+            "strict_useful_position_precision": null,
+            "unknown": 2410,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "2048": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 456,
+            "logical_groups": 306,
+            "positions": 2104,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 98,
+            "strict_direct_position_precision": null,
+            "strict_useful": 168,
+            "strict_useful_position_precision": null,
+            "unknown": 1648,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "4096": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 637,
+            "logical_groups": 306,
+            "positions": 3024,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 110,
+            "strict_direct_position_precision": null,
+            "strict_useful": 223,
+            "strict_useful_position_precision": null,
+            "unknown": 2387,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          }
+        }
+      },
+      "raw_native_diagnostic_only": {
+        "all306_question_top10_positions": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 703,
+          "logical_groups": 306,
+          "positions": 3060,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 117,
+          "strict_direct_position_precision": null,
+          "strict_useful": 247,
+          "strict_useful_position_precision": null,
+          "unknown": 2357,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "all918_selected_context_groups": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 1883,
+          "logical_groups": 918,
+          "positions": 8188,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 337,
+          "strict_direct_position_precision": null,
+          "strict_useful": 674,
+          "strict_useful_position_precision": null,
+          "unknown": 6305,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "candidate_disposition_states": {
+          "judged": 276,
+          "missing": 957,
+          "operational_error": 8
+        },
+        "candidate_grade_counts": {
+          "0": 185,
+          "1": 52,
+          "3": 39,
+          "None": 965
+        },
+        "candidate_known_labels": 276,
+        "candidate_occurrences": 1241,
+        "candidate_unknown_labels": 965,
+        "selected_contexts_by_budget": {
+          "16384": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 703,
+            "logical_groups": 306,
+            "positions": 3060,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 117,
+            "strict_direct_position_precision": null,
+            "strict_useful": 247,
+            "strict_useful_position_precision": null,
+            "unknown": 2357,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "2048": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 490,
+            "logical_groups": 306,
+            "positions": 2104,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 104,
+            "strict_direct_position_precision": null,
+            "strict_useful": 183,
+            "strict_useful_position_precision": null,
+            "unknown": 1614,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "4096": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 690,
+            "logical_groups": 306,
+            "positions": 3024,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 116,
+            "strict_direct_position_precision": null,
+            "strict_useful": 244,
+            "strict_useful_position_precision": null,
+            "unknown": 2334,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          }
+        }
+      },
+      "source_derived_diagnostic_only": {
+        "all306_question_top10_positions": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 703,
+          "logical_groups": 306,
+          "positions": 3060,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 129,
+          "strict_direct_position_precision": null,
+          "strict_useful": 276,
+          "strict_useful_position_precision": null,
+          "unknown": 2357,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "all918_selected_context_groups": {
+          "duplicate_token_share": "NOT_INFERRED",
+          "full_open_release_qualification": false,
+          "judged": 1883,
+          "logical_groups": 918,
+          "positions": 8188,
+          "retrieval_improvement_claimed": false,
+          "schema_version": "source-grade-position-diagnostic/v1",
+          "strict_direct": 368,
+          "strict_direct_position_precision": null,
+          "strict_useful": 749,
+          "strict_useful_position_precision": null,
+          "unknown": 6305,
+          "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+        },
+        "candidate_disposition_states": {
+          "blocked": 965,
+          "judged": 276
+        },
+        "candidate_grade_counts": {
+          "0": 173,
+          "1": 57,
+          "3": 46,
+          "None": 965
+        },
+        "candidate_known_labels": 276,
+        "candidate_occurrences": 1241,
+        "candidate_unknown_labels": 965,
+        "selected_contexts_by_budget": {
+          "16384": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 703,
+            "logical_groups": 306,
+            "positions": 3060,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 129,
+            "strict_direct_position_precision": null,
+            "strict_useful": 276,
+            "strict_useful_position_precision": null,
+            "unknown": 2357,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "2048": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 490,
+            "logical_groups": 306,
+            "positions": 2104,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 111,
+            "strict_direct_position_precision": null,
+            "strict_useful": 200,
+            "strict_useful_position_precision": null,
+            "unknown": 1614,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          },
+          "4096": {
+            "duplicate_token_share": "NOT_INFERRED",
+            "full_open_release_qualification": false,
+            "judged": 690,
+            "logical_groups": 306,
+            "positions": 3024,
+            "retrieval_improvement_claimed": false,
+            "schema_version": "source-grade-position-diagnostic/v1",
+            "strict_direct": 128,
+            "strict_direct_position_precision": null,
+            "strict_useful": 273,
+            "strict_useful_position_precision": null,
+            "unknown": 2334,
+            "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+          }
+        }
+      }
+    }
+  },
+  "status": "PARTIAL_OPEN_SOURCE_AND_NATIVE_ANNOTATION_COVERAGE"
+}

@@ -111,7 +111,7 @@ def test_operations_catalog_and_persisted_selection_use_same_offline_cli(tmp_pat
     }
     assert alternate["profile_id"] == "semantic-review-6.2"
     assert alternate["qualification"]["state"] == "unqualified"
-    assert primary["max_estimated_input_tokens"] == alternate["max_estimated_input_tokens"] == 32_768
+    assert primary["max_estimated_input_tokens"] == alternate["max_estimated_input_tokens"] == 196_608
     assert primary["max_output_tokens"] == alternate["max_output_tokens"] == 32_000
     assert primary["tariff"]["cached_write"] == "2.50"
     assert (directory / "catalog.json").read_bytes() == catalog_run.stdout

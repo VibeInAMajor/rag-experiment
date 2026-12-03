@@ -99,6 +99,20 @@ def test_legacy_records_keep_their_recorded_price_and_do_not_gain_new_accounting
     assert upgraded["metadata"]["usage"]["cached_write_input_tokens"] is None
 
 
+@pytest.mark.parametrize("schema_version", [1, 2])
+@pytest.mark.parametrize(
+    "output_revision", ["derive_reference/3", "judge_evidence/2", "judge_context/2", "judge_answer/2"]
+)
+def test_historical_producer_identity_remains_readable(schema_version: int, output_revision: str) -> None:
+    payload = json.loads(serialize_invocation_result(_result(), schema_version=schema_version))
+    payload["metadata"]["runtime_revision"] = "0.4.4"
+    payload["metadata"]["output_schema_revision"] = output_revision
+    restored = InvocationResult.model_validate_json(json.dumps(payload))
+    assert restored.metadata.runtime_revision == "0.4.4"
+    assert restored.metadata.output_schema_revision == output_revision
+    assert json.loads(serialize_invocation_result(restored, schema_version=schema_version)) == payload
+
+
 @pytest.mark.parametrize("version", [True, 1.0, "2", 0, 3])
 def test_result_version_requires_an_exact_supported_integer(version: object) -> None:
     payload = json.loads(serialize_invocation_result(_result()))

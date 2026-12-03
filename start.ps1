@@ -263,7 +263,7 @@ if ($Worker) {
                 if (-not $env:WORKBENCH_OBSERVABILITY_CONFIG -and -not $env:WORKBENCH_AGENT_TRACE_URL) {
                     $env:WORKBENCH_OBSERVABILITY_CONFIG = Join-Path $projectRoot '.local/workbench-observability.json'
                 }
-                & $hatch run workbench-api:agent-traces
+                & $hatch run workbench-api:agent-traces --include-active
             }
             elseif ($Worker -eq 'api') {
                 . (Join-Path $projectRoot 'apps/workbench/postgres/use-dev-env.ps1')

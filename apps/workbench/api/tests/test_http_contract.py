@@ -566,6 +566,7 @@ def test_framework_and_provider_imports_stay_inside_explicit_adapters() -> None:
         "chunking/python_code.py": {"haystack"},
         "embedding/model_token_counter.py": {"tokenizers"},
         "embedding/embedding_adapters.py": {"httpx"},
+        "reranking/local_reranker.py": {"httpx"},
         "observability/agent_trace_export.py": {"httpx"},
         "validator/registry.py": {"haystack"},
         "validator/validator.py": {"haystack"},

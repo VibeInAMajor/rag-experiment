@@ -1,0 +1,1090 @@
+{
+  "all_packs_frozen_before_fact_scoring": true,
+  "answer_faithfulness": null,
+  "answerable_queries": 261,
+  "arms": {
+    "serialized_context:2048:query_marginal_050": {
+      "all_facet_coverage": 0.8582375478927203,
+      "answerable_queries": 261,
+      "complete_contexts": 224,
+      "context_fact_recall": 0.8919330289193302,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 306,
+        "prefix_stopped": 13911,
+        "selected": 1083
+      },
+      "mean_serialized_tokens": 1770.704980842912,
+      "mean_source_content_tokens": 1001.6590038314176,
+      "required_facets": 657,
+      "retained_facets": 586,
+      "selected_unjudged_chunks": 568,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "serialized_context:2048:query_marginal_080": {
+      "all_facet_coverage": 0.8620689655172413,
+      "answerable_queries": 261,
+      "complete_contexts": 225,
+      "context_fact_recall": 0.8964992389649924,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 306,
+        "prefix_stopped": 13886,
+        "selected": 1108
+      },
+      "mean_serialized_tokens": 1766.367816091954,
+      "mean_source_content_tokens": 983.6896551724138,
+      "required_facets": 657,
+      "retained_facets": 589,
+      "selected_unjudged_chunks": 575,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "serialized_context:2048:ranked_prefix": {
+      "all_facet_coverage": 0.8544061302681992,
+      "answerable_queries": 261,
+      "complete_contexts": 223,
+      "context_fact_recall": 0.8919330289193302,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 306,
+        "prefix_stopped": 13882,
+        "selected": 1112
+      },
+      "mean_serialized_tokens": 1769.191570881226,
+      "mean_source_content_tokens": 983.9770114942529,
+      "required_facets": 657,
+      "retained_facets": 586,
+      "selected_unjudged_chunks": 579,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "serialized_context:4096:query_marginal_050": {
+      "all_facet_coverage": 0.9233716475095786,
+      "answerable_queries": 261,
+      "complete_contexts": 241,
+      "context_fact_recall": 0.9406392694063926,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 266,
+        "item_limit": 1600,
+        "prefix_stopped": 11122,
+        "selected": 2312
+      },
+      "mean_serialized_tokens": 3787.030651340996,
+      "mean_source_content_tokens": 2134.854406130268,
+      "required_facets": 657,
+      "retained_facets": 618,
+      "selected_unjudged_chunks": 1551,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "serialized_context:4096:query_marginal_080": {
+      "all_facet_coverage": 0.9272030651340997,
+      "answerable_queries": 261,
+      "complete_contexts": 242,
+      "context_fact_recall": 0.943683409436834,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 261,
+        "item_limit": 1800,
+        "prefix_stopped": 10907,
+        "selected": 2332
+      },
+      "mean_serialized_tokens": 3792.5478927203067,
+      "mean_source_content_tokens": 2127.1954022988507,
+      "required_facets": 657,
+      "retained_facets": 620,
+      "selected_unjudged_chunks": 1565,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "serialized_context:4096:ranked_prefix": {
+      "all_facet_coverage": 0.9272030651340997,
+      "answerable_queries": 261,
+      "complete_contexts": 242,
+      "context_fact_recall": 0.943683409436834,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 258,
+        "item_limit": 1920,
+        "prefix_stopped": 10786,
+        "selected": 2336
+      },
+      "mean_serialized_tokens": 3784.896551724138,
+      "mean_source_content_tokens": 2117.5862068965516,
+      "required_facets": 657,
+      "retained_facets": 620,
+      "selected_unjudged_chunks": 1567,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:2048:query_marginal_050": {
+      "all_facet_coverage": 0.9118773946360154,
+      "answerable_queries": 261,
+      "complete_contexts": 238,
+      "context_fact_recall": 0.9345509893455098,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 256,
+        "item_limit": 2000,
+        "prefix_stopped": 10966,
+        "selected": 2078
+      },
+      "mean_serialized_tokens": 3304.2758620689656,
+      "mean_source_content_tokens": 1834.5670498084291,
+      "required_facets": 657,
+      "retained_facets": 614,
+      "selected_unjudged_chunks": 1344,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:2048:query_marginal_080": {
+      "all_facet_coverage": 0.9157088122605364,
+      "answerable_queries": 261,
+      "complete_contexts": 239,
+      "context_fact_recall": 0.9375951293759512,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 254,
+        "item_limit": 2080,
+        "prefix_stopped": 10868,
+        "selected": 2098
+      },
+      "mean_serialized_tokens": 3302.44061302682,
+      "mean_source_content_tokens": 1820.7011494252874,
+      "required_facets": 657,
+      "retained_facets": 616,
+      "selected_unjudged_chunks": 1356,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:2048:ranked_prefix": {
+      "all_facet_coverage": 0.9195402298850575,
+      "answerable_queries": 261,
+      "complete_contexts": 240,
+      "context_fact_recall": 0.9375951293759512,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 252,
+        "item_limit": 2160,
+        "prefix_stopped": 10784,
+        "selected": 2104
+      },
+      "mean_serialized_tokens": 3294.727969348659,
+      "mean_source_content_tokens": 1811.1954022988505,
+      "required_facets": 657,
+      "retained_facets": 616,
+      "selected_unjudged_chunks": 1358,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:4096:query_marginal_050": {
+      "all_facet_coverage": 0.9425287356321839,
+      "answerable_queries": 261,
+      "complete_contexts": 246,
+      "context_fact_recall": 0.9512937595129376,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 33,
+        "item_limit": 10920,
+        "prefix_stopped": 1323,
+        "selected": 3024
+      },
+      "mean_serialized_tokens": 5136.701149425287,
+      "mean_source_content_tokens": 2940.927203065134,
+      "required_facets": 657,
+      "retained_facets": 625,
+      "selected_unjudged_chunks": 2169,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:4096:query_marginal_080": {
+      "all_facet_coverage": 0.9425287356321839,
+      "answerable_queries": 261,
+      "complete_contexts": 246,
+      "context_fact_recall": 0.9528158295281582,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 33,
+        "item_limit": 10920,
+        "prefix_stopped": 1324,
+        "selected": 3023
+      },
+      "mean_serialized_tokens": 5110.850574712644,
+      "mean_source_content_tokens": 2916.095785440613,
+      "required_facets": 657,
+      "retained_facets": 626,
+      "selected_unjudged_chunks": 2169,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    },
+    "source_content:4096:ranked_prefix": {
+      "all_facet_coverage": 0.9425287356321839,
+      "answerable_queries": 261,
+      "complete_contexts": 246,
+      "context_fact_recall": 0.9528158295281582,
+      "decision_counts_all_queries": {
+        "budget_exceeded": 32,
+        "item_limit": 10960,
+        "prefix_stopped": 1284,
+        "selected": 3024
+      },
+      "mean_serialized_tokens": 5096.91570881226,
+      "mean_source_content_tokens": 2901.5862068965516,
+      "required_facets": 657,
+      "retained_facets": 626,
+      "selected_unjudged_chunks": 2170,
+      "selection_latency": "NOT_RETAINED_SUMMARY_NAME_COLLISION"
+    }
+  },
+  "budget_units": [
+    "source_content",
+    "serialized_context"
+  ],
+  "budgets": [
+    2048,
+    4096
+  ],
+  "candidate_all_facets": {
+    "10": 246,
+    "50": 255
+  },
+  "candidate_cap": 50,
+  "citation_precision": null,
+  "database_changes": 0,
+  "dataset_digest": "38ad2c628a7a578445998f14d05277d22e0f7ea79ec79839764e2ecd59a7ce9d",
+  "declared_arms": [
+    [
+      "ranked_prefix",
+      null
+    ],
+    [
+      "query_marginal_050",
+      0.5
+    ],
+    [
+      "query_marginal_080",
+      0.8
+    ]
+  ],
+  "frozen_packs_sha256": "2c993995a41c481ad80d565df1bc98930e89fed329ca876254bea3bc4d293968",
+  "holdout_accesses": 0,
+  "input_hashes": {
+    "context_packer": "1efa596c7926cc174d0674aacf60ecaeb357f933e71b7433454cdeccaa725a9b",
+    "exact_declaration": "3cc7d6d37036fa563bbc223b5b93a6094c16d558d55d420394ab37f8e1e023a1",
+    "exact_predictions": "70dee6855eeae7fe6ac929333551141315a44d779c4318194733d00770c373e9",
+    "exact_summary": "74a70105bc30ac19fd86cc1a63b660f046eda17bd779f6db0e08bc03ab0a9602",
+    "local_reranker": "8c554fad3dd7507a37eb1084ccbdea2be7ec604815d66247f2afc4fdbd609106",
+    "marginal_policy": "164e235aebcaf8b30fbf0dfcf385c9ed7c4636715e213a76db9740b523dae609",
+    "marginal_replay": "5e86fd34aa7a8fe12ff1177d72750441f472e909ff11ef93556a775947aac6b6",
+    "open_evidence_review": "e1c5ff1caecadf7beea56c033d643b7c2b2ac8596c00736881ea9847cd3a6f2d",
+    "open_query_revisions": "a1f0c8bf15efdd75d8b804935b94a6fbd01395aaf40e124043abb6903e943065",
+    "original_ingestion": "1c31c301697b60157cdf03be65dd990bf1b457a68cdff143ed1a75b899f7ecc4",
+    "query_analysis": "19728449d0f4d0eb3f5c572a8f3902ecac34ebeeaf1989a0782de1f02b7a2f48",
+    "replay": "ead6ad146a02ad81cbb4fafe90d472fc7e82ac1d3ecb7548d846476f3d2a2dfc",
+    "source_fidelity_audit": "6f34373fae6eb1b819b1530b8b8e5cfca0ff3528fc9aaca3e883e7ad2de3fb7d"
+  },
+  "local_model_calls": 0,
+  "metric_limit": "Lexical query-term novelty is not semantic marginal information or proof of sufficiency.",
+  "no_answer_queries_excluded_from_fact_denominator": 45,
+  "original_summary_sha256": "08d05b78f4505bb8fd35ab6d662efc427f715647471276abcf63dc7bde112590",
+  "paired_comparisons": {
+    "serialized_context:2048:query_marginal_050": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 2,
+          "unchanged": 57
+        },
+        "domain:MATH": {
+          "gained": 2,
+          "lost": 0,
+          "unchanged": 40
+        },
+        "language:en": {
+          "gained": 1,
+          "lost": 2,
+          "unchanged": 84
+        },
+        "language:ru": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        }
+      },
+      "control": "serialized_context:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.01532567049808429,
+          0.026819923371647507
+        ],
+        "mean": 0.0038314176245210726,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 3,
+      "lost": 2,
+      "unchanged": 256
+    },
+    "serialized_context:2048:query_marginal_080": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 2,
+          "lost": 0,
+          "unchanged": 40
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        }
+      },
+      "control": "serialized_context:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          0.0,
+          0.022988505747126436
+        ],
+        "mean": 0.007662835249042145,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 2,
+      "lost": 0,
+      "unchanged": 259
+    },
+    "serialized_context:2048:ranked_prefix": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "serialized_context:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 0,
+      "lost": 0,
+      "unchanged": 261
+    },
+    "serialized_context:4096:query_marginal_050": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 2,
+          "unchanged": 34
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 59
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        }
+      },
+      "control": "serialized_context:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.022988505747126436,
+          0.011494252873563218
+        ],
+        "mean": -0.0038314176245210726,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 1,
+      "lost": 2,
+      "unchanged": 258
+    },
+    "serialized_context:4096:query_marginal_080": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 35
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 59
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "serialized_context:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.011494252873563218,
+          0.011494252873563218
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 1,
+      "lost": 1,
+      "unchanged": 259
+    },
+    "serialized_context:4096:ranked_prefix": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "serialized_context:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 0,
+      "lost": 0,
+      "unchanged": 261
+    },
+    "source_content:2048:query_marginal_050": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 2,
+          "unchanged": 34
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 1,
+          "unchanged": 58
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 1,
+          "lost": 1,
+          "unchanged": 85
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        }
+      },
+      "control": "source_content:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.026819923371647507,
+          0.007662835249042145
+        ],
+        "mean": -0.007662835249042145,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 1,
+      "lost": 3,
+      "unchanged": 257
+    },
+    "source_content:2048:query_marginal_080": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 35
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "source_content:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.011494252873563218,
+          0.0
+        ],
+        "mean": -0.0038314176245210726,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 0,
+      "lost": 1,
+      "unchanged": 260
+    },
+    "source_content:2048:ranked_prefix": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "source_content:2048:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 0,
+      "lost": 0,
+      "unchanged": 261
+    },
+    "source_content:4096:query_marginal_050": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 2,
+          "unchanged": 34
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 56
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 59
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 2,
+          "lost": 0,
+          "unchanged": 85
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        }
+      },
+      "control": "source_content:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.019157088122605363,
+          0.01532567049808429
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 2,
+      "lost": 2,
+      "unchanged": 257
+    },
+    "source_content:4096:query_marginal_080": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 35
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 59
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 1,
+          "lost": 0,
+          "unchanged": 86
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 1,
+          "unchanged": 86
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "source_content:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          -0.011494252873563218,
+          0.011494252873563218
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 1,
+      "lost": 1,
+      "unchanged": 259
+    },
+    "source_content:4096:ranked_prefix": {
+      "cohorts": {
+        "domain:ART": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 24
+        },
+        "domain:AZ": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 36
+        },
+        "domain:CS": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "domain:K8S": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 57
+        },
+        "domain:LIT": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 60
+        },
+        "domain:MATH": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 42
+        },
+        "language:en": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:ru": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        },
+        "language:uk": {
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 87
+        }
+      },
+      "control": "source_content:4096:ranked_prefix",
+      "family_clustered_delta": {
+        "families": 87,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+        "rows": 261,
+        "samples": 2000,
+        "seed": 20261125
+      },
+      "gained": 0,
+      "lost": 0,
+      "unchanged": 261
+    }
+  },
+  "policy_revision": "query-marginal/v1",
+  "production_defaults_changed": false,
+  "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+  "projection_note": "Initial summary metadata masked arms; recovered from unchanged frozen scored packs, no reselection.",
+  "promotion": "OPEN_DIAGNOSTIC_ONLY_HOLDOUT_AND_SEMANTIC_GATES_REQUIRED",
+  "promotion_gates": "Existing quality gates; freeze OPEN winner before one untouched holdout evaluation",
+  "provider_calls": 0,
+  "query_count": 306,
+  "ranking_latency": {
+    "query_marginal_050": {
+      "reorder_ms": {
+        "max": 14.563199998519849,
+        "min": 4.511899998760782,
+        "p50": 7.760700005746912,
+        "p95": 11.650200001895428,
+        "p99": 13.17150000249967,
+        "samples": 306
+      }
+    },
+    "query_marginal_080": {
+      "reorder_ms": {
+        "max": 19.594799996411894,
+        "min": 4.484199998842087,
+        "p50": 7.70580000244081,
+        "p95": 11.40319999831263,
+        "p99": 15.289299997675698,
+        "samples": 306
+      }
+    }
+  },
+  "retained_original_rank_anchor": 1,
+  "runtime_gold_inputs": false,
+  "schema": "query-marginal-open-replay/v1",
+  "scored_packs_sha256": "10eba967245344dbb403b42a0d428934b06a6cc285a82f427458f04f9578671c",
+  "selected_item_cap": 10,
+  "semantic_usefulness_precision": null,
+  "tokenizer": "tiktoken:o200k_base"
+}

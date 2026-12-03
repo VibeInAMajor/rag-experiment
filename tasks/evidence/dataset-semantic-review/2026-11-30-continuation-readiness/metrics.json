@@ -1,0 +1,473 @@
+{
+  "activated_metadata": {
+    "active_catalog_sha256": "5bb5b15c497ea810696f728adc5a6837e1dc63528e14b2bd4853d59bd11175e8",
+    "candidate_registration_sha256": "fb7056192c1ab32c489454219b08de9c52672e2fed5b6f20ffdbee18716d9df5",
+    "canonical_art004_reference_admitted": false,
+    "catalog_activation_sha256": "fb8a5d901f72e2255c619978a66b70728294b0cb3d1c129bb46456c95dc66095",
+    "document_registration_sha256": "34a5d925c180ee1fde0580f5b682849df0419e44c5ab14f26e2d244d1e1f34e6",
+    "effective_physical_limit": 2160,
+    "historical_catalog_v4_sha256": "698cb780b5bcb3da0a09a4278cd82aad1891c3f59e57127b116246ed65e39ae2",
+    "new_native_observations": 0,
+    "original_policy_physical_limit": 2159,
+    "physical_scope_amendment_sha256": "da539130329e2b9dfb8d37e1b772c129f1c56a560467d124e21680e9c9b0eef8",
+    "source_registration_sha256": "4696f483194a83de6733809ca49cb74b130615500efe088bc58ee222e51c88b6"
+  },
+  "actual_html": {
+    "context_comparison_owner_sha256": "7cd1bb98690b22a026731f62f61d26d61c0de691d31514c25e1c6810f8e2977f",
+    "context_source_catalog_sha256": "68a65598993a344709073197a5446414c8c940192705f82d0ea30d4017adc858",
+    "generated_at": "2026-11-30T07:47:44.214003+00:00",
+    "html_file_sha256": "520f4b4a83693903b92a1e718fa17c6521ba3a18d1730cef652abb36b551f693",
+    "queries": 306,
+    "schema_version": 1,
+    "snapshot_file_sha256": "912adb8a06fb93e0949af44567bdadbc3e3fe2128de9911881aaf858828459a5",
+    "snapshot_sha256": "5f175ea272eb2401c6b25a4ee3d5e06959f6c2fe3f492351d03ce91545fc62f6",
+    "verified_report_sha256": "f42a17a793ca51ca6f21f553106fd2f659c59ca305c48b3f7b1bbc5ce4a3fa3a"
+  },
+  "budget": {
+    "authority_amendment": {
+      "added_usd": "10",
+      "amendment_sha256": "50992f555f7d80a789b2452661b926c48ccba03658c574764aa9ce2a602e8c61",
+      "effective_total_usd": "20",
+      "operator_approval_sha256": "cd9a1903afeda7c3aa964e392233f5df6102112c3a47d1658b8701543b33faec",
+      "original_authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+      "prior_effective_total_usd": "10",
+      "prior_ledger_sha256": "7d5d4913eca71c7da323bd9c1f4dc236ee23aae2cc96ecf0076bcb7f09714be1"
+    },
+    "authority_usd": "20",
+    "completed_attempts": 718,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "11.444224",
+    "historical_costs_repriced": false,
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "7.92936826",
+    "known_plus_held_usd": "19.37359226",
+    "physical_requests_or_uncertain": 719,
+    "prior_attempts_and_holds_included": true,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "0.62640774"
+  },
+  "costs_are_provider_invoice": false,
+  "created_at": "2026-11-30T07:47:44.214003+00:00",
+  "current_readiness_checks": {
+    "actual_approved_key_reads": 0,
+    "actual_candidate_budget_stop": "SHARED_BUDGET_BOUNDARY_PENDING_RETAINED",
+    "actual_document_budget_stop": "SHARED_BUDGET_BOUNDARY_PENDING_RETAINED",
+    "actual_native_json_output_views": 1284,
+    "actual_new_operations_descriptors": 0,
+    "actual_source_status": "PENDING_NATIVE_AND_INDEPENDENT_REVIEW",
+    "adjacent_per_call_metric_grids": 4904,
+    "all_question_rows_equal_to_html014": true,
+    "composite_local_verification_git_reads": {
+      "ls_tree_calls": 98,
+      "show_calls": 3038
+    },
+    "current_candidate_local_guard": {
+      "local_git_ls_tree_calls": 112,
+      "local_git_show_calls": 3472,
+      "local_guard_elapsed_seconds": "392.032"
+    },
+    "focused_large_file_and_native_regression_tests_passed": 3,
+    "large_file_integration": {
+      "aggregate_semantic_verdict": "NOT_EVALUATED",
+      "all_original_offsets_hashes_and_suffix_reauthenticated": true,
+      "completed_replay_sends_no_new_requests": true,
+      "partial_execution_then_resume": "PASS",
+      "plan_file_bytes": 1450430,
+      "real_provider_requests": 0,
+      "source_unicode_characters": 1200016,
+      "source_utf8_bytes": 1360016,
+      "windows_and_unique_fake_http_calls": 10
+    },
+    "logical_budgets": [
+      2048,
+      4096,
+      16384
+    ],
+    "logical_contexts_preserved": 918,
+    "postactivation_source_control_tests_passed": 1,
+    "production_latency_or_throughput_benchmark": "NOT_ESTABLISHED",
+    "question_rows_preserved": 306,
+    "unchanged_document_and_source_gate_reuse": {
+      "proof_sha256": "b969d5bf74ce8f8e9b5ce562cb2c9a65ee25e8c67b3a12a8dd59058ddc200896",
+      "same_document_and_source_primary_producers": true,
+      "same_document_and_source_registration_pins": true
+    }
+  },
+  "evidence_canonical_sha256": {
+    "actual_budget_boundary": "b969d5bf74ce8f8e9b5ce562cb2c9a65ee25e8c67b3a12a8dd59058ddc200896",
+    "actual_question_first_html": "ed1f2c7aec3bfe7fc7b4d1bf001183a75f0329aa7d5a86d0e890b3c02e6d6e0b",
+    "candidate_continuation_controls": "6296aa35d4a90b1b17e562f6a8c50e996d0c02fde1ac7230c613317d0a44e3c2",
+    "current_candidate_budget_boundary": "0a32b5c3db8e4ad6c31518fe7dab5739f80eb88414a864bf1f16f3844be83970",
+    "progressive_limits_and_large_file": "ba5288d80b5ff44b30e959a521c61731588c44b0131affc343e741d77be7ed3d",
+    "scope_and_successor_controls": "7ba868308e35c93fa9d0565343c9c9a7cd0c34f4157c64678df14dd595d1e3b6",
+    "source_epoch_consumer_correction": "1e3e7933db09bf387c9ad988b406397af08a9ba5e68633291fa88326984df0a8"
+  },
+  "full_open_audit_complete": false,
+  "historical_native_failures_and_unknown_holds_preserved": true,
+  "ledger_sha256": "d2f275376be8b983febe791ea25ce4b1b96af4559de87d4968d7e79f214554d0",
+  "limits": {
+    "automatic_provider_retries": 0,
+    "complete_document_semantic_verdict": "NOT_EVALUATED",
+    "deadline_seconds": 90,
+    "full_input_conservative_units": 196608,
+    "generated_tokens": 32000,
+    "independent_reference_review": "PENDING",
+    "per_quote_and_excerpt_unicode_characters": 32768,
+    "progressive_exact_source_windows_and_checkpoints": true,
+    "real_provider_document_end_to_end": "NOT_EXECUTED",
+    "response_bytes": 1048576,
+    "stdin_utf8_bytes": 262144,
+    "whole_file_small_fixed_cap": false,
+    "workbench_text_upload_limit_bytes_unchanged": 1048576,
+    "working_target_is_whole_file_cap": false,
+    "working_target_tokens": 32768
+  },
+  "new_monetary_allowance_usd": "0",
+  "physical_attempts": 719,
+  "prior_quality_aggregate_sha256": "012c500b3ae1527c3294b92f15eb0ac295ff824ac389821a73f014d35fb26d9a",
+  "production_qualification": "NOT_ESTABLISHED",
+  "provider_requests_by_this_readiness_phase": 0,
+  "quality_check_limits": {
+    "browser_visual_check": "NOT_PERFORMED",
+    "full_haystack_and_frontend_suites_this_phase": "NOT_RUN",
+    "full_ruff_result": "NOT_CLEAN_NOT_SUPPRESSED",
+    "scoped_correctness_import_and_format_checks": "PASS"
+  },
+  "remaining_workload": {
+    "admitted_unattempted_requests": 1414,
+    "finite_candidate_observations": 8,
+    "full_next_request_reserve_usd": "0.892672",
+    "future_art004_requests": 18,
+    "new_document_observations": 1,
+    "total_new_physical_requests": 1441
+  },
+  "same_financial_cut_quality_and_cache": {
+    "cache_observations": {
+      "cache_write_premiums_included": true,
+      "current_045_by_mode": {
+        "judge_context": {
+          "cost_observed_calls": 46,
+          "cost_unknown_calls": 8,
+          "eligible_calls": 54,
+          "eligible_read_hit_calls": 3,
+          "eligible_read_hit_rate": 0.06521739130434782,
+          "eligible_read_observed_calls": 46,
+          "eligible_read_share": 0.016538504080523615,
+          "estimated_cost_usd": "1.24084939",
+          "estimated_net_savings_usd": "0.00101541",
+          "estimated_without_cache_usd_same_observed_calls": "1.2418648",
+          "invocation_elapsed_ms": {
+            "observed_calls": 54,
+            "p50": 25080,
+            "p95": 90007
+          },
+          "physical_calls": 54,
+          "savings_observed_calls": 46,
+          "savings_unknown_calls": 8,
+          "tokens": {
+            "cached_input_tokens": {
+              "observed_calls": 46,
+              "tokens": 3439,
+              "total_calls": 54
+            },
+            "cached_write_input_tokens": {
+              "observed_calls": 46,
+              "tokens": 11222,
+              "total_calls": 54
+            },
+            "input_tokens": {
+              "observed_calls": 46,
+              "tokens": 207939,
+              "total_calls": 54
+            },
+            "ordinary_input_tokens": {
+              "observed_calls": 46,
+              "tokens": 193278,
+              "total_calls": 54
+            },
+            "output_tokens": {
+              "observed_calls": 46,
+              "tokens": 71309,
+              "total_calls": 54
+            },
+            "reasoning_tokens": {
+              "observed_calls": 46,
+              "tokens": 9843,
+              "total_calls": 54
+            }
+          }
+        },
+        "judge_evidence": {
+          "cost_observed_calls": 74,
+          "cost_unknown_calls": 0,
+          "eligible_calls": 74,
+          "eligible_read_hit_calls": 68,
+          "eligible_read_hit_rate": 0.918918918918919,
+          "eligible_read_observed_calls": 74,
+          "eligible_read_share": 0.6962424483834562,
+          "estimated_cost_usd": "0.40323305",
+          "estimated_net_savings_usd": "0.17127275",
+          "estimated_without_cache_usd_same_observed_calls": "0.5745058",
+          "invocation_elapsed_ms": {
+            "observed_calls": 74,
+            "p50": 7836,
+            "p95": 13024
+          },
+          "physical_calls": 74,
+          "savings_observed_calls": 74,
+          "savings_unknown_calls": 0,
+          "tokens": {
+            "cached_input_tokens": {
+              "observed_calls": 74,
+              "tokens": 83900,
+              "total_calls": 74
+            },
+            "cached_write_input_tokens": {
+              "observed_calls": 74,
+              "tokens": 7415,
+              "total_calls": 74
+            },
+            "input_tokens": {
+              "observed_calls": 74,
+              "tokens": 120504,
+              "total_calls": 74
+            },
+            "ordinary_input_tokens": {
+              "observed_calls": 74,
+              "tokens": 29189,
+              "total_calls": 74
+            },
+            "output_tokens": {
+              "observed_calls": 74,
+              "tokens": 28127,
+              "total_calls": 74
+            },
+            "reasoning_tokens": {
+              "observed_calls": 74,
+              "tokens": 10025,
+              "total_calls": 74
+            }
+          }
+        }
+      },
+      "current_045_cache_v3": {
+        "cost_observed_calls": 120,
+        "cost_unknown_calls": 8,
+        "eligible_calls": 128,
+        "eligible_read_hit_calls": 71,
+        "eligible_read_hit_rate": 0.5916666666666667,
+        "eligible_read_observed_calls": 120,
+        "eligible_read_share": 0.26591828719138483,
+        "estimated_cost_usd": "1.64408244",
+        "estimated_net_savings_usd": "0.17228816",
+        "estimated_without_cache_usd_same_observed_calls": "1.8163706",
+        "invocation_elapsed_ms": {
+          "observed_calls": 128,
+          "p50": 10892,
+          "p95": 89998
+        },
+        "physical_calls": 128,
+        "savings_observed_calls": 120,
+        "savings_unknown_calls": 8,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 120,
+            "tokens": 87339,
+            "total_calls": 128
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 120,
+            "tokens": 18637,
+            "total_calls": 128
+          },
+          "input_tokens": {
+            "observed_calls": 120,
+            "tokens": 328443,
+            "total_calls": 128
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 120,
+            "tokens": 222467,
+            "total_calls": 128
+          },
+          "output_tokens": {
+            "observed_calls": 120,
+            "tokens": 99436,
+            "total_calls": 128
+          },
+          "reasoning_tokens": {
+            "observed_calls": 120,
+            "tokens": 19868,
+            "total_calls": 128
+          }
+        }
+      },
+      "dataset_all_producers": {
+        "cost_observed_calls": 689,
+        "cost_unknown_calls": 16,
+        "eligible_calls": 297,
+        "eligible_read_hit_calls": 189,
+        "eligible_read_hit_rate": 0.6654929577464789,
+        "eligible_read_observed_calls": 284,
+        "eligible_read_share": 0.3406812874286111,
+        "estimated_cost_usd": "7.65876606",
+        "estimated_net_savings_usd": "0.46718474",
+        "estimated_without_cache_usd_same_observed_calls": "8.1259508",
+        "invocation_elapsed_ms": {
+          "observed_calls": 704,
+          "p50": 10838,
+          "p95": 31707
+        },
+        "physical_calls": 705,
+        "savings_observed_calls": 689,
+        "savings_unknown_calls": 16,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 689,
+            "tokens": 235746,
+            "total_calls": 705
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 689,
+            "tokens": 46408,
+            "total_calls": 705
+          },
+          "input_tokens": {
+            "observed_calls": 689,
+            "tokens": 1271544,
+            "total_calls": 705
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 689,
+            "tokens": 989390,
+            "total_calls": 705
+          },
+          "output_tokens": {
+            "observed_calls": 689,
+            "tokens": 484414,
+            "total_calls": 705
+          },
+          "reasoning_tokens": {
+            "observed_calls": 689,
+            "tokens": 87964,
+            "total_calls": 705
+          }
+        }
+      },
+      "latency_causality": "NOT_ESTABLISHED",
+      "unknown_costs_replaced_with_zero": false
+    },
+    "context_logical_states_by_budget": {
+      "16384": {
+        "judged": 48,
+        "missing": 247,
+        "operational_error": 11
+      },
+      "2048": {
+        "judged": 53,
+        "missing": 247,
+        "operational_error": 6
+      },
+      "4096": {
+        "judged": 48,
+        "missing": 247,
+        "operational_error": 11
+      }
+    },
+    "context_source_comparison": {
+      "canonical_logical_contexts_total": 918,
+      "constraint_semantics": "NOT_EVALUATED",
+      "exhaustive_span_token_partition": "NOT_EVALUATED",
+      "explicit_finite_source_supersessions": 5,
+      "explicit_finite_vocabulary_normalizations": 32,
+      "logical_contexts": 909,
+      "logical_contexts_without_registered_expectation": 9,
+      "logical_states": {
+        "CONFIRMED": 144,
+        "DISPUTED": 5,
+        "OPERATIONAL_ERROR": 28,
+        "UNOBSERVED": 732,
+        "UNRESOLVED_UNKNOWN_EXPECTATION": 0
+      },
+      "native_admission_grades_references_unchanged": true,
+      "physical_states": {
+        "CONFIRMED": 93,
+        "DISPUTED": 5,
+        "OPERATIONAL_ERROR": 17,
+        "UNOBSERVED": 469,
+        "UNRESOLVED_UNKNOWN_EXPECTATION": 0
+      },
+      "registered_artifacts": 20,
+      "scope": "Only the explicitly registered frozen source controls; exact request bodies deduplicated, all canonical logical budget aliases retained. Unknown expectations remain unresolved and in the full denominators.",
+      "unique_physical_requests": 584
+    },
+    "full_open_point_metrics": "NOT_EVALUABLE_INCOMPLETE_SOURCE_AND_JUDGMENT_COVERAGE",
+    "independent_candidate_source_review": {
+      "missing_review_is_not_automatic_model_unknown": true,
+      "pool_occurrences": 1241,
+      "reviewed_occurrences": 276,
+      "statuses": {
+        "CONFIRMED": 253,
+        "DISPUTED": 23
+      },
+      "validated_model_judgments_without_independent_review": 0
+    },
+    "master_scope": {
+      "contexts": 918,
+      "families": 102,
+      "pool_occurrences": 1241,
+      "queries": 306,
+      "top10_positions": 3060
+    },
+    "pool_dispositions": {
+      "blocked": 23,
+      "judged": 253,
+      "missing": 957,
+      "operational_error": 8
+    },
+    "source_adjudications": {
+      "actions": {
+        "confirm_model_grade": 6,
+        "present_source_disagreement": 21,
+        "present_source_fact_disagreement": 2
+      },
+      "authorized_adjudications": 29,
+      "known_source_ground_truths": 29,
+      "model_grade_substitutions": 0,
+      "model_ranking_disagreement_policy": "QUARANTINE_MODEL_LABEL_KEEP_KNOWN_SOURCE_GRADE_SEPARATE",
+      "model_source_disagreements": 21,
+      "model_source_fact_disagreements": 2,
+      "source_adjudicated_ranking": "NOT_EVALUATED_SEPARATE_SCORE_LAYER"
+    },
+    "source_references": {
+      "admitted_families": 101,
+      "admitted_variants": 303,
+      "states": {
+        "uncertain_physical_attempt": 1,
+        "validated_result": 305
+      }
+    }
+  },
+  "schema_version": 1,
+  "source_epoch_consumer_correction": {
+    "canonical_candidate_history_independent_of_unrelated_art004_foundation": "PASS",
+    "exact_published_source_and_document_binding": "PASS",
+    "global_source_foundation_default_remains_strict": true,
+    "legacy_default_and_bootstrap_reentry_reproduced_before_fix": true,
+    "producer_versions": {
+      "candidate": {
+        "new_sha256": "6711cd0eb82f6b8ff3fc3a04dccd2371bcdbb63e6cbc4e20075a7e166f94c657",
+        "old_archive": "contract-audits/source-publication-candidate-before-isolation-001.py",
+        "old_sha256": "57b5ed38efd1862f9ec8c50cc99a2639a700ddfa943cf126a5d140468258b883"
+      },
+      "report": {
+        "new_sha256": "a038b39e3e02e6fc7184694f903a31cff55f1b7d730e67e51fa4acde1645e02c",
+        "old_archive": "contract-audits/source-publication-consumer-report-before-v2-001.py",
+        "old_sha256": "c44551c17575decf0c535f126799ef9e486ce216eefccefa90b99bd7e1e9fb5b"
+      }
+    },
+    "real_provider_source_epoch_qualified": false,
+    "scoped_controls_passed": 179
+  },
+  "status": "BLOCKED_AT_SHARED_BUDGET_BOUNDARY"
+}

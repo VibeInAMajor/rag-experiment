@@ -1,0 +1,29 @@
+{
+  "all_recounted_values_and_bounds_unchanged": true,
+  "all_source_counter_counts_match": true,
+  "historical_files_modified": false,
+  "inventory_sha256": "9cc615262543d0f5dff9740eaa2143747fe479cdc61d661033657ddaa963ff9d",
+  "measurement_source_sha256": "03feabfec27587c8cbb2597c30c49937534d8ba0168867ee87ed90d2a1304f7c",
+  "metric_file_sha256": "4659831df306ccdda8136d8550a4d22e49fd60e6186665ed3cbb31506030a8c5",
+  "only_changed_summary_field": "measurement_source_sha256",
+  "original_independent_proof_sha256": "0338ef66ea19849ecb3d680c0a8c6059e160fece1d3cdca45edaa5d52b00180e",
+  "original_metric_file_sha256": "b0914b89da58e84646694e2097292c38f5e15f159d123e93da661bfb9334ece3",
+  "provider_calls": 0,
+  "schema_version": 2,
+  "semantic_annotations_reinterpreted": false,
+  "source_tokens": 73617,
+  "span_annotations": 339,
+  "status": "INDEPENDENT_BYTE_MASK_RECOUNT_MATCHES",
+  "strict_shares_remain_unknown": true,
+  "token_counts": {
+    "boundary": 284,
+    "conflicting": 0,
+    "contradictory": 0,
+    "irrelevant": 4254,
+    "redundant": 2264,
+    "unannotated": 63262,
+    "useful": 3553
+  },
+  "unique_validated_contexts": 32,
+  "unknown_tokens": 63546
+}

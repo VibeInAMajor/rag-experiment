@@ -14,6 +14,7 @@ from uuid import uuid4
 
 from apps.workbench.agents.journal import AgentJournal, AgentOperationsFailure, SelectionFile
 from apps.workbench.contracts.schemas import (
+    AgentCacheSavings,
     AgentCall,
     AgentCoverage,
     AgentDefinition,
@@ -159,12 +160,17 @@ def _amount(values: list[str | None], *, complete: bool = False) -> str | None:
     return format(total, "f") if total.adjusted() < 18 else None
 
 
-def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
-    call = event.call
-    if call is None or event.kind != "call_completed":
-        return event
-    match = call.actual_model in {run.model, None}
-    chargeable = call.requests == 1 and call.actual_model == run.model
+def _consistent_savings(*, cost: str | None, without_cache: str | None, savings: str | None) -> bool:
+    if cost is None or without_cache is None or savings is None:
+        return False
+    with localcontext() as context:
+        context.prec = 48
+        return Decimal(without_cache) - Decimal(cost) == Decimal(savings)
+
+
+def normalize_call_evidence(call: AgentCall, *, requested_model: str, pricing_version: str | None = None) -> AgentCall:
+    """Normalize recorded usage and supplementary accounting without calculating another price."""
+    chargeable = call.requests == 1 and call.actual_model == requested_model
     usage = _valid_usage(call.usage) if call.requests == 1 else None
     cost_kind = call.estimated_cost_kind
     if cost_kind == "exact_categories" and (
@@ -174,6 +180,16 @@ def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
     ):
         chargeable = False
     accounting = call.accounting if chargeable else None
+    rejection = None
+    if call.accounting is not None and not chargeable:
+        rejection = "model_mismatch" if call.actual_model != requested_model else "incomplete_usage"
+    if (
+        accounting is not None
+        and accounting.savings_basis == "not_measurable"
+        and accounting.estimated_net_savings_usd is not None
+    ):
+        accounting = None
+        rejection = "unmeasurable_savings"
     if (
         accounting is not None
         and accounting.savings_basis == "exact_categories"
@@ -192,17 +208,48 @@ def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
             )
             or cost_kind != "exact_categories"
             or accounting.unknown_reason is not None
+            or not _consistent_savings(
+                cost=call.estimated_cost_usd,
+                without_cache=accounting.estimated_without_cache_usd,
+                savings=accounting.estimated_net_savings_usd,
+            )
+            or pricing_version is not None
+            and accounting.pricing_version != pricing_version
         )
     ):
+        rejection = (
+            "tariff_mismatch"
+            if pricing_version is not None and accounting.pricing_version != pricing_version
+            else "inconsistent_savings"
+        )
         accounting = None
-    safe = call.model_copy(
+    return call.model_copy(
         update={
             "usage": usage,
             "estimated_cost_usd": call.estimated_cost_usd if chargeable else None,
             "estimated_cost_kind": cost_kind if chargeable and call.estimated_cost_usd is not None else None,
             "accounting": accounting,
+            "accounting_rejection": rejection,
         }
     )
+
+
+def _call_evidence(event: AgentEvent, run: AgentRunIdentity) -> AgentEvent:
+    call = event.call
+    if call is None or event.kind != "call_completed":
+        return event
+    safe = normalize_call_evidence(
+        call, requested_model=run.model, pricing_version=run.tariff.version if run.tariff is not None else None
+    )
+    # The 0.4.3 caller briefly omitted its v3 field; preserve explicit observations and older defaults.
+    if (
+        call.cache is not None
+        and "policy_revision" not in call.cache.model_fields_set
+        and run.agent_id == "semantic-judge"
+        and run.runtime_revision == "0.4.3"
+    ):
+        safe = safe.model_copy(update={"cache": call.cache.model_copy(update={"policy_revision": "explicit-30m/v3"})})
+    match = call.actual_model in {run.model, None}
     return event.model_copy(update={"call": safe, "reason": event.reason or (None if match else "MODEL_MISMATCH")})
 
 
@@ -332,6 +379,27 @@ def _cache_metrics(calls: list[AgentCall]) -> tuple[int, int, float | None, floa
     return observed, hits, hit_share, read_share, len(paired)
 
 
+def _run_cache_savings(calls: list[AgentCall]) -> AgentCacheSavings:
+    observations = [
+        call.accounting
+        for call in calls
+        if call.accounting is not None and call.accounting.savings_basis == "exact_categories"
+    ]
+    without_cache = _amount([item.estimated_without_cache_usd for item in observations])
+    net_savings = _amount([item.estimated_net_savings_usd for item in observations])
+    unavailable = bool(observations) and (without_cache is None or net_savings is None)
+    return AgentCacheSavings(
+        estimated_without_cache_usd=None if unavailable else without_cache,
+        estimated_net_savings_usd=None if unavailable else net_savings,
+        coverage=AgentCoverage(known_calls=len(observations), total_calls=len(calls)),
+        unavailable_reason="aggregate_limit"
+        if unavailable
+        else "missing_observations"
+        if calls and not observations
+        else None,
+    )
+
+
 def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
     first, last = events[0], events[-1]
     calls = [event.call for event in state.terminal_calls.values() if event.call is not None]
@@ -386,6 +454,7 @@ def _snapshot(state: _RunState, events: tuple[AgentEvent, ...]) -> AgentRunItem:
         estimated_cost_usd=_amount(costs),
         cost_coverage=AgentCoverage(known_calls=sum(cost is not None for cost in costs), total_calls=len(physical)),
         pending_reserve_usd=_amount([call.reserve_usd for call in pending], complete=True),
+        cache_savings=_run_cache_savings(physical),
     )
 
 

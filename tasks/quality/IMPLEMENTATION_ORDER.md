@@ -1,12 +1,16 @@
 # Retrieval and answer quality — implementation order
 
 **Created:** 2026-11-24  
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 
 **Status:** Active local quality roadmap. The current-stack diagnostic measured `NO_GO`. The calibrated MAF 0.3.1 judge completed the DATASET-002 full-input pilot. The full OPEN audit remains pending. [Pilot report](../evidence/dataset-semantic-pilot-full-2026-11-28/report.md)
 **Source inspected:** d6cba6580e308fbb37266b779dce5b6880309a44
 
 ## Decision
+
+**Current engineering handoff (2026-11-29):** the [implementation/evidence matrix](../evidence/semantic-review-improvements-2026-11-29/report.md) records real cache reuse, authenticated zero-call replay, frozen continuation, protected rejected-output replay and actual collector readback for agent/search/query/context/fusion stages. Seventy matched development arms cover packing, diversity, marginal ranking, native lexical/fusion, indexed neighbors and compact citation serialization. Compact wire improves serialized-budget coverage; other alternatives remain inactive NO-GO results. The existing local-v2 R2/ANSWER delivery has been independently authenticated, correcting the earlier missing-path finding. Complete the actual R2 run and source/context-separated generated-answer validation before any quality promotion; full corrected OPEN audit eligibility remains separate from a small useful continuation cohort.
+
+**Current execution audit (2026-11-29):** runtime 0.4.3/cache v3, result-cache replay admission, avoided-invocation accounting, collapsed cache/composition/quota diagnostics and exact signed cache-savings coverage are implemented. The existing useful audit retains its aggregate USD 20 ledger and unresolved reserves; prospective runtime continuations are explicitly frozen, never substituted for old producers. Independent reviews corrected missing-tokenizer diagnostics, aggregate overflow and source-interval containment. EVIDENCE-002's 18 matched OPEN arms produced no complete-context improvement; keep the ranked-prefix control and unqualified holdout/semantic/answer gates. Local Langfuse readback matched 1,169 observations and 152 physical generations with canonical accounting and no raw input/output. These completed engineering checks do not complete the corrected full OPEN audit or activate a retrieval policy.
 
 The immediate project goal is finding correct, sufficient, authorized evidence on small representative documents, not accelerating inaccurate retrieval or supporting large files. [DENSE-001](../../tasks/completed/TASK-RAG-DENSE-001-live-dense-retrieval-and-exact-cosine-baseline.md) is complete for the local exact baseline. [actual Dense evidence](../../tasks/evidence/dense-2026-11-24/report.md): 102 active vectors, 52 queries (46 answerable and six no-answer), two relevant labels per answerable case; primary@1 31/46 (0.673913), primary@5 44/46 (0.956522), Recall@5 86/92 (0.934783), MRR@10 0.942029, nDCG@5 0.845519 (preserved embedding evidence); all six no-answer cases return neighbors. Exact SQL/HTTP agreement is demonstrated, independent production relevance is not. No independently reviewed relevance gate has passed. Current stack uses local TEI/Qwen3-Embedding-4B (2560 dims), PostgreSQL/pgvector exact and native FTS. No change to current 10k/50 MiB limits, large upload path, production tenant scope or model provider.
 

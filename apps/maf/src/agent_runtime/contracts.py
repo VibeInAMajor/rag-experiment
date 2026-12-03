@@ -8,7 +8,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, field_validator, model_validator
 
-MAX_REQUEST_BYTES = 32_768
+MAX_REQUEST_BYTES = 262_144
 
 type InvocationId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
 type TokenCount = Annotated[int, Field(ge=0, le=2**53 - 1)]
@@ -157,7 +157,7 @@ class QuotaObservation(_TelemetryContract):
 class CacheObservation(_TelemetryContract):
     """Observed cache layout and eligibility, without raw routing identities or cached data."""
 
-    policy_revision: Literal["explicit-30m/v2"] = "explicit-30m/v2"
+    policy_revision: Literal["explicit-30m/v2", "explicit-30m/v3"] = "explicit-30m/v3"
     policy_fingerprint: Digest
     requested_layout: CacheLayout = "auto"
     layout_revision: Literal["no-breakpoint/v1", "static-developer/v1", "scoped-reference/v1"]

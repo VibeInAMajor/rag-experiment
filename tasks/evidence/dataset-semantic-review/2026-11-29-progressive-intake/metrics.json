@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "IN_PROGRESS_PRODUCTION_QUALITY_NOT_ESTABLISHED",
+  "scope": "Progressive intake, first-eight runtime-0.4.5 observations and a completed selected-source integration checkpoint; not current full-run totals",
+  "full_open_denominators": {"families": 102, "questions": 306, "unique_pool_occurrences": 1241, "original_contexts": 612, "additional_16384_contexts": 306},
+  "source_foundation": {"native_attempts": 306, "valid_native_results": 305, "historical_unknown_outcomes": 1, "source_admitted_families": 101, "source_admitted_variants": 303},
+  "progressive_intake": {"originals": 31, "unicode_characters": 767893, "utf8_bytes": 789122, "windows": 7, "native_zero_egress_receipts": 8, "all_original_characters_covered": true, "paid_provider_requests": 0, "complete_document_semantic_verdict": "NOT_EVALUATED"},
+  "runtime_limits": {"runtime_revision": "0.4.5", "source_and_quote_characters": 32768, "working_window_token_target": 32768, "request_utf8_bytes": 262144, "conservative_input_admission_units": 196608, "output_tokens": 32000, "response_bytes": 1048576, "provider_timeout_seconds": 90, "sdk_retries": 0},
+  "first_eight_045_calls": {"physical_requests": 8, "valid_results": 7, "timeouts": 1, "known_estimated_cost_usd": "0.1629100", "unknown_cost_calls": 1, "unknown_cost_held_usd": "0.892672", "cache_usage_known_calls": 7, "cache_hits": 0, "known_net_cache_savings_usd": "0", "unknown_cache_savings_calls": 1, "local_prefix_estimate_min_tokens": 1108, "local_prefix_estimate_max_tokens": 1168, "identical_prefix_pairs": 4, "provider_effective_prefix_tokens": null, "eligibility_basis": "LOCAL_ESTIMATE_NOT_PROVIDER_THRESHOLD_MEASUREMENT"},
+  "selected_source_integration": {"reviewed_candidates": 202, "confirmed": 192, "disputed": 10, "source_adjudications": 11, "confirm_model_grade": 6, "present_source_disagreement": 5, "model_grade_substitutions": 0, "source_adjudicated_ranking": "NOT_EVALUATED_SEPARATE_SCORE_LAYER"},
+  "second_source_reread": {"diagnostic_candidates": 9, "source_grade_zero": 4, "source_grade_one": 5, "confirmed_raw_model_grades": 5, "retained_model_source_disagreements": 4, "random_accuracy_sample": false},
+  "aggregate_budget_authority_usd": "20",
+  "external_operational_recoveries": {"observed_physical_attempts": 2, "baseline_case_substitutions": 0, "status": "SEPARATE_ACCOUNTING_REGISTRATION_IN_PROGRESS"},
+  "evidence_canonical_sha256": {
+    "complete_original_intake": "5c62c50ece5ffec9d0df584c2b16d40d003c76cda75f3d87a20438661c50e052",
+    "first_045_native_verification": "98ba6b73fac345a225b5cfb8dc1e0207b7a1f6f6ce8888acc461edb832eac54e",
+    "first_eight_045_observations": "a038559a0b8229d2114891dbd95c5c920212da308b36daecc5b45419b4b05233",
+    "bounded_cache_diagnostic": "bf1f3398a4b278d7c3deed8f1315ed7867cb98026af2b4571952290669a70a7e",
+    "independent_nine_source_reread": "5af5e8dd97a544b80985f50b9e73cd51e067ffc9d378a4a370f997158233223f",
+    "nine_source_adjudication_approval": "43a5c7faaa28e3f0e5635bcc6741fa2363879c8f88b0792a70b6ef5dede6b78b",
+    "selected_source_integration": "d44ca2ff6327e1a8007c9d5f63c3ab95c8d403630d2f493eb918e2ffa74c77df",
+    "continuation_registry_v2": "745b7b9e15ab7a6c9b425149c04f574e11a70b27ed543a67c943ca4e796f9567"
+  }
+}

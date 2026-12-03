@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "trace_id": "49a3a70fd7fc428f8d302f9403f3ea71",
+  "expected_observations": 102,
+  "remote_observations": 102,
+  "missing_observations": 0,
+  "unexpected_observations": 0,
+  "duplicate_ids": 0,
+  "metadata_mismatches": {},
+  "physical_requests": null,
+  "remote_generations": 0,
+  "raw_input_output_count": 0,
+  "known_estimated_cost_usd": null,
+  "provider_calls_initiated": 0,
+  "collector_writes": 0,
+  "historical_cursor_reset": false,
+  "operation": "controlled-open-capture-replay",
+  "stage_counts": {
+    "candidate_fusion": 47,
+    "context_selection": 51,
+    "query_analysis": 4
+  },
+  "decision_counts": {
+    "fusion_candidate": 46,
+    "candidate_fusion": 1,
+    "context_candidate": 50,
+    "query_facet": 3,
+    "context_selection": 1,
+    "query_analysis": 1
+  },
+  "native_signal_rows": 50,
+  "measured_serialized_trials": 7,
+  "unmeasured_serialized_trials": 43,
+  "selected_wire_matches_frozen": true,
+  "fusion_matches_existing_owner": true,
+  "local_model_calls": 0,
+  "database_calls": 0,
+  "heldout_accesses": 0,
+  "status": "PASS"
+}

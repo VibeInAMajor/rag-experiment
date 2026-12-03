@@ -1,0 +1,164 @@
+{
+  "credential_read": false,
+  "current_owner_source_file_sha256": "dc52bc7301cd3667ced1348c738d6e20dce4c78ea9e43e830d35279993f505c6",
+  "existing_source_decision_provenance": [
+    {
+      "authorized_source_decision": {
+        "action": "present_source_disagreement",
+        "adjudication_sha256": "05610e1d8fefb38049fa8ff196cc4b7cba31b4b5a839ce1142ef5c69cdd8aa3f",
+        "approval_sha256": "43a5c7faaa28e3f0e5635bcc6741fa2363879c8f88b0792a70b6ef5dede6b78b",
+        "raw_model_category": "topically_related",
+        "raw_model_grade": 0,
+        "source_adjudicated_category": "supporting",
+        "source_adjudicated_grade": 1,
+        "source_ground_truth_known": true,
+        "supersedes_review_sha256": "c0499d5026f2004126f7beb8dab2651e5e6debdf99add8fd0b430e98dfc5ee06"
+      },
+      "occurrence_id": "a8454ee8cd25c44f7e50",
+      "request_sha256": "12f49ad9ba0c6a44d0960158ce6f9fda6e87ace33fb244178634e6acf39dd9cd",
+      "result_sha256": "a011cf67a19d9d16711156b58cc1f2059b890dd4a69545941fb836919427deef",
+      "review_sha256": "ee5bce560ce2008032233df75eb474bda4ba183b3cd255a7f7493199b63bcda3"
+    },
+    {
+      "authorized_source_decision": {
+        "action": "present_source_disagreement",
+        "adjudication_sha256": "7f9571cadf6b7989461ba14ca08e3f28e8f91baed3d2bbef67b710ffa61fb417",
+        "approval_sha256": "43a5c7faaa28e3f0e5635bcc6741fa2363879c8f88b0792a70b6ef5dede6b78b",
+        "raw_model_category": "topically_related",
+        "raw_model_grade": 0,
+        "source_adjudicated_category": "partial",
+        "source_adjudicated_grade": 1,
+        "source_ground_truth_known": true,
+        "supersedes_review_sha256": "df41cce25ffd5ea332f03ad470973388288a14c4147016d9f60c97717f87b8c8"
+      },
+      "occurrence_id": "a971c9b719be1fc8ecae",
+      "request_sha256": "60fc77861eaccb2636e424df95411bf9f86f3070e68ff05f595d791109159a3f",
+      "result_sha256": "4fac0ad9a75ae4dc4ee44c37202c2dee897cdbcec1fc4cd5afe89d8f77fb21e9",
+      "review_sha256": "38cffc3c599d00f6f2366e79a536dea28e836d00aa9bcadbe8d054559134de34"
+    },
+    {
+      "authorized_source_decision": {
+        "action": "present_source_disagreement",
+        "adjudication_sha256": "5776ab247adae5c685deb22a8b1ccbb335c2beb3cef0f87dbc6b5012778bea35",
+        "approval_sha256": "43a5c7faaa28e3f0e5635bcc6741fa2363879c8f88b0792a70b6ef5dede6b78b",
+        "raw_model_category": "topically_related",
+        "raw_model_grade": 0,
+        "source_adjudicated_category": "supporting",
+        "source_adjudicated_grade": 1,
+        "source_ground_truth_known": true,
+        "supersedes_review_sha256": "c49cf9394de449acd6abf4767fd7450e22184b17e42369e754d2765112875f9a"
+      },
+      "occurrence_id": "cd762af0b5db55a5126a",
+      "request_sha256": "2ae275d24e3c7b38c53e951409d9a2b453d77934b127b17b81a186b9ba35df9d",
+      "result_sha256": "20549212cd83471d6a760c8ab31e6d696aeb87a63b4cbe9b08a67bb6fe845ae4",
+      "review_sha256": "1f465aa1289e4455d163a4eb61b419761c54bf1d2c7817e0b0ab09d4b308f804"
+    },
+    {
+      "authorized_source_decision": {
+        "action": "present_source_disagreement",
+        "adjudication_sha256": "1bef017db9aa90a36c15067d4832ed2092c769abf67b91a342bf60faa43d7267",
+        "approval_sha256": "43a5c7faaa28e3f0e5635bcc6741fa2363879c8f88b0792a70b6ef5dede6b78b",
+        "raw_model_category": "topically_related",
+        "raw_model_grade": 0,
+        "source_adjudicated_category": "supporting",
+        "source_adjudicated_grade": 1,
+        "source_ground_truth_known": true,
+        "supersedes_review_sha256": "f8816b185a2ebd9f3d223cde14362031bee25a9c4bd41f2a98026df2d928aee0"
+      },
+      "occurrence_id": "d2ac228a1ff77a4bbd9a",
+      "request_sha256": "6c18be8b4a575bfe705e87dadb9cb3ae9229b430e40ee9a890630cad93506e68",
+      "result_sha256": "f7645b75a9367005df35bc7f8d72c5ac0d682d6641ea751fcced7e7c2a35d80b",
+      "review_sha256": "51ab3fa8506ede0572a95eeeea98660578897351f32ebe5fa9d39e10d1542749"
+    }
+  ],
+  "families": [
+    "EXT-ART-001",
+    "EXT-AZ-003",
+    "EXT-CS-002",
+    "EXT-K8S-003",
+    "EXT-LIT-002",
+    "EXT-MATH-002"
+  ],
+  "formatter_cache_failure_recovered_with_no_cache": true,
+  "frozen_target_plan_sha256": "2a56b4144a080b3876bd1aadcaedb88463f1f4eba4985d63bd3450c73f3187cf",
+  "full_open_release_qualification": false,
+  "full_open_source_adjudicated_ranking": "NOT_EVALUATED",
+  "ledger_rows_written": 0,
+  "limitations": [
+    "Source label correction is not measured retrieval improvement.",
+    "This purposive cohort is not a full OPEN score layer or population estimate.",
+    "Whole-candidate grades do not annotate token usefulness or noise.",
+    "The four immutable model verdicts remain disputed in canonical primary metrics."
+  ],
+  "model_outputs_replaced": 0,
+  "new_source_decisions_created": 0,
+  "offline_projection_contract_tests": 11,
+  "primary_dispositions_sha256": "c5a9f74f280c5dfa6d7c0986408e8557db066e9c71277baf11757c48d877b840",
+  "primary_disputed_model_candidates_retained": 4,
+  "primary_quality_admissions_changed": 0,
+  "projected_candidates": 73,
+  "provider_requests": 0,
+  "purpose": "SEPARATE_SOURCE_DERIVED_DIAGNOSTIC_NOT_CANONICAL_MODEL_LABEL_ADMISSION",
+  "raw_model_diagnostic_positions": {
+    "direct_position_share": 0.19471947194719472,
+    "model_direct": 59,
+    "model_known": 303,
+    "model_useful": 108,
+    "positions": 303,
+    "scope": "RAW_MODEL_RUNTIME_ONLY_NOT_SOURCE_ADMITTED_GOLD",
+    "useful_position_share": 0.3564356435643564
+  },
+  "retrieval_improvement_claimed": false,
+  "schema_version": "bounded-source-adjudicated-score-diagnostic/v1",
+  "scope": "SIX_FAMILIES_73_CANDIDATES_36_LOGICAL_CONTEXTS_303_SELECTED_POSITIONS_ONLY",
+  "scorer_and_test_ruff_check": "PASS",
+  "scorer_source_file_sha256": "41b45b51a084113a1a739cd9abfd8a878cfc8006860f79f76f09fb6c3290bfbb",
+  "snapshot_ledger_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765",
+  "snapshot_raw_file_sha256": "656867f202eb1d72b371b23316c8694a18507f58d505f0fe172edb78322cf0ef",
+  "source_derived_category_counts": {
+    "direct": 11,
+    "irrelevant": 3,
+    "partial": 10,
+    "supporting": 6,
+    "topically_related": 42,
+    "wrong_scope": 1
+  },
+  "source_derived_positions": {
+    "duplicate_token_share": "NOT_INFERRED",
+    "full_open_release_qualification": false,
+    "judged": 303,
+    "logical_groups": 36,
+    "positions": 303,
+    "retrieval_improvement_claimed": false,
+    "schema_version": "source-grade-position-diagnostic/v1",
+    "strict_direct": 59,
+    "strict_direct_position_precision": 0.19471947194719472,
+    "strict_useful": 120,
+    "strict_useful_position_precision": 0.39603960396039606,
+    "unknown": 0,
+    "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+  },
+  "source_known_candidates": 73,
+  "source_label_bases": {
+    "EXISTING_AUTHORIZED_SOURCE_ADJUDICATION_ONLY": 4,
+    "EXISTING_CONFIRMED_SOURCE_REVIEW": 69
+  },
+  "source_review_owner_revalidated_total": 202,
+  "source_unknown_candidates": 0,
+  "unchanged_masked_primary_positions": {
+    "duplicate_token_share": "NOT_INFERRED",
+    "full_open_release_qualification": false,
+    "judged": 291,
+    "logical_groups": 36,
+    "positions": 303,
+    "retrieval_improvement_claimed": false,
+    "schema_version": "source-grade-position-diagnostic/v1",
+    "strict_direct": 59,
+    "strict_direct_position_precision": null,
+    "strict_useful": 108,
+    "strict_useful_position_precision": null,
+    "unknown": 12,
+    "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+  },
+  "verified_review_chain_sha256": "403e962b7f82ddfa4f1d7536ccba14930501b904897e56d9d7c1ed7197982835"
+}

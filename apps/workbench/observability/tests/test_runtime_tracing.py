@@ -3,12 +3,14 @@
 import asyncio
 import json
 from collections.abc import Iterator
+from hashlib import sha256
 from threading import Event
 from time import monotonic
 from typing import Any
 
 import pytest
 
+from apps.workbench.contracts.schemas import AgentCall, AgentUsage
 from apps.workbench.observability import tracing
 from apps.workbench.observability.tracing import (
     StageEvent,
@@ -182,6 +184,39 @@ def test_invalid_optional_counts_are_omitted_without_changing_the_operation(reco
     assert event.status == "ok"
 
 
+def test_additive_retrieval_metadata_preserves_the_previous_positional_event_contract(recorder: TraceRecorder) -> None:
+    """The old final schema-version argument must not become a retrieval-strategy value."""
+    with trace_stage("sql", recorder=recorder, workspace_id="legacy-workspace") as span:
+        span.set_counts(chunk_count=2, token_count=3)
+    assert recorder.flush(timeout=1)
+    (event,) = recorder.snapshot()
+    legacy = StageEvent(
+        event.trace_id,
+        event.span_id,
+        event.parent_span_id,
+        event.stage,
+        event.status,
+        event.started_at,
+        event.finished_at,
+        event.duration_ms,
+        event.workspace_hash,
+        event.run_id,
+        event.job_id,
+        event.profile_id_hash,
+        event.profile_revision_hash,
+        event.index_generation_hash,
+        event.model_revision_hash,
+        event.error_code,
+        event.chunk_count,
+        event.token_count,
+        event.reserved_tokens,
+        event.token_provenance,
+        1,
+    )
+    assert legacy == event and legacy.schema_version == 1
+    assert legacy.retrieval_strategy is None and legacy.candidate_id_hash is None
+
+
 def test_unavailable_exporter_keeps_local_events_and_safe_failure_counts() -> None:
     """An exporter exception is isolated in the background consumer without erasing local evidence."""
 
@@ -265,3 +300,74 @@ def test_otlp_projection_preserves_safe_ids_parentage_and_actual_stage_times(rec
     attrs = {attribute["key"]: attribute["value"] for attribute in nested["attributes"]}
     assert attrs["langfuse.observation.type"] == {"stringValue": "span"}
     assert attrs["langfuse.observation.metadata.chunk_count"] == {"intValue": "2"}
+
+
+def test_answer_generation_correlates_only_the_actual_provider_response_digest(recorder: TraceRecorder) -> None:
+    """Generation exposes safe physical correlation without source, provider identity or invented usage."""
+    response_id = "resp_private_actual_provider_response"
+    with trace_stage("answer_generation", recorder=recorder, run_id="actual-plan", job_id="actual-attempt") as span:
+        span.set_provider_response(response_id)
+    assert recorder.flush(timeout=1)
+    event = recorder.snapshot()[0]
+    assert event.provider_response_hash == sha256(response_id.encode()).hexdigest()
+    assert event.run_id and event.job_id
+    assert event.token_count is None
+    assert response_id not in json.dumps(event.to_dict())
+
+
+def test_generation_exports_canonical_categories_cost_and_typed_booleans_without_raw_call_data(
+    recorder: TraceRecorder,
+) -> None:
+    """A confirmed physical call uses the existing safe accounting projection and actual generation type."""
+    call = AgentCall(
+        call_id="private-call",
+        case_id="private-case",
+        actual_model="private-model",
+        requests=1,
+        estimated_cost_usd="0.01",
+        estimated_cost_kind="exact_categories",
+        usage=AgentUsage(
+            input_tokens=10,
+            ordinary_input_tokens=6,
+            cached_read_tokens=4,
+            cached_write_tokens=0,
+            output_tokens=3,
+            reasoning_tokens=2,
+            total_tokens=13,
+        ),
+    )
+    with trace_stage("answer_generation", recorder=recorder) as span:
+        span.set_provider_usage(call=call, requested_model="private-model")
+    assert recorder.flush(timeout=1)
+    event = recorder.snapshot()[0]
+    assert event.provider_usage_status == "observed"
+    assert "private" not in json.dumps(event.to_dict())
+    batches: list[list[dict[str, Any]]] = []
+
+    class Sink:
+        def send(self, spans: list[dict[str, object]]) -> None:
+            batches.append(spans)
+
+    StageOtlpExporter(sink=Sink()).export((event,))
+    attributes = {item["key"]: item["value"] for item in batches[0][0]["attributes"]}
+    prefix = "langfuse.observation.metadata."
+    assert attributes["langfuse.observation.type"] == {"stringValue": "generation"}
+    assert attributes[prefix + "usage_cached_read_tokens"] == {"intValue": "4"}
+    assert attributes[prefix + "usage_reasoning_tokens"] == {"intValue": "2"}
+    assert attributes[prefix + "estimated_cost_usd"] == {"stringValue": "0.01"}
+    assert attributes[prefix + "duration_known"] == {"boolValue": False}
+    assert "private" not in json.dumps(batches)
+
+
+def test_invalid_optional_generation_metadata_cannot_replace_the_actual_operation(recorder: TraceRecorder) -> None:
+    """An invalid copied DTO becomes an explicit observation omission without exposing the rejected input."""
+    call = AgentCall(call_id="private-call", case_id="private-case", requests=1).model_copy(
+        update={"estimated_cost_usd": "private-secret-input"}
+    )
+    with trace_stage("answer_generation", recorder=recorder) as span:
+        span.set_provider_usage(call=call, requested_model="private-model")
+        result = "completed"
+    assert result == "completed" and recorder.flush(timeout=1)
+    event = recorder.snapshot()[0]
+    assert event.status == "ok" and event.provider_usage is None and event.provider_usage_status == "unavailable"
+    assert "private" not in json.dumps(event.to_dict())

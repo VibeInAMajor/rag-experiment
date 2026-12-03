@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "trace_id": "68af351930b560ae0ebf5d0ea0846c45",
+  "expected_observations": 125,
+  "remote_observations": 125,
+  "missing_observations": 0,
+  "unexpected_observations": 0,
+  "duplicate_ids": 0,
+  "metadata_mismatches": {},
+  "physical_requests": 20,
+  "remote_generations": 20,
+  "raw_input_output_count": 0,
+  "known_estimated_cost_usd": "0.12441352",
+  "provider_calls_initiated": 0,
+  "collector_writes": 0,
+  "historical_cursor_reset": false,
+  "status": "PASS"
+}

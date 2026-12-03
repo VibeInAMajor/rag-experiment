@@ -1,0 +1,195 @@
+{
+  "budget_at_frozen_cut": {
+    "authority_usd": "20",
+    "completed_attempts": 647,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "8.766208",
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "7.37986865",
+    "known_plus_held_usd": "16.14607665",
+    "physical_requests_or_uncertain": 648,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "3.85392335"
+  },
+  "cache_latency_causality": "NOT_ESTABLISHED",
+  "combined_observations": {
+    "cost_observed_calls": 52,
+    "cost_unknown_calls": 5,
+    "eligible_cold_write_calls": 12,
+    "eligible_read_hit_calls": 14,
+    "eligible_read_hit_rate": 0.2692307692307692,
+    "eligible_read_observed_calls": 52,
+    "eligible_read_share": 0.0882340734592239,
+    "estimated_cost_usd": "1.09458283",
+    "estimated_net_savings_usd": "0.02802217",
+    "estimated_without_cache_usd_same_observed_calls": "1.1226050",
+    "invocation_elapsed_ms": {
+      "observed_calls": 57,
+      "p50": 23151,
+      "p95": 90006
+    },
+    "physical_calls": 57,
+    "savings_observed_calls": 52,
+    "savings_unknown_calls": 5,
+    "tokens": {
+      "cached_input_tokens": {
+        "observed_calls": 52,
+        "tokens": 17008,
+        "total_calls": 57
+      },
+      "cached_write_input_tokens": {
+        "observed_calls": 52,
+        "tokens": 13681,
+        "total_calls": 57
+      },
+      "input_tokens": {
+        "observed_calls": 52,
+        "tokens": 192760,
+        "total_calls": 57
+      },
+      "ordinary_input_tokens": {
+        "observed_calls": 52,
+        "tokens": 162071,
+        "total_calls": 57
+      },
+      "output_tokens": {
+        "observed_calls": 52,
+        "tokens": 63503,
+        "total_calls": 57
+      },
+      "reasoning_tokens": {
+        "observed_calls": 52,
+        "tokens": 9831,
+        "total_calls": 57
+      }
+    }
+  },
+  "completed_runtime_calls": 57,
+  "evidence_canonical_sha256": "ea072e03f7c2fa006887bdaf87f1f45b9720080a2e270a16970a644025432d86",
+  "full_population_point_metrics": "NOT_EVALUABLE_INCOMPLETE_SOURCE_AND_JUDGMENT_COVERAGE",
+  "historical_holds_released": false,
+  "historical_unknown_source_result_retained": true,
+  "ledger_sha256": "8de2ecff32f338618fe6348654e90b0138dbaa238fd9f2bc83adf0f092377f6d",
+  "master_scope": {
+    "families": 102,
+    "logical_contexts": 918,
+    "occurrences": 1241,
+    "queries": 306
+  },
+  "mode_observations": {
+    "judge_context": {
+      "cost_observed_calls": 37,
+      "cost_unknown_calls": 5,
+      "eligible_cold_write_calls": 10,
+      "eligible_read_hit_calls": 1,
+      "eligible_read_hit_rate": 0.02702702702702703,
+      "eligible_read_observed_calls": 37,
+      "eligible_read_share": 0.006313954729241021,
+      "estimated_cost_usd": "1.00719905",
+      "estimated_net_savings_usd": "-0.00394625",
+      "estimated_without_cache_usd_same_observed_calls": "1.0032528",
+      "invocation_elapsed_ms": {
+        "observed_calls": 42,
+        "p50": 25080,
+        "p95": 90006
+      },
+      "physical_calls": 42,
+      "savings_observed_calls": 37,
+      "savings_unknown_calls": 5,
+      "tokens": {
+        "cached_input_tokens": {
+          "observed_calls": 37,
+          "tokens": 1065,
+          "total_calls": 42
+        },
+        "cached_write_input_tokens": {
+          "observed_calls": 37,
+          "tokens": 11222,
+          "total_calls": 42
+        },
+        "input_tokens": {
+          "observed_calls": 37,
+          "tokens": 168674,
+          "total_calls": 42
+        },
+        "ordinary_input_tokens": {
+          "observed_calls": 37,
+          "tokens": 156387,
+          "total_calls": 42
+        },
+        "output_tokens": {
+          "observed_calls": 37,
+          "tokens": 57470,
+          "total_calls": 42
+        },
+        "reasoning_tokens": {
+          "observed_calls": 37,
+          "tokens": 7438,
+          "total_calls": 42
+        }
+      }
+    },
+    "judge_evidence": {
+      "cost_observed_calls": 15,
+      "cost_unknown_calls": 0,
+      "eligible_cold_write_calls": 2,
+      "eligible_read_hit_calls": 13,
+      "eligible_read_hit_rate": 0.8666666666666667,
+      "eligible_read_observed_calls": 15,
+      "eligible_read_share": 0.6619197874283816,
+      "estimated_cost_usd": "0.08738378",
+      "estimated_net_savings_usd": "0.03196842",
+      "estimated_without_cache_usd_same_observed_calls": "0.1193522",
+      "invocation_elapsed_ms": {
+        "observed_calls": 15,
+        "p50": 9012,
+        "p95": 11905
+      },
+      "physical_calls": 15,
+      "savings_observed_calls": 15,
+      "savings_unknown_calls": 0,
+      "tokens": {
+        "cached_input_tokens": {
+          "observed_calls": 15,
+          "tokens": 15943,
+          "total_calls": 15
+        },
+        "cached_write_input_tokens": {
+          "observed_calls": 15,
+          "tokens": 2459,
+          "total_calls": 15
+        },
+        "input_tokens": {
+          "observed_calls": 15,
+          "tokens": 24086,
+          "total_calls": 15
+        },
+        "ordinary_input_tokens": {
+          "observed_calls": 15,
+          "tokens": 5684,
+          "total_calls": 15
+        },
+        "output_tokens": {
+          "observed_calls": 15,
+          "tokens": 6033,
+          "total_calls": 15
+        },
+        "reasoning_tokens": {
+          "observed_calls": 15,
+          "tokens": 2393,
+          "total_calls": 15
+        }
+      }
+    }
+  },
+  "provider_calls_by_publication": 0,
+  "runtime_revision": "0.4.5",
+  "schema_version": 1,
+  "settled_ledger_attempts": 648,
+  "source_admitted_scope": {
+    "families": 101,
+    "variants": 303
+  },
+  "status": "IN_PROGRESS_PARTIAL_OPEN_AUDIT",
+  "unknown_costs_replaced_with_zero": false
+}

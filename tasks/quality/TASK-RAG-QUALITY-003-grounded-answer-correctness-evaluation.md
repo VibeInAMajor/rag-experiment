@@ -1,8 +1,8 @@
 # TASK-RAG-QUALITY-003 — Evaluate grounded answer correctness, completeness and citation support
 
 **Created:** 2026-11-24  
-**Updated:** 2026-11-28  
-**Status:** BLOCKED — grounded generation implementation required  
+**Updated:** 2026-11-29
+**Status:** Six actual OPEN answers independently inspected; six of twelve source-only/context-only assessments completed. One exact-unit/constraint failure is retained; remaining assessments and bounded diagnostics are in progress. Public release remains BLOCKED on retrieval and held-out answer quality gates.
 **Priority:** P0  
 **Dependencies:** [GENERATION-001](TASK-RAG-GENERATION-001-grounded-answer-generation.md) internal implementation, [QUALITY-002](TASK-RAG-QUALITY-002-retrieval-release-gate-and-regression.md) GO, [DATASET-001](TASK-RAG-DATASET-001-independent-evidence-gold-set.md); source-verified answer rubric and local holdout.  
 **Repository snapshot inspected:** d6cba6580e308fbb37266b779dce5b6880309a44  
@@ -49,6 +49,42 @@ Reuse reviewed dataset and source/facet contracts, existing evaluation runner/re
 
 ## J. Implementation Requirements
 
+### Independent source and context assessment amendment — 2026-11-29
+
+The protected caller uses two unchanged `judge_answer` invocations per actual answer:
+an originals-only view with empty context/citations for original truth and required-fact
+completeness, and an exact generator-context-only view with empty original sources for
+faithfulness and actual supporting citations. Keep the same actual answer, question,
+language and frozen independent reference; assign distinct deterministic request IDs,
+plans and receipts. Bind both views to the exact expected frozen source authority and
+verify their exact transformations before scoring. Every visible generated claim must
+be fully covered by each view's assessed claims. Mixed context/original quotation
+presence remains a joint diagnostic and cannot establish independent faithfulness.
+
+Reject a context exceeding the unchanged eight-fragment contract before dispatch; do
+not silently omit actual generator inputs. A compound assertion supported in originals
+but only partly established by supplied context must fail context support. Reintroduced
+originals, changed questions/references/answers, wrong authority, missing material prose,
+and unsupported citation targets must fail their owning checks. Exact value/code/unit
+checks still require original-source review. A small OPEN diagnostic is not a pass of
+the separate 627-question ANSWER population or the existing percentage gates.
+
+The versioned `retained-financial-baseline/v2` boundary preserves all historical ledger
+rows, policy, charges and unknown reserves without asserting semantic qualification of
+unrelated historical producers. Only independently authenticated target sources and
+references may support the six-case answer experiment. The full OPEN semantic report
+is not reinterpreted as passed. All new answer producers require exact registered
+plans/receipts; dropped or changed historical rows and unowned new attempts remain
+hard failures. This keeps the existing quality and financial gates separate and intact.
+
+The registered-foreign-financial-owner continuation may account for concurrent native
+evaluations through pinned, independently verified annexes. Such attempts remain
+semantically unqualified and outside answer denominators. The original pre-generation
+baseline is unchanged, actual generations stay registered new producers, and every
+unmatched new attempt remains an orphan failure. Prospective continuation admits only
+registry/controller handling; the original inference bodies, question/context, tariff
+bridge and model/serializer owners remain unchanged.
+
 **External answer-quality requirement:** after retrieval and generation prerequisites, use the [external V1 corpus/questions/expected answers](dataset/README.md) as an additional diagnostic set. Review actual answers in EN/RU/UK for source-grounded mathematical formula/numeric/code accuracy, historical attribution, literary interpretation and all required facts. Use [external protocol](dataset/EXTERNAL_EVALUATION_PROTOCOL_V1.md), separate open diagnostic from local holdout excluded from tuning; do not use answer keys as model inputs or count translations as independent. Report unsupported claims and citation/facet failures separately by domain and language.
 
 
@@ -70,11 +106,30 @@ Use the configured, pinned standalone [MAF Semantic Judge](../maf/TASK-MAF-002-s
 
 ## K. Security / Governance / Observability
 
+The 2026-11-29 foreign-owner locator-only successor uses a prospectively selected root
+configuration with pinned predecessor configuration/annex history. Its operative annex
+may change only the verifier and financial-owner source paths to immutable copies with
+the exact original source digests. Independent review must prove all native financial
+proofs, rows, bindings, artifact hashes, reserves and semantic non-admission unchanged,
+then validate every current post-baseline producer. This preserves the original
+598-row financial boundary, six actual generation identities and completed assessments;
+it confers no semantic quality credit and authorizes no repeat of completed calls.
+
 Use server-derived WorkspaceContext, FORCE RLS, immutable source/version/profile/generation fences, disposable owned test DB and approved local model resources. Treat query and retrieved content as untrusted; no executable document instructions, cross-tenant data, secrets, raw vectors, private content or model payloads in ordinary logs. Restricted fixtures/labels and artifacts have explicit access, license, retention and safe identifiers. Reuse [OPS-001](../../tasks/TASK-RAG-OPS-001-tracing-evaluation-and-search-quality-gates.md) telemetry; no new telemetry platform.
 
 No unsafe source instructions, confidential logs or unsupported authority; labels remain evaluator-only.
 
 ## L. Testing / Evaluation / Runtime Verification
+
+Actual six-answer OPEN review on 2026-11-29 retains an exact-unit/constraint failure:
+one answer assigns a currency to annual amounts whose supplied evidence and explicit
+answer constraint do not establish that currency. The complete original contains
+currency for different amounts; that does not establish the generated assignment.
+Keep the generated answer and every actual verdict unchanged. A separate answer's extra
+claim is supported in its actual cited context and full pinned original beyond the
+bounded originals-only excerpt; record that evaluator excerpt limitation separately
+instead of relabeling the claim as hallucinated. Independent original-source review
+does not replace the distinct context-only faithfulness assessment.
 
 Actual model outputs, source-grounded automated verification and reference rubric tests, citation exists but unsupported negative, incomplete correct answer, numeric/code mismatch, false abstention, outage and stale evidence regression.
 

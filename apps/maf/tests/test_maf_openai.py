@@ -188,7 +188,8 @@ def test_measured_static_cache_prefix_uses_only_trusted_developer_message(monkey
             {"type": "message", "role": "user", "content": [{"type": "input_text", "text": payload}]},
         ]
         assert observation.wire_request_bytes == len(sent[-1].content)
-        assert observation.estimated_cache_prefix_tokens == 1_200
+        assert observation.estimated_cache_prefix_tokens is not None
+        assert observation.estimated_cache_prefix_tokens >= 1_200
         assert observation.cache_layout_revision == "static-developer/v1"
         assert observation.requests == 1
 
@@ -290,7 +291,7 @@ def test_calibration_journal_tracks_checked_attempts_over_offline_sdk_transport(
     assert success["call"]["estimated_cost_usd"] == invalid["call"]["estimated_cost_usd"] == "0.00047432"
     assert success["call"]["estimated_cost_kind"] == invalid["call"]["estimated_cost_kind"] == "exact_categories"
     assert success["call"]["cache_layout_revision"] == "no-breakpoint/v1"
-    assert success["call"]["estimated_cache_prefix_tokens"] == 317
+    assert 317 <= success["call"]["estimated_cache_prefix_tokens"] < 1024
     assert success["call"]["wire_request_bytes"] > 0
     assert invalid["call"]["requests"] == 1
     assert invalid["diagnostic"] == {
@@ -512,6 +513,22 @@ def test_http_errors_are_redacted_without_redirects_or_retries(
     assert observation.usage is None
 
 
+def test_optional_private_http_callback_failure_preserves_original_error_and_redaction(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def broken_capture(_status: int, _body: bytes | None, _unavailable: str | None) -> None:
+        raise RuntimeError(_KEY)
+
+    observed = ProviderObservation(on_provider_error=broken_capture)
+    with caplog.at_level("DEBUG"), pytest.raises(RuntimeFailure) as failure:
+        _call(
+            lambda _: httpx2.Response(400, json={"error": {"code": "invalid_json_schema", "message": _KEY}}), observed
+        )
+    assert failure.value.code is ErrorCode.PROVIDER_FAILURE
+    assert observed.requests == 1 and observed.failure_stage == "provider_response"
+    assert _KEY not in str(failure.value) + caplog.text + json.dumps(observed.diagnostic_metadata(succeeded=False))
+
+
 def test_transport_timeout(caplog: pytest.LogCaptureFixture) -> None:
     def timed_out(request: httpx2.Request) -> httpx2.Response:
         raise httpx2.ReadTimeout(_KEY, request=request)
@@ -625,7 +642,10 @@ def _mode_input(mode: str, *, extended_reference: bool = False) -> str:
 
 
 @pytest.mark.parametrize("mode", tuple(JUDGE_MODES))
-def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measurement(mode: str) -> None:
+def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measurement(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda _text: None)
     agent = JUDGE_MODES[mode]
     original = _mode_input(mode)
     captured: list[httpx2.Request] = []
@@ -646,10 +666,16 @@ def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measureme
     body = json.loads(captured[0].content)
     assert body["input"][0]["role"] == "user"
     assert body["input"][0]["content"][0]["text"] == original
+    assert body["text"]["format"] == {
+        "type": "json_schema",
+        "name": agent.output_schema.__name__,
+        "schema": agent.output_schema.model_json_schema(),
+        "strict": True,
+    }
     assert observation.requests == 1
     assert observation.cache is not None
-    assert observation.cache.eligibility == "static_prefix_too_short"
-    assert observation.cache.prefix_tokens is not None and observation.cache.prefix_tokens < 1024
+    assert observation.cache.eligibility == "tokenizer_unavailable"
+    assert observation.cache.prefix_tokens is None
     measurement = observation.input_measurement
     assert measurement is not None and measurement.wire_bytes == len(captured[0].content)
     assert measurement.input_bytes == len(original.encode())
@@ -657,10 +683,40 @@ def test_all_judge_modes_preserve_exact_validated_json_and_redact_wire_measureme
     assert json.loads(original)["question"] not in measurement.model_dump_json()
 
 
-def test_large_whole_context_crosses_real_sdk_wire_without_truncation() -> None:
+@pytest.mark.parametrize("mode", ("judge_evidence", "judge_answer"))
+def test_stable_schema_makes_short_approved_rubric_cacheable_without_padding(
+    mode: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    agent = JUDGE_MODES[mode]
+    original = _mode_input(mode)
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda text: 1300 if '"$defs"' in text else 400)
+    captured: list[dict[str, Any]] = []
+
+    def capture(request: httpx2.Request) -> httpx2.Response:
+        captured.append(json.loads(request.content))
+        return httpx2.Response(200, json=_record())
+
+    observation = ProviderObservation()
+    _call(capture, observation, instructions=agent.instructions, input_json=original, output_schema=agent.output_schema)
+    (body,) = captured
+    assert "instructions" not in body
+    developer, user = body["input"]
+    assert developer["content"] == [
+        {"type": "input_text", "text": agent.instructions, "prompt_cache_breakpoint": {"mode": "explicit"}}
+    ]
+    assert user["content"] == [{"type": "input_text", "text": original}]
+    assert body["text"]["format"]["schema"] == agent.output_schema.model_json_schema()
+    assert observation.cache is not None and observation.cache.eligibility == "eligible"
+    assert observation.cache.policy_revision == "explicit-30m/v3"
+    assert observation.cache.prefix_tokens == 1300
+    assert observation.cache.layout_revision == "static-developer/v1"
+    assert observation.requests == 1
+
+
+@pytest.mark.parametrize("source_text", ["Measured source passage. " * 80, "🧭" * 32_768])
+def test_large_whole_context_crosses_real_sdk_wire_without_truncation(source_text: str) -> None:
     agent = JUDGE_MODES["judge_context"]
     data = json.loads(_mode_input("judge_context"))
-    source_text = "Measured source passage. " * 80
     data["context"] = [
         {
             "id": f"whole-context-{index}",
@@ -669,10 +725,10 @@ def test_large_whole_context_crosses_real_sdk_wire_without_truncation() -> None:
             "sha256": sha256(source_text.encode()).hexdigest(),
             "text": source_text,
         }
-        for index in range(10)
+        for index in range(1 if len(source_text) == 32_768 else 10)
     ]
     original = agent.input_schema.model_validate(data).model_dump_json()
-    assert 16_384 < len(original.encode()) < 32_768
+    assert 16_384 < len(original.encode()) < 196_608
     captured: list[httpx2.Request] = []
 
     def capture(request: httpx2.Request) -> httpx2.Response:

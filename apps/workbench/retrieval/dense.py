@@ -32,6 +32,7 @@ from apps.workbench.persistence.models import (
     VectorSearchSnapshot,
     WorkspaceContext,
 )
+from apps.workbench.retrieval.diagnostics import observe_retrieval_candidates
 from apps.workbench.retrieval.profile_registry import ProfileDefinition, ProfileRegistry, ProfileRollout
 from apps.workbench.retrieval.profiles import (
     active_profile_rollout,
@@ -198,6 +199,7 @@ class PostgresDenseRetriever:
             ):
                 raise CorpusNotReady("Dense snapshot provenance changed.")
             span.set_counts(chunk_count=len(snapshot.hits))
+            observe_retrieval_candidates(span, snapshot.hits, strategy="exact_dense", top_k=top_k)
         return {
             "snapshot": DenseSearchResult(
                 **snapshot.model_dump(),

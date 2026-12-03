@@ -219,6 +219,7 @@ AgentRunId = Annotated[
 AgentCount = Annotated[int, Field(ge=0, le=2**53 - 1)]
 AgentSequence = Annotated[int, Field(ge=1, le=100_000)]
 AgentMoney = Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$")]
+AgentSignedMoney = Annotated[str, StringConstraints(pattern=r"^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$")]
 AgentTimestamp = Annotated[
     str,
     StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|\+00:00)$"),
@@ -448,7 +449,7 @@ class AgentQuotaObservation(_AgentObservation):
 class AgentCacheObservation(_AgentObservation):
     """Versioned request cache policy and measured eligibility, separate from actual usage."""
 
-    policy_revision: Literal["explicit-30m/v2"] = "explicit-30m/v2"
+    policy_revision: Literal["explicit-30m/v2", "explicit-30m/v3"] = "explicit-30m/v2"
     policy_fingerprint: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
     requested_layout: Literal["auto", "static", "disabled", "scoped-reference"] = "auto"
     layout_revision: Literal["no-breakpoint/v1", "static-developer/v1", "scoped-reference/v1"]
@@ -478,9 +479,7 @@ class AgentAccountingObservation(_AgentObservation):
     regional_allowance: Annotated[str, StringConstraints(pattern=r"^(?:[1-9](?:\.[0-9]{1,18})?|10(?:\.0{1,18})?)$")]
     cost_is_invoice: Literal[False] = False
     estimated_without_cache_usd: AgentMoney | None = None
-    estimated_net_savings_usd: (
-        Annotated[str, StringConstraints(pattern=r"^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$")] | None
-    ) = None
+    estimated_net_savings_usd: AgentSignedMoney | None = None
     savings_basis: Literal["exact_categories", "not_measurable"]
     unknown_reason: Literal["missing_usage", "invalid_usage", "model_mismatch"] | None = None
 
@@ -510,6 +509,10 @@ class AgentCall(ContractModel):
     input_measurement: AgentInputMeasurement | None = None
     quota: AgentQuotaObservation | None = None
     accounting: AgentAccountingObservation | None = None
+    accounting_rejection: (
+        Literal["model_mismatch", "incomplete_usage", "unmeasurable_savings", "inconsistent_savings", "tariff_mismatch"]
+        | None
+    ) = None
     reserve_usd: AgentMoney | None = None
 
     @field_validator("requests", mode="before")
@@ -738,6 +741,15 @@ class AgentStageProgress(ContractModel):
     completed_cases: AgentCount
 
 
+class AgentCacheSavings(ContractModel):
+    """Observed exact-category savings; missing calls never count as zero savings."""
+
+    estimated_without_cache_usd: AgentMoney | None = None
+    estimated_net_savings_usd: AgentSignedMoney | None = None
+    coverage: AgentCoverage
+    unavailable_reason: Literal["missing_observations", "aggregate_limit"] | None = None
+
+
 class AgentRunItem(AgentRunIdentity):
     run_id: AgentRunId
     status: AgentRunStatus
@@ -768,6 +780,7 @@ class AgentRunItem(AgentRunIdentity):
     estimated_cost_usd: AgentMoney | None
     cost_coverage: AgentCoverage
     pending_reserve_usd: AgentMoney | None
+    cache_savings: AgentCacheSavings | None = None
 
 
 class AgentRunPage(Meta):

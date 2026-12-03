@@ -1,0 +1,138 @@
+{
+  "basis": "EXISTING_CANONICAL_MAIN_OWNER_SNAPSHOT_AND_RECHECKED_ORIGINAL_SOURCE_CHAINS",
+  "credential_read": false,
+  "current_runtime_owner": "0.4.5",
+  "current_schema_bounds_namespace_registered": true,
+  "explicit_two_recovery_financial_registration_implemented": true,
+  "full_open": {
+    "context_reuse_by_budget": {
+      "16384": {
+        "logical_states": {
+          "judged": 22,
+          "missing": 279,
+          "operational_error": 5
+        },
+        "unique_validated_native_producers": 22
+      },
+      "2048": {
+        "logical_states": {
+          "blocked": 3,
+          "judged": 42,
+          "missing": 256,
+          "operational_error": 5
+        },
+        "unique_validated_native_producers": 42
+      },
+      "4096": {
+        "logical_states": {
+          "blocked": 12,
+          "judged": 31,
+          "missing": 256,
+          "operational_error": 7
+        },
+        "unique_validated_native_producers": 31
+      }
+    },
+    "independent_candidate_source_review": {
+      "missing_review_is_not_automatic_model_unknown": true,
+      "pool_occurrences": 1241,
+      "reviewed_occurrences": 202,
+      "statuses": {
+        "CONFIRMED": 192,
+        "DISPUTED": 10
+      },
+      "validated_model_judgments_without_independent_review": 0
+    },
+    "pool_dispositions": {
+      "blocked": 10,
+      "judged": 192,
+      "missing": 1031,
+      "operational_error": 8
+    },
+    "reference_states": {
+      "admitted_families": 101,
+      "admitted_variants": 303,
+      "states": {
+        "uncertain_physical_attempt": 1,
+        "validated_result": 305
+      }
+    },
+    "source_adjudications": {
+      "actions": {
+        "confirm_model_grade": 6,
+        "present_source_disagreement": 5
+      },
+      "authorized_adjudications": 11,
+      "known_source_ground_truths": 11,
+      "model_grade_substitutions": 0,
+      "model_ranking_disagreement_policy": "QUARANTINE_MODEL_LABEL_KEEP_KNOWN_SOURCE_GRADE_SEPARATE",
+      "model_source_disagreements": 5,
+      "source_adjudicated_ranking": "NOT_EVALUATED_SEPARATE_SCORE_LAYER"
+    }
+  },
+  "interpretation": {
+    "annotation_token_coverage_is_not_semantic_gold": true,
+    "older_frozen_043_discovery_blocker_does_not_describe_latest_045_owner": true,
+    "raw_35_64_percent_usefulness_is_model_diagnostic_not_source_admitted_gold": true,
+    "strict_source_point_metrics_unavailable_with_12_disputed_positions": true
+  },
+  "isolated_target": {
+    "current_primary_source_positions": {
+      "judged": 291,
+      "positions": 303,
+      "strict_direct": 59,
+      "strict_useful": 108,
+      "unknown": 12
+    },
+    "existing_known_source_counterexamples": 4,
+    "explicit_retry_primary_quality_policy": "ACCOUNTING_ONLY_UNTIL_SEPARATE_OWNER_ADMISSION_COMPATIBILITY_ATTESTATION",
+    "known_source_categories": {
+      "partial": 1,
+      "supporting": 3
+    },
+    "native_physical_attempts": 107,
+    "native_validated_logical_assessments": 105,
+    "new_source_decisions_created": 0,
+    "primary_context_states_originals": {
+      "ADMITTED": 34,
+      "ERROR": 2
+    },
+    "primary_model_grade_quarantine_retained": true,
+    "raw_model_evidence_results": 73,
+    "raw_model_result_or_receipt_replacements": 0,
+    "source_adjudicated_score_layer": "NOT_EVALUATED_SEPARATE_SCORE_LAYER",
+    "source_admitted_direct_point_precision": null,
+    "source_admitted_grade_change_bounds": {
+      "grade_change_matrix": {
+        "0->0": 36,
+        "1->0": 10,
+        "1->1": 8,
+        "1->None": 4,
+        "3->1": 4,
+        "3->3": 11
+      },
+      "occurrences": 73,
+      "old_positive_occurrences": 37,
+      "old_positive_with_unknown_new_grade": 4,
+      "positive_to_known_negative": 10,
+      "positive_to_negative_lower_bound": 0.2702702702702703,
+      "positive_to_negative_upper_bound": 0.3783783783783784,
+      "retrieval_improvement_claimed": false
+    },
+    "source_admitted_useful_point_precision": null,
+    "source_confirmed_evidence_results": 69,
+    "source_disputed_evidence_results": 4
+  },
+  "ledger_rows_written": 0,
+  "outside_target_pool_dispositions": {
+    "blocked": 6,
+    "judged": 123,
+    "missing": 1031,
+    "operational_error": 8
+  },
+  "provider_requests": 0,
+  "schema_version": "current-source-review-overlay/v1",
+  "snapshot_ledger_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765",
+  "snapshot_raw_file_sha256": "656867f202eb1d72b371b23316c8694a18507f58d505f0fe172edb78322cf0ef",
+  "snapshot_safe_file_sha256": "5696518e345513036c45ec02d72e3eabe22bad92383657d9b18aa30e9a3e2441"
+}

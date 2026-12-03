@@ -216,6 +216,8 @@ def _call_metadata(call: AgentCall) -> dict[str, str | int | float | bool | None
         "wire_request_bytes": call.wire_request_bytes,
         "estimated_cache_prefix_tokens": call.estimated_cache_prefix_tokens,
     }
+    if call.accounting_rejection is not None:
+        metadata["accounting_rejection"] = call.accounting_rejection
     if call.actual_model is not None:
         metadata["actual_model_hash"] = _digest("model", call.actual_model)
     if call.provider_request_id is not None:
@@ -281,6 +283,22 @@ def project_agent_trace(item: AgentRunItem, events: tuple[AgentEvent, ...]) -> l
             root=True,
         )
     ]
+    spans.extend(_project_agent_events(item, events))
+    return spans
+
+
+def project_closed_agent_trace(item: AgentRunItem, events: tuple[AgentEvent, ...]) -> list[dict[str, object]]:
+    """Project immutable closed observations now, appending the root only after durable completion."""
+    if not events or any(event.run_id != item.run_id for event in events):
+        raise AgentTraceExportFailure("INVALID_TRACE_RUN")
+    spans = _project_agent_events(item, events)
+    if item.finished_at is not None:
+        spans.append(project_agent_trace(item, events)[0])
+    return spans
+
+
+def _project_agent_events(item: AgentRunItem, events: tuple[AgentEvent, ...]) -> list[dict[str, object]]:
+    spans: list[dict[str, object]] = []
     seen_calls: set[str] = set()
     for event in events:
         if event.kind in {"run_queued", "run_started", "run_finished", "call_pending"}:

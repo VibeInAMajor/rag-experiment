@@ -1,0 +1,67 @@
+{
+  "annotation_coverage": 0.13680264069440481,
+  "classified_tokens": 10071,
+  "database_calls": 0,
+  "historical_source_or_result_files_modified": false,
+  "holdout_accesses": 0,
+  "independent_authentication_sha256": "cec9e5fbece88deeec193e71d0d96495ac665539dc379060b27ce99852cc3db6",
+  "inventory_sha256": "9cc615262543d0f5dff9740eaa2143747fe479cdc61d661033657ddaa963ff9d",
+  "local_model_calls": 0,
+  "logical_context_rows": 36,
+  "measurement_source_sha256": "03feabfec27587c8cbb2597c30c49937534d8ba0168867ee87ed90d2a1304f7c",
+  "observed_supported_required_fact_occurrences": 84,
+  "observed_supported_required_facts_per_1000_source_tokens": 1.1410407922083214,
+  "population_precision_or_release_pass_claimed": false,
+  "provider_billing_metric": false,
+  "provider_calls": 0,
+  "required_fact_assessment_states": {
+    "missing": 4,
+    "supported": 84
+  },
+  "schema": "authenticated-context-annotation-token-coverage/v1",
+  "semantic_judgment_admission": false,
+  "source_occurrences": 263,
+  "source_reference_families": 6,
+  "source_tokens": 73617,
+  "span_annotations": 339,
+  "status": "MAPPED_WITH_EXPLICIT_UNKNOWN_COVERAGE",
+  "strict_token_shares": {
+    "contradictory": null,
+    "irrelevant": null,
+    "redundant": null,
+    "useful": null
+  },
+  "token_counts": {
+    "boundary": 284,
+    "conflicting": 0,
+    "contradictory": 0,
+    "irrelevant": 4254,
+    "redundant": 2264,
+    "unannotated": 63262,
+    "useful": 3553
+  },
+  "token_share_bounds": {
+    "contradictory": [
+      0.0,
+      0.8631973593055952
+    ],
+    "irrelevant": [
+      0.057785565833978564,
+      0.9209829251395737
+    ],
+    "redundant": [
+      0.030753766113805234,
+      0.8939511254194004
+    ],
+    "useful": [
+      0.04826330874662103,
+      0.9114606680522161
+    ]
+  },
+  "token_weighting": "source_occurrence_tokens_per_unique_validated_context",
+  "tokenizer_id": "tiktoken:o200k_base",
+  "unannotated_text_is_not_irrelevant": true,
+  "unique_validated_contexts": 32,
+  "unknown_tokens": 63546,
+  "unseen_tokens_inferred_from_chunk_grade": false
+}

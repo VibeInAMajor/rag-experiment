@@ -44,7 +44,14 @@ def test_only_qualified_text_formats_can_select_a_parser(format_id: FormatId) ->
         descriptor = select_parser(format_id)
         assert descriptor.accepted_format_ids == (format_id,)
         assert descriptor.available and descriptor.qualified
-        assert descriptor.parser_revision.endswith("-r1")
+        assert (
+            descriptor.parser_revision
+            == {
+                FormatId.PLAIN_TEXT: "haystack-text-r1",
+                FormatId.MARKDOWN: "raw-markdown-r3",
+                FormatId.PYTHON: "python-source-r1",
+            }[format_id]
+        )
         assert descriptor.dependency_revisions == ("haystack-ai==3.5.0",)
         assert descriptor.max_bytes == 1_048_576
         assert descriptor.max_elements == 4096

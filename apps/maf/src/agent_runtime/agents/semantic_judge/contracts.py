@@ -11,6 +11,12 @@ from agent_runtime.agents.semantic_judge.violations import VerdictRule
 
 MAX_CONTEXT_FRAGMENTS = 12
 _SHORT_TEXT_LIMIT = 600
+_QUOTE_TEXT_LIMIT = 32_768
+_CLAIM_TEXT_LIMIT = 1_024
+
+
+def _text_schema(limit: int) -> dict[str, str | int]:
+    return {"type": "string", "minLength": 1, "maxLength": limit}
 
 
 def _opaque_id(value: str) -> str:
@@ -27,20 +33,30 @@ def _text(value: str) -> str:
     return value
 
 
-def _quote_text(value: str) -> str:
+def _bounded_quote_text(value: str, *, limit: int) -> str:
     if not value.strip():
         raise VerdictRejected(VerdictRule.QUOTE_TEXT_EMPTY, message="A quote must be nonblank")
-    if len(value) > 1_024:
-        raise VerdictRejected(VerdictRule.QUOTE_TEXT_TOO_LONG, message="A quote must be at most 1024 characters")
+    if len(value) > limit:
+        raise VerdictRejected(VerdictRule.QUOTE_TEXT_TOO_LONG, message=f"A quote must be at most {limit} characters")
     return value
 
 
+def _quote_text(value: str) -> str:
+    return _bounded_quote_text(value, limit=_QUOTE_TEXT_LIMIT)
+
+
+def _claim_text(value: str) -> str:
+    return _bounded_quote_text(value, limit=_CLAIM_TEXT_LIMIT)
+
+
 type _Id = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"), AfterValidator(_opaque_id)]
-type _ShortText = Annotated[str, AfterValidator(_text)]
+type _ShortText = Annotated[str, AfterValidator(_text), WithJsonSchema(_text_schema(_SHORT_TEXT_LIMIT))]
 type _ReferenceAnswer = Annotated[
     _ShortText,
-    WithJsonSchema({"type": "string", "pattern": rf"^[\s\S]{{1,{_SHORT_TEXT_LIMIT}}}$"}),
+    WithJsonSchema(_text_schema(_SHORT_TEXT_LIMIT)),
 ]
+type _QuoteText = Annotated[str, AfterValidator(_quote_text), WithJsonSchema(_text_schema(_QUOTE_TEXT_LIMIT))]
+type _ClaimText = Annotated[str, AfterValidator(_claim_text), WithJsonSchema(_text_schema(_CLAIM_TEXT_LIMIT))]
 type _Offset = Annotated[int, Field(ge=0, le=2**53 - 1)]
 type _IdList = Annotated[list[_Id], Field(max_length=16)]
 type _Language = Literal["en", "ru", "uk"]
@@ -78,7 +94,7 @@ class Excerpt(_JudgeModel):
     start: _Offset
     end: _Offset
     sha256: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
-    text: Annotated[str, StringConstraints(min_length=1, max_length=4_096)]
+    text: Annotated[str, StringConstraints(min_length=1, max_length=32_768)]
 
     @model_validator(mode="after")
     def _verify_integrity(self) -> Self:
@@ -95,7 +111,7 @@ class Quote(_JudgeModel):
     source_id: _Id
     start: _Offset | None
     end: _Offset | None
-    text: Annotated[str, AfterValidator(_quote_text)]
+    text: _QuoteText
 
     @model_validator(mode="after")
     def _check_interval(self) -> Self:
@@ -267,7 +283,7 @@ class JudgeContextResult(_ReferenceResult):
 
 class ClaimAssessment(_JudgeModel):
     id: _Id
-    text: Annotated[str, AfterValidator(_quote_text)]
+    text: _ClaimText
     status: Literal["supported", "unsupported", "contradicted", "unknown"]
     fact_ids: _IdList
     quotes: _Quotes

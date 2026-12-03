@@ -1,0 +1,108 @@
+{
+  "actual_4096_serialized_arms": {
+    "serialized_context:4096:compact_citations": {
+      "all_required_facts_rate": 0.8719646799116998,
+      "all_required_facts_variants": 395,
+      "answerable_variants": 453,
+      "complete_variant_losses_from_dense50_to_top10": 33,
+      "complete_variant_losses_from_top10_to_actual_context": 20,
+      "covered_required_fact_instances": 661,
+      "first_loss_required_fact_instances": {
+        "absent_from_dense50": 5,
+        "excluded_by_actual_serialized_budget": 30,
+        "outside_ranked_top10": 42
+      },
+      "macro_query_known_fact_recall": 0.8785871964679912,
+      "micro_known_fact_recall": 0.8956639566395664,
+      "required_fact_instances": 738
+    },
+    "serialized_context:4096:full_provenance": {
+      "all_required_facts_rate": 0.8631346578366446,
+      "all_required_facts_variants": 391,
+      "answerable_variants": 453,
+      "complete_variant_losses_from_dense50_to_top10": 33,
+      "complete_variant_losses_from_top10_to_actual_context": 24,
+      "covered_required_fact_instances": 655,
+      "first_loss_required_fact_instances": {
+        "absent_from_dense50": 5,
+        "excluded_by_actual_serialized_budget": 36,
+        "outside_ranked_top10": 42
+      },
+      "macro_query_known_fact_recall": 0.869757174392936,
+      "micro_known_fact_recall": 0.8875338753387534,
+      "required_fact_instances": 738
+    }
+  },
+  "answerable_variants": 453,
+  "coverage_owner_file_sha256": "a5b2565765973a2ad981216aca8b4e1080da663adfd52f5a5322664575b4253e",
+  "dataset_digest": "0fb51512226b4a0918b7bcc858acf56a2a13c4066aade078809d1fd293e89254",
+  "existing_release_gate": "NO_GO_UNCHANGED",
+  "indexed_all_required_facts_variants": 453,
+  "input_file_sha256": {
+    "frozen-packs.json": "50e3ba323dcabf2bc2c8ef27ebb312336c9bfe05120d63cb1be349bda399988d",
+    "ingestion.json": "1052c891edce9cfaa78db67dd06a42d6210ea36549f92535c41a21212a0576dd",
+    "prediction-freeze.json": "1ff16c591ec8ac008bcd56bb2615ba0463fbefea9a64dc82fcaf89815f16f395",
+    "predictions.json": "9ce9b95c8acbb5e81c28b243a925724a40c66f2d3a466059b2b76c0c57b5b4e7",
+    "protocol.json": "969059dd075a055fcc534b35eed425a7387f50c109f896e94c32a7e87577092b"
+  },
+  "known_fact_coverage_is_not_full_relevance_or_answer_quality": true,
+  "measurement_source_sha256": "d0183d062e56be5633d0d47df1e18186f830e08b4b641892d7a77e2eb5875b12",
+  "no_answer_variants_excluded_from_fact_recall": 177,
+  "policy_or_threshold_changed": false,
+  "provider_calls": 0,
+  "queries": 630,
+  "ranked_cutoffs": {
+    "1": {
+      "all_required_facts_rate": 0.5717439293598234,
+      "all_required_facts_variants": 259,
+      "answerable_variants": 453,
+      "covered_required_fact_instances": 451,
+      "macro_query_known_fact_recall": 0.5728476821192053,
+      "micro_known_fact_recall": 0.6111111111111112,
+      "required_fact_instances": 738
+    },
+    "10": {
+      "all_required_facts_rate": 0.9161147902869757,
+      "all_required_facts_variants": 415,
+      "answerable_variants": 453,
+      "covered_required_fact_instances": 691,
+      "macro_query_known_fact_recall": 0.9227373068432672,
+      "micro_known_fact_recall": 0.9363143631436315,
+      "required_fact_instances": 738
+    },
+    "20": {
+      "all_required_facts_rate": 0.9624724061810155,
+      "all_required_facts_variants": 436,
+      "answerable_variants": 453,
+      "covered_required_fact_instances": 720,
+      "macro_query_known_fact_recall": 0.9690949227373068,
+      "micro_known_fact_recall": 0.975609756097561,
+      "required_fact_instances": 738
+    },
+    "5": {
+      "all_required_facts_rate": 0.8366445916114791,
+      "all_required_facts_variants": 379,
+      "answerable_variants": 453,
+      "covered_required_fact_instances": 636,
+      "macro_query_known_fact_recall": 0.8443708609271523,
+      "micro_known_fact_recall": 0.8617886178861789,
+      "required_fact_instances": 738
+    },
+    "50": {
+      "all_required_facts_rate": 0.9889624724061811,
+      "all_required_facts_variants": 448,
+      "answerable_variants": 453,
+      "covered_required_fact_instances": 733,
+      "macro_query_known_fact_recall": 0.9922737306843267,
+      "micro_known_fact_recall": 0.9932249322493225,
+      "required_fact_instances": 738
+    }
+  },
+  "retrieval_calls": 0,
+  "schema": "frozen-r2-ranked-known-fact-cutoffs/v1",
+  "selector_calls": 0,
+  "source_and_prediction_files_modified": false,
+  "sql_calls": 0,
+  "status": "OFFLINE_ADDITIVE_DIAGNOSTIC",
+  "unbudgeted_top10_is_verified_ceiling_for_actual_4096_serialized_arms": true
+}

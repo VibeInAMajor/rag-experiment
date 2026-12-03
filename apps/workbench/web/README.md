@@ -34,6 +34,8 @@ Both Preview and Live use the same operations API. A disconnected session labels
 
 The [browser smoke](scripts/agents-smoke.js) uses a dedicated loopback API, an isolated journal marked by `.ui005-smoke`, a real CLI catalog and controlled events. Set `AGENTS_SMOKE_URL`, `AGENTS_SMOKE_JOURNAL_DIR` and `AGENTS_SMOKE_PLAYWRIGHT` (the installed Playwright `index.mjs`), then run `node scripts/agents-smoke.js`. Optional `AGENTS_SMOKE_CHROME` selects an installed Chrome executable; `AGENTS_SMOKE_SCREENSHOT_DIR` saves the 1440/1292/390px geometry evidence. Never use the operator's actual history directory for this smoke.
 
+Agent events with resource observations also offer collapsed **Prompt cache diagnostics**, **Request composition**, **Provider quota diagnostics** and **Cache savings diagnostics**. Eligibility is an offline request estimate; provider-reported reads establish reuse. Component token estimates overlap and are not billable usage. Unknown quota values stay unreported. Spend's **Net cache savings** uses only the backend aggregate of exact per-call observations and shows its request coverage; negative values include cache creation cost. Cached evaluation results and their estimated avoided cost remain separate from provider savings. The removed event-detail identity/model/revision fields stay hidden.
+
 ## Start
 
 For the complete local application after the [one-time database setup](../api/README.md#optional-persistent-development-database), run from the repository root:

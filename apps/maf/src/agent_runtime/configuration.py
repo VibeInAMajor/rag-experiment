@@ -21,7 +21,7 @@ SEMANTIC_REVIEW_PROFILE = "semantic-review"
 MAX_RUN_COST_USD = Decimal("1.00")
 INPUT_FRAMING_TOKENS = 1_024
 _PER_MILLION = Decimal(1_000_000)
-_SOL_MAX_INPUT_TOKENS = 32_768
+_SOL_MAX_INPUT_TOKENS = 196_608
 _SOL_MAX_OUTPUT_TOKENS = 32_000
 _EFFORT_ENV = "MAF_OPENAI_REASONING_EFFORT"
 _MODEL_MAPPING = {SEMANTIC_REVIEW_PROFILE: "gpt-6.1-sol", "semantic-review-6.2": "gpt-6.2-sol"}
@@ -97,7 +97,7 @@ class ModelProfile:
     max_input_tokens: int = 8_192
     max_output_tokens: int = 2_048
     timeout_seconds: float = 90
-    max_response_bytes: int = 131_072
+    max_response_bytes: int = 1_048_576
 
     @property
     def estimated_max_cost_usd(self) -> Decimal:
@@ -113,7 +113,7 @@ class ModelProfile:
 class RunPolicy:
     allow_external: bool = False
     data_classification: DataClassification | None = None
-    max_cost_usd: Decimal = Decimal("0.45")
+    max_cost_usd: Decimal = Decimal("0.90")
     cache_layout: CacheLayout = "auto"
     cache_scope: str | None = None
     cache_data_reuse_allowed: bool = False

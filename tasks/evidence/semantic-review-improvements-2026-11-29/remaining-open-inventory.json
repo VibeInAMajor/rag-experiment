@@ -1,0 +1,57 @@
+{
+  "observation_scope": "HISTORICAL_TARGET_CUTOFF_BEFORE_LATEST_OWNER_REUSE_INVENTORY",
+  "latest_owner_status_artifact": "latest-owner-reuse-inventory.json",
+  "historical_namespace_blocker_resolved_in_current_045_owner": true,
+  "authenticated_043_target": {
+    "evidence_results": 73,
+    "families": 6,
+    "logical_contexts": 36,
+    "physical_attempts": 107,
+    "query_variants": 18,
+    "unique_context_results": 32,
+    "unresolved_logical_cases": 0
+  },
+  "cost_scenario": {
+    "authority_usd": "20",
+    "available_at_target_cutoff_usd": "7.55304526",
+    "basis": "OBSERVED_MEAN_BY_MODE_OF_PURPOSIVE_SIX_FAMILY_043_COHORT_NOT_A_PRICE_OR_QUALITY_GUARANTEE",
+    "context_known_mean_usd": "0.026862103125",
+    "evidence_known_mean_usd": "0.006021520547945205479452054795",
+    "excludes_new_source_derivations_retries_and_generation": true,
+    "remaining_assessment_scenario_usd": "21.16260224375000000000000000",
+    "remaining_context_scenario_usd": "14.129466243750",
+    "remaining_evidence_scenario_usd": "7.033136000000000000000000001",
+    "scenario_exceeds_current_remaining_authority": true,
+    "unknown_legacy_reuse_can_change_actual_remaining_calls": true
+  },
+  "entire_open": {
+    "families": 102,
+    "logical_contexts": 612,
+    "pooled_occurrences": 1241,
+    "query_variants": 306,
+    "unique_context_payload_slots": 558
+  },
+  "outside_authenticated_target": {
+    "families": 96,
+    "logical_contexts": 576,
+    "other_ledger_rows_semantically_unverified": 486,
+    "pooled_occurrences": 1168,
+    "query_variants": 288,
+    "unique_context_payload_slots": 526
+  },
+  "provider_requests": 0,
+  "reuse_inventory": {
+    "cross_runtime_or_rubric_reuse": "REQUIRES_EXISTING_OWNER_VALIDATION_NOT_AUTOMATIC",
+    "duplicate_logical_contexts_without_new_calls": 4,
+    "legacy_rows_asserted_reusable_for_new_full_revision": 0,
+    "legacy_validation_status": "NOT_REQUALIFIED_DO_NOT_INFER_NO_EXISTING_USEFUL_RESULTS",
+    "validated_exact_target_results": 105
+  },
+  "schema_version": "remaining-frozen-open-inventory/v1",
+  "unclosed_requirements": [
+    "Full corrected OPEN source/reference/pool/context owner reconciliation and immutable admission.",
+    "Full OPEN old-versus-new scores and eligibility after exact validated result reuse inventory.",
+    "External runtime strata remain separate; full semantic report rejects an unregistered preparation namespace.",
+    "Full corpus release gates cannot be inferred from the completed six-family cohort."
+  ]
+}

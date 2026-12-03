@@ -215,7 +215,7 @@ export type AgentQuotaObservation = {
 };
 export type AgentCacheObservation = {
   schema_version: 1;
-  policy_revision: "explicit-30m/v2";
+  policy_revision: "explicit-30m/v2" | "explicit-30m/v3";
   policy_fingerprint: string;
   requested_layout: "auto" | "static" | "disabled" | "scoped-reference";
   layout_revision:
@@ -296,6 +296,12 @@ export type AgentRun = {
   estimated_cost_usd: AgentMoney;
   cost_coverage: AgentCoverage;
   pending_reserve_usd: AgentMoney;
+  cache_savings?: {
+    estimated_without_cache_usd: AgentMoney;
+    estimated_net_savings_usd: string | null;
+    coverage: AgentCoverage;
+    unavailable_reason?: "missing_observations" | "aggregate_limit" | null;
+  } | null;
 };
 export type AgentEvent = {
   run_id: string;
@@ -358,6 +364,13 @@ export type AgentEvent = {
     input_measurement?: AgentInputMeasurement | null;
     quota?: AgentQuotaObservation | null;
     accounting?: AgentAccountingObservation | null;
+    accounting_rejection?:
+      | "model_mismatch"
+      | "incomplete_usage"
+      | "unmeasurable_savings"
+      | "inconsistent_savings"
+      | "tariff_mismatch"
+      | null;
     reserve_usd: AgentMoney;
   } | null;
 };

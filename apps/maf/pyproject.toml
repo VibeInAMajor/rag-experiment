@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rag-maf-agent-runtime"
-version = "0.4.2"
+version = "0.4.5"
 description = "Standalone Microsoft Agent Framework invocation runtime"
 license = "Apache-2.0"
 requires-python = ">=3.12"
@@ -29,7 +29,7 @@ packages = ["src/agent_runtime"]
 [tool.hatch.envs.default]
 python = "3.12"
 installer = "uv"
-dependencies = ["mypy>=1.19,<2", "pytest>=9,<10", "ruff>=0.16,<0.17"]
+dependencies = ["jsonschema>=4.23,<5", "mypy>=1.19,<2", "pytest>=9,<10", "ruff>=0.16,<0.17"]
 
 [tool.hatch.envs.default.scripts]
 run = "maf-agent {args}"

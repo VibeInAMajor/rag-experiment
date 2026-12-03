@@ -122,3 +122,80 @@ def test_disabled_or_unauthorized_cache_policy_cannot_create_a_data_breakpoint(p
     assert selected.key is None and selected.user_prefix is None and selected.user_suffix is None
     assert selected.observation is not None
     assert selected.observation.eligibility in {"disabled", "scope_required"}
+
+
+def test_schema_and_rubric_share_static_eligibility_without_caching_user_content(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from agent_runtime.agents.semantic_judge.agent import JUDGE_MODES
+
+    rubric = JUDGE_MODES["judge_evidence"].instructions
+    observed: list[str] = []
+
+    def estimate(text: str) -> int:
+        observed.append(text)
+        return 1200 if "stable-schema-sentinel" in text else 504
+
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", estimate)
+    profile = load_profiles({})["semantic-review"]
+    schema = {"schema": {"title": "stable-schema-sentinel", "type": "object"}}
+    selected = prompt_cache.select_prompt_cache(
+        profile=profile,
+        instructions=rubric,
+        response_format=schema,
+        input_json='{"candidate":"unique-private-suffix"}',
+        policy=CachePolicy(layout="static"),
+    )
+    assert selected.key is not None and selected.estimated_prefix_tokens == 1200
+    assert selected.user_prefix is selected.user_suffix is None
+    assert any("stable-schema-sentinel" in text and rubric in text for text in observed)
+    assert all("unique-private-suffix" not in text for text in observed if "stable-schema-sentinel" in text)
+    assert selected.observation is not None and selected.observation.policy_revision == "explicit-30m/v3"
+    assert prompt_cache.cache_policy_descriptor()["prefix_estimate_basis"] == "schema-and-visible-messages/v1"
+
+    changed = prompt_cache.select_prompt_cache(
+        profile=profile,
+        instructions=rubric,
+        response_format={"schema": {"type": "string"}},
+        input_json='{"candidate":"unique-private-suffix"}',
+        policy=CachePolicy(layout="static"),
+    )
+    assert changed.key is None and changed.estimated_prefix_tokens == 504
+
+
+def test_large_schema_does_not_authorize_an_unmeasured_rubric_or_override_disabled_layout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda _text: 5000)
+    selected = prompt_cache.select_prompt_cache(
+        profile=load_profiles({})["semantic-review"],
+        instructions="Unregistered developer guidance.",
+        response_format={"schema": {"type": "object"}},
+        input_json="{}",
+        policy=CachePolicy(layout="static"),
+    )
+    assert selected.key is None
+    assert selected.observation is not None and selected.observation.eligibility == "static_prefix_too_short"
+
+
+@pytest.mark.parametrize("policy", (CachePolicy(), CachePolicy(layout="static")))
+def test_missing_tokenizer_does_not_mislabel_a_known_rubric_schema_prefix_as_short(
+    policy: CachePolicy, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from agent_runtime.agents.semantic_judge.agent import JUDGE_MODES
+
+    monkeypatch.setattr(prompt_cache, "estimate_visible_tokens", lambda _text: None)
+    agent = JUDGE_MODES["judge_evidence"]
+    selected = prompt_cache.select_prompt_cache(
+        profile=load_profiles({})["semantic-review"],
+        instructions=agent.instructions,
+        response_format={"schema": agent.output_schema.model_json_schema()},
+        input_json="{}",
+        policy=policy,
+    )
+    assert selected.key is None and selected.user_prefix is None and selected.user_suffix is None
+    assert selected.estimated_prefix_tokens is None
+    assert selected.observation is not None
+    assert selected.observation.eligibility == "tokenizer_unavailable"
+    assert selected.observation.prefix_tokens is None
+    assert selected.observation.estimate_method is None

@@ -1,0 +1,2014 @@
+{
+  "current_source_review_overlay": {
+    "artifact": "current-source-review-overlay.json",
+    "primary_quarantined_selected_positions": 12,
+    "primary_source_point_precisions": null,
+    "source_confirmed_candidates": 69,
+    "source_disputed_model_candidates": 4
+  },
+  "limitations": [
+    "Purposive six-family OPEN cohort; correlated translations, no population-wide quality claim.",
+    "Full corrected OPEN audit and exhaustive corpus relevance remain separate incomplete gates.",
+    "Two original timeout costs remain unknown and reserved; positive cache savings cover only observed calls.",
+    "Other shared-ledger legacy rows are financially retained, semantically unverified and not reused or promoted."
+  ],
+  "logical_outcomes": {
+    "scope": "RAW_MODEL_RUNTIME_ONLY_NOT_SOURCE_ADMITTED_GOLD",
+    "semantic_unknown": 0,
+    "unresolved_operational_results": 0,
+    "validated_successes": 105
+  },
+  "physical_outcomes": {
+    "attempts": 107,
+    "errors": [
+      {
+        "code": "TIMEOUT",
+        "held_reserve_usd": "0.442112",
+        "resolved_by_one_explicit_new_producer": true,
+        "retained_as_semantic_judgment": false
+      },
+      {
+        "code": "TIMEOUT",
+        "held_reserve_usd": "0.442112",
+        "resolved_by_one_explicit_new_producer": true,
+        "retained_as_semantic_judgment": false
+      }
+    ],
+    "explicit_retry_successes": 2,
+    "independent_semantic_agreement_observations_added": 0,
+    "original_timeouts_retained": 2,
+    "successes": 105
+  },
+  "provenance": {
+    "final_independent_resolution_file_sha256": "cec9e5fbece88deeec193e71d0d96495ac665539dc379060b27ce99852cc3db6",
+    "private_aggregate_file_sha256": "1cb62b531f50bb22a764cfc37b35b5194a0eb47e3b33cdbf17b8f286fca17b2a"
+  },
+  "provider_observations": {
+    "by_eligibility_or_fallback": {
+      "eligible": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 105,
+        "cost_unknown_calls": 2,
+        "eligible_calls": 107,
+        "eligible_cold_write_calls": 15,
+        "eligible_read_hit_calls": 70,
+        "eligible_read_hit_rate": 0.6666666666666666,
+        "eligible_read_observed_calls": 105,
+        "eligible_read_share": 0.3575200422447314,
+        "eligible_read_share_observed_calls": 105,
+        "eligible_read_zero_calls": 35,
+        "eligible_warm_read_calls": 70,
+        "estimated_cost_usd": "1.29915830",
+        "estimated_net_savings_usd": "0.17683710",
+        "estimated_without_cache_usd_same_observed_calls": "1.4759954",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 107,
+          "p50": 11332,
+          "p95": 32656
+        },
+        "physical_calls": 107,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 105,
+        "savings_unknown_calls": 2,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 89370,
+            "total_calls": 107
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 18084,
+            "total_calls": 107
+          },
+          "input_tokens": {
+            "observed_calls": 105,
+            "tokens": 249972,
+            "total_calls": 107
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 142518,
+            "total_calls": 107
+          },
+          "output_tokens": {
+            "observed_calls": 105,
+            "tokens": 84187,
+            "total_calls": 107
+          },
+          "reasoning_tokens": {
+            "observed_calls": 105,
+            "tokens": 17498,
+            "total_calls": 107
+          }
+        }
+      }
+    },
+    "by_mode": {
+      "judge_context": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 32,
+        "cost_unknown_calls": 2,
+        "eligible_calls": 34,
+        "eligible_cold_write_calls": 6,
+        "eligible_read_hit_calls": 6,
+        "eligible_read_hit_rate": 0.1875,
+        "eligible_read_observed_calls": 32,
+        "eligible_read_share": 0.05068160714146372,
+        "eligible_read_share_observed_calls": 32,
+        "eligible_read_zero_calls": 26,
+        "eligible_warm_read_calls": 6,
+        "estimated_cost_usd": "0.85958730",
+        "estimated_net_savings_usd": "0.01000230",
+        "estimated_without_cache_usd_same_observed_calls": "0.8695896",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 34,
+          "p50": 28487,
+          "p95": 90004
+        },
+        "physical_calls": 34,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 32,
+        "savings_unknown_calls": 2,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 32,
+            "tokens": 6495,
+            "total_calls": 34
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 32,
+            "tokens": 6495,
+            "total_calls": 34
+          },
+          "input_tokens": {
+            "observed_calls": 32,
+            "tokens": 128153,
+            "total_calls": 34
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 32,
+            "tokens": 115163,
+            "total_calls": 34
+          },
+          "output_tokens": {
+            "observed_calls": 32,
+            "tokens": 53423,
+            "total_calls": 34
+          },
+          "reasoning_tokens": {
+            "observed_calls": 32,
+            "tokens": 7725,
+            "total_calls": 34
+          }
+        }
+      },
+      "judge_evidence": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 73,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 73,
+        "eligible_cold_write_calls": 9,
+        "eligible_read_hit_calls": 64,
+        "eligible_read_hit_rate": 0.8767123287671232,
+        "eligible_read_observed_calls": 73,
+        "eligible_read_share": 0.6803125949154073,
+        "eligible_read_share_observed_calls": 73,
+        "eligible_read_zero_calls": 9,
+        "eligible_warm_read_calls": 64,
+        "estimated_cost_usd": "0.43957100",
+        "estimated_net_savings_usd": "0.16683480",
+        "estimated_without_cache_usd_same_observed_calls": "0.6064058",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 73,
+          "p50": 9460,
+          "p95": 13830
+        },
+        "physical_calls": 73,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 73,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 73,
+            "tokens": 82875,
+            "total_calls": 73
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 73,
+            "tokens": 11589,
+            "total_calls": 73
+          },
+          "input_tokens": {
+            "observed_calls": 73,
+            "tokens": 121819,
+            "total_calls": 73
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 73,
+            "tokens": 27355,
+            "total_calls": 73
+          },
+          "output_tokens": {
+            "observed_calls": 73,
+            "tokens": 30764,
+            "total_calls": 73
+          },
+          "reasoning_tokens": {
+            "observed_calls": 73,
+            "tokens": 9773,
+            "total_calls": 73
+          }
+        }
+      }
+    },
+    "by_prefix_hash": {
+      "00c193132990def9bdeccc0cea53c2c3f741d3c1f1e4a18ad9d9ee965620a966": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 1,
+        "eligible_calls": 3,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0567424",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0567424",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 3,
+          "p50": 30819,
+          "p95": 90024
+        },
+        "physical_calls": 3,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 1,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 3
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 3
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7652,
+            "total_calls": 3
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7652,
+            "total_calls": 3
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3628,
+            "total_calls": 3
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 389,
+            "total_calls": 3
+          }
+        }
+      },
+      "030d3b8007ffab9f51db10058799151cdb45ad0265ecc7c66127de9ec41c92e6": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0586080",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0586080",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 29043,
+          "p95": 33917
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7660,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7660,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3796,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 387,
+            "total_calls": 2
+          }
+        }
+      },
+      "093918063ac7fd584ac82d97efec84e10d926eb401dffd9fc625b3bd6f870c44": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 10,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 10,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 9,
+        "eligible_read_hit_rate": 0.9,
+        "eligible_read_observed_calls": 10,
+        "eligible_read_share": 0.6957128977410736,
+        "eligible_read_share_observed_calls": 10,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 9,
+        "estimated_cost_usd": "0.05870062",
+        "estimated_net_savings_usd": "0.02324498",
+        "estimated_without_cache_usd_same_observed_calls": "0.0819456",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 10,
+          "p50": 9643,
+          "p95": 14450
+        },
+        "physical_calls": 10,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 10,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 11457,
+            "total_calls": 10
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 1273,
+            "total_calls": 10
+          },
+          "input_tokens": {
+            "observed_calls": 10,
+            "tokens": 16468,
+            "total_calls": 10
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 3738,
+            "total_calls": 10
+          },
+          "output_tokens": {
+            "observed_calls": 10,
+            "tokens": 4156,
+            "total_calls": 10
+          },
+          "reasoning_tokens": {
+            "observed_calls": 10,
+            "tokens": 1213,
+            "total_calls": 10
+          }
+        }
+      },
+      "222e0669cec834b1656ac3db4644ff65d4b74b6a2bcbc1723a36396bfc02f905": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0523600",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0523600",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 25648,
+          "p95": 28615
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7680,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7680,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3224,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 645,
+            "total_calls": 2
+          }
+        }
+      },
+      "3005ccef267d77fe3b5f2245e815e662af3ce2260896acdd475246b6cdcdb0f1": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.11940631625934606,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.0469524",
+        "estimated_net_savings_usd": "0.0016478",
+        "estimated_without_cache_usd_same_observed_calls": "0.0486002",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 15901,
+          "p95": 29107
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1070,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1070,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8961,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 6821,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 2626,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 471,
+            "total_calls": 2
+          }
+        }
+      },
+      "31628e7dec1af6a3ced3d7cbff796070ac9560afa1557119909d062b3360430e": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 10,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 10,
+        "eligible_cold_write_calls": 2,
+        "eligible_read_hit_calls": 8,
+        "eligible_read_hit_rate": 0.8,
+        "eligible_read_observed_calls": 10,
+        "eligible_read_share": 0.6567713122290818,
+        "eligible_read_share_observed_calls": 10,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 8,
+        "estimated_cost_usd": "0.0405042",
+        "estimated_net_savings_usd": "0.0195250",
+        "estimated_without_cache_usd_same_observed_calls": "0.0600292",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 10,
+          "p50": 4950,
+          "p95": 11756
+        },
+        "physical_calls": 10,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 10,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 10000,
+            "total_calls": 10
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 2500,
+            "total_calls": 10
+          },
+          "input_tokens": {
+            "observed_calls": 10,
+            "tokens": 15226,
+            "total_calls": 10
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 10,
+            "tokens": 2726,
+            "total_calls": 10
+          },
+          "output_tokens": {
+            "observed_calls": 10,
+            "tokens": 2412,
+            "total_calls": 10
+          },
+          "reasoning_tokens": {
+            "observed_calls": 10,
+            "tokens": 356,
+            "total_calls": 10
+          }
+        }
+      },
+      "364b814276d6ca42614197f0628cf2ffde4c87bcb211b76164d7b58d886bebc5": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 1,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 1,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 1,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 1,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.022924",
+        "estimated_net_savings_usd": "0.000000",
+        "estimated_without_cache_usd_same_observed_calls": "0.022924",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 1,
+          "p50": 23602,
+          "p95": 23602
+        },
+        "physical_calls": 1,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 1,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3610,
+            "total_calls": 1
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3610,
+            "total_calls": 1
+          },
+          "output_tokens": {
+            "observed_calls": 1,
+            "tokens": 1362,
+            "total_calls": 1
+          },
+          "reasoning_tokens": {
+            "observed_calls": 1,
+            "tokens": 224,
+            "total_calls": 1
+          }
+        }
+      },
+      "6c0865f2462a4ffe5125c31776fcdf2b5d7ae5a6233dba77204263d2909a1af0": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 15,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 15,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 14,
+        "eligible_read_hit_rate": 0.9333333333333333,
+        "eligible_read_observed_calls": 15,
+        "eligible_read_share": 0.7434402332361516,
+        "eligible_read_share_observed_calls": 15,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 14,
+        "estimated_cost_usd": "0.07726675",
+        "estimated_net_savings_usd": "0.03660525",
+        "estimated_without_cache_usd_same_observed_calls": "0.1138720",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 15,
+          "p50": 8429,
+          "p95": 12894
+        },
+        "physical_calls": 15,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 15,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 15,
+            "tokens": 17850,
+            "total_calls": 15
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 15,
+            "tokens": 1275,
+            "total_calls": 15
+          },
+          "input_tokens": {
+            "observed_calls": 15,
+            "tokens": 24010,
+            "total_calls": 15
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 15,
+            "tokens": 4885,
+            "total_calls": 15
+          },
+          "output_tokens": {
+            "observed_calls": 15,
+            "tokens": 5550,
+            "total_calls": 15
+          },
+          "reasoning_tokens": {
+            "observed_calls": 15,
+            "tokens": 1855,
+            "total_calls": 15
+          }
+        }
+      },
+      "6ee963e2a2b31f7dbe71d88c412f0777c0679997d8245afe10b486c68d3b5353": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 1,
+        "eligible_calls": 3,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.13315449335446897,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.05743452",
+        "estimated_net_savings_usd": "0.00168168",
+        "estimated_without_cache_usd_same_observed_calls": "0.0591162",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 3,
+          "p50": 33799,
+          "p95": 90004
+        },
+        "physical_calls": 3,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 1,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1092,
+            "total_calls": 3
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1092,
+            "total_calls": 3
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8201,
+            "total_calls": 3
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 6017,
+            "total_calls": 3
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3734,
+            "total_calls": 3
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 479,
+            "total_calls": 3
+          }
+        }
+      },
+      "81bd56db5e02402c27ab2894efa53fcaa5390b295ccf733e0ed98daa5278ed34": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 11,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 11,
+        "eligible_cold_write_calls": 2,
+        "eligible_read_hit_calls": 9,
+        "eligible_read_hit_rate": 0.8181818181818182,
+        "eligible_read_observed_calls": 11,
+        "eligible_read_share": 0.6256657509670909,
+        "eligible_read_share_observed_calls": 11,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 9,
+        "estimated_cost_usd": "0.0756910",
+        "estimated_net_savings_usd": "0.0219604",
+        "estimated_without_cache_usd_same_observed_calls": "0.0976514",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 11,
+          "p50": 10564,
+          "p95": 12768
+        },
+        "physical_calls": 11,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 11,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 11,
+            "tokens": 11160,
+            "total_calls": 11
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 11,
+            "tokens": 2480,
+            "total_calls": 11
+          },
+          "input_tokens": {
+            "observed_calls": 11,
+            "tokens": 17837,
+            "total_calls": 11
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 11,
+            "tokens": 4197,
+            "total_calls": 11
+          },
+          "output_tokens": {
+            "observed_calls": 11,
+            "tokens": 5310,
+            "total_calls": 11
+          },
+          "reasoning_tokens": {
+            "observed_calls": 11,
+            "tokens": 1468,
+            "total_calls": 11
+          }
+        }
+      },
+      "98c822ef19a32a22ecca81d9cd3c27681d8fbdbac3fc80460bb1b8bcaeb93f9c": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.12303454608056927,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.05108972",
+        "estimated_net_savings_usd": "0.00165088",
+        "estimated_without_cache_usd_same_observed_calls": "0.0527406",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 22415,
+          "p95": 28487
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1072,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1072,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8713,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 6569,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3052,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 594,
+            "total_calls": 2
+          }
+        }
+      },
+      "b2b40bcf89e95b9e4f7977aa82761d0792646541f2be33f606d0fcb6685cbece": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0495946",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0495946",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 24600,
+          "p95": 24622
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7938,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7938,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 2921,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 283,
+            "total_calls": 2
+          }
+        }
+      },
+      "b33014c560b0927338eda4e168e8a2c6ff65d6dc4a0a9fc19c53b80d17c50c4c": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 13,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 13,
+        "eligible_cold_write_calls": 2,
+        "eligible_read_hit_calls": 11,
+        "eligible_read_hit_rate": 0.8461538461538461,
+        "eligible_read_observed_calls": 13,
+        "eligible_read_share": 0.6764865598696714,
+        "eligible_read_share_observed_calls": 13,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 11,
+        "estimated_cost_usd": "0.09904609",
+        "estimated_net_savings_usd": "0.02974851",
+        "estimated_without_cache_usd_same_observed_calls": "0.1287946",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 13,
+          "p50": 11237,
+          "p95": 21392
+        },
+        "physical_calls": 13,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 13,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 13,
+            "tokens": 14949,
+            "total_calls": 13
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 13,
+            "tokens": 2718,
+            "total_calls": 13
+          },
+          "input_tokens": {
+            "observed_calls": 13,
+            "tokens": 22098,
+            "total_calls": 13
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 13,
+            "tokens": 4431,
+            "total_calls": 13
+          },
+          "output_tokens": {
+            "observed_calls": 13,
+            "tokens": 7289,
+            "total_calls": 13
+          },
+          "reasoning_tokens": {
+            "observed_calls": 13,
+            "tokens": 2597,
+            "total_calls": 13
+          }
+        }
+      },
+      "b37b5f37613dd7c8514f6f400be16de20bf97f38f354c3d473b8236870d9fe1d": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.11752509821038848,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.05534122",
+        "estimated_net_savings_usd": "0.00165858",
+        "estimated_without_cache_usd_same_observed_calls": "0.0569998",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 25494,
+          "p95": 29555
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1077,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1077,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 9164,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7010,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3349,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 767,
+            "total_calls": 2
+          }
+        }
+      },
+      "b6fc527e3125da92b8ff0ce2d7b09aef6026d1f47b38a46c8a995b0590953eac": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 14,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 14,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 13,
+        "eligible_read_hit_rate": 0.9285714285714286,
+        "eligible_read_observed_calls": 14,
+        "eligible_read_share": 0.6668831168831169,
+        "eligible_read_share_observed_calls": 14,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 13,
+        "estimated_cost_usd": "0.08836234",
+        "estimated_net_savings_usd": "0.03575066",
+        "estimated_without_cache_usd_same_observed_calls": "0.1241130",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 14,
+          "p50": 10069,
+          "p95": 12171
+        },
+        "physical_calls": 14,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 14,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 14,
+            "tokens": 17459,
+            "total_calls": 14
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 14,
+            "tokens": 1343,
+            "total_calls": 14
+          },
+          "input_tokens": {
+            "observed_calls": 14,
+            "tokens": 26180,
+            "total_calls": 14
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 14,
+            "tokens": 7378,
+            "total_calls": 14
+          },
+          "output_tokens": {
+            "observed_calls": 14,
+            "tokens": 6047,
+            "total_calls": 14
+          },
+          "reasoning_tokens": {
+            "observed_calls": 14,
+            "tokens": 2284,
+            "total_calls": 14
+          }
+        }
+      },
+      "c2f533962f272e6553d03d39806efd21859a8283f5118ede193529d74b209f72": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.14435971601367342,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.05699628",
+        "estimated_net_savings_usd": "0.00169092",
+        "estimated_without_cache_usd_same_observed_calls": "0.0586872",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 30902,
+          "p95": 31707
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1098,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1098,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7606,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 5410,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3814,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 528,
+            "total_calls": 2
+          }
+        }
+      },
+      "c6a65af29e922e39d9274ee6361e64c6a1ca62abf9f2b77abfca83c655d3cde6": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0512864",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0512864",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 24012,
+          "p95": 26511
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8207,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8207,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3021,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 447,
+            "total_calls": 2
+          }
+        }
+      },
+      "d770d8ecc01798c6ccef4182f79eb0279a3f86bf9d08026cfce7753c49c90efe": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 1,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 1,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 1,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 1,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.024376",
+        "estimated_net_savings_usd": "0.000000",
+        "estimated_without_cache_usd_same_observed_calls": "0.024376",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 1,
+          "p50": 26176,
+          "p95": 26176
+        },
+        "physical_calls": 1,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 1,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3610,
+            "total_calls": 1
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3610,
+            "total_calls": 1
+          },
+          "output_tokens": {
+            "observed_calls": 1,
+            "tokens": 1494,
+            "total_calls": 1
+          },
+          "reasoning_tokens": {
+            "observed_calls": 1,
+            "tokens": 228,
+            "total_calls": 1
+          }
+        }
+      },
+      "ddfc38766cb49ce8413ce0fa07a51a7f3811807cd6bdf517f9be17c7d49bedb8": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 1,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 1,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 1,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 1,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0254628",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0254628",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 1,
+          "p50": 27778,
+          "p95": 27778
+        },
+        "physical_calls": 1,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 1,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3219,
+            "total_calls": 1
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3219,
+            "total_calls": 1
+          },
+          "output_tokens": {
+            "observed_calls": 1,
+            "tokens": 1671,
+            "total_calls": 1
+          },
+          "reasoning_tokens": {
+            "observed_calls": 1,
+            "tokens": 218,
+            "total_calls": 1
+          }
+        }
+      },
+      "f51b8796a2ab8ad8fd8fea8da1ea6b6904d298248bf832de3b87c07b6205c7fd": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0555830",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0555830",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 28752,
+          "p95": 29735
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8000,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8000,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3453,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 412,
+            "total_calls": 2
+          }
+        }
+      },
+      "f666790a379c322f935cdc52c44e770131b4bb7857e97aab81d3c12409b996ba": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 1,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 1,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 1,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 1,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0235576",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0235576",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 1,
+          "p50": 24083,
+          "p95": 24083
+        },
+        "physical_calls": 1,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 1,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 0,
+            "total_calls": 1
+          },
+          "input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3613,
+            "total_calls": 1
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 1,
+            "tokens": 3613,
+            "total_calls": 1
+          },
+          "output_tokens": {
+            "observed_calls": 1,
+            "tokens": 1419,
+            "total_calls": 1
+          },
+          "reasoning_tokens": {
+            "observed_calls": 1,
+            "tokens": 195,
+            "total_calls": 1
+          }
+        }
+      },
+      "f8105846c35e32fbbb79b03333b3b2a91b14dcc900b70ec378108bf213d6652c": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0539946",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0539946",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 26149,
+          "p95": 26847
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8548,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8548,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3199,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 459,
+            "total_calls": 2
+          }
+        }
+      },
+      "fc78ef74f4b28bda563ab2476ede7467dcef128aa55e23537d80793d84b7c4e6": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 0,
+        "eligible_read_hit_calls": 0,
+        "eligible_read_hit_rate": 0.0,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.0,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 2,
+        "eligible_warm_read_calls": 0,
+        "estimated_cost_usd": "0.0568832",
+        "estimated_net_savings_usd": "0E-7",
+        "estimated_without_cache_usd_same_observed_calls": "0.0568832",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 28277,
+          "p95": 32656
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 0,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7656,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 7656,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 3640,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 472,
+            "total_calls": 2
+          }
+        }
+      },
+      "fc8d1fa2e6ab052a09eb9dd67d08be953d04b84b9f4e7b1ac7ed4e382b1b811d": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 2,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 2,
+        "eligible_cold_write_calls": 1,
+        "eligible_read_hit_calls": 1,
+        "eligible_read_hit_rate": 0.5,
+        "eligible_read_observed_calls": 2,
+        "eligible_read_share": 0.13382624768946397,
+        "eligible_read_share_observed_calls": 2,
+        "eligible_read_zero_calls": 1,
+        "eligible_warm_read_calls": 1,
+        "estimated_cost_usd": "0.06040056",
+        "estimated_net_savings_usd": "0.00167244",
+        "estimated_without_cache_usd_same_observed_calls": "0.0620730",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 2,
+          "p50": 32574,
+          "p95": 32710
+        },
+        "physical_calls": 2,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 2,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1086,
+            "total_calls": 2
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 1086,
+            "total_calls": 2
+          },
+          "input_tokens": {
+            "observed_calls": 2,
+            "tokens": 8115,
+            "total_calls": 2
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 2,
+            "tokens": 5943,
+            "total_calls": 2
+          },
+          "output_tokens": {
+            "observed_calls": 2,
+            "tokens": 4020,
+            "total_calls": 2
+          },
+          "reasoning_tokens": {
+            "observed_calls": 2,
+            "tokens": 527,
+            "total_calls": 2
+          }
+        }
+      }
+    },
+    "by_producer_cache_policy": {
+      "0.4.3:explicit-30m/v3": {
+        "cost_is_invoice": false,
+        "cost_observed_calls": 105,
+        "cost_unknown_calls": 2,
+        "eligible_calls": 107,
+        "eligible_cold_write_calls": 15,
+        "eligible_read_hit_calls": 70,
+        "eligible_read_hit_rate": 0.6666666666666666,
+        "eligible_read_observed_calls": 105,
+        "eligible_read_share": 0.3575200422447314,
+        "eligible_read_share_observed_calls": 105,
+        "eligible_read_zero_calls": 35,
+        "eligible_warm_read_calls": 70,
+        "estimated_cost_usd": "1.29915830",
+        "estimated_net_savings_usd": "0.17683710",
+        "estimated_without_cache_usd_same_observed_calls": "1.4759954",
+        "invalid_cache_usage_calls": 0,
+        "invocation_elapsed_ms": {
+          "observed_calls": 107,
+          "p50": 11332,
+          "p95": 32656
+        },
+        "physical_calls": 107,
+        "reasoning_is_subset_of_output": true,
+        "savings_observed_calls": 105,
+        "savings_unknown_calls": 2,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 89370,
+            "total_calls": 107
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 18084,
+            "total_calls": 107
+          },
+          "input_tokens": {
+            "observed_calls": 105,
+            "tokens": 249972,
+            "total_calls": 107
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 105,
+            "tokens": 142518,
+            "total_calls": 107
+          },
+          "output_tokens": {
+            "observed_calls": 105,
+            "tokens": 84187,
+            "total_calls": 107
+          },
+          "reasoning_tokens": {
+            "observed_calls": 105,
+            "tokens": 17498,
+            "total_calls": 107
+          }
+        }
+      }
+    },
+    "checkpoint_duplicate_records": 0,
+    "cost_is_invoice": false,
+    "cost_observed_calls": 105,
+    "cost_unknown_calls": 2,
+    "eligible_calls": 107,
+    "eligible_cold_write_calls": 15,
+    "eligible_read_hit_calls": 70,
+    "eligible_read_hit_rate": 0.6666666666666666,
+    "eligible_read_observed_calls": 105,
+    "eligible_read_share": 0.3575200422447314,
+    "eligible_read_share_observed_calls": 105,
+    "eligible_read_zero_calls": 35,
+    "eligible_warm_read_calls": 70,
+    "estimated_cost_usd": "1.29915830",
+    "estimated_net_savings_usd": "0.17683710",
+    "estimated_without_cache_usd_same_observed_calls": "1.4759954",
+    "invalid_cache_usage_calls": 0,
+    "invocation_elapsed_ms": {
+      "observed_calls": 107,
+      "p50": 11332,
+      "p95": 32656
+    },
+    "physical_calls": 107,
+    "pre_egress_results": 0,
+    "producer_identity_unavailable_calls": 2,
+    "reasoning_is_subset_of_output": true,
+    "savings_observed_calls": 105,
+    "savings_unknown_calls": 2,
+    "schema_version": "semantic-provider-observations/v1",
+    "tokens": {
+      "cached_input_tokens": {
+        "observed_calls": 105,
+        "tokens": 89370,
+        "total_calls": 107
+      },
+      "cached_write_input_tokens": {
+        "observed_calls": 105,
+        "tokens": 18084,
+        "total_calls": 107
+      },
+      "input_tokens": {
+        "observed_calls": 105,
+        "tokens": 249972,
+        "total_calls": 107
+      },
+      "ordinary_input_tokens": {
+        "observed_calls": 105,
+        "tokens": 142518,
+        "total_calls": 107
+      },
+      "output_tokens": {
+        "observed_calls": 105,
+        "tokens": 84187,
+        "total_calls": 107
+      },
+      "reasoning_tokens": {
+        "observed_calls": 105,
+        "tokens": 17498,
+        "total_calls": 107
+      }
+    }
+  },
+  "publication_scope_revision": {
+    "historical_limitations_retained": true,
+    "initial_publication_file_sha256": "544f13eadf927df133ca74a05ae116f1c2ea02f5303620cdd334f4f921f01698",
+    "legacy_486_unverified_statement_scope": "ISOLATED_043_REPORT_DOES_NOT_ASSERT_LATEST_CANONICAL_OWNER_HAS_ZERO_VERIFIED_LEGACY_LABELS",
+    "revision": 2,
+    "runtime_numeric_counts_receipts_and_costs_unchanged": true
+  },
+  "qualification": {
+    "new_paid_qualification_calls": 0,
+    "normal_control_contract": "32_controls_29_distinct_3_repeats",
+    "runtime_deployment_sha256": "858d62ee47a36456bdd5d2abadbc78eb73117e55cf4a5fefdddc587b204c8d34",
+    "runtime_revision": "0.4.3"
+  },
+  "schema_version": "useful-assessment-continuation/v2",
+  "scope": {
+    "evidence_assessments": 73,
+    "exact_duplicate_context_requests": 4,
+    "families": 6,
+    "initial_useful_pair": 2,
+    "logical_contexts": 36,
+    "logical_plan_rows": 109,
+    "query_variants": 18,
+    "remaining": 0,
+    "requested_additional_103_assessments_completed": 103,
+    "unique_assessments": 105,
+    "unique_context_assessments": 32
+  },
+  "semantic_results": {
+    "bounded_model_grade_changes_same_frozen_candidates": {
+      "grade_change_matrix": {
+        "0->0": 36,
+        "1->0": 14,
+        "1->1": 8,
+        "3->1": 4,
+        "3->3": 11
+      },
+      "occurrences": 73,
+      "old_positive_occurrences": 37,
+      "old_positive_with_unknown_new_grade": 0,
+      "positive_to_known_negative": 14,
+      "positive_to_negative_lower_bound": 0.3783783783783784,
+      "positive_to_negative_upper_bound": 0.3783783783783784,
+      "retrieval_improvement_claimed": false
+    },
+    "context_by_source_token_budget": {
+      "2048": {
+        "admission_failures": {},
+        "assessment_states": {
+          "judged": 18
+        },
+        "operational": {
+          "ADMITTED": 18
+        },
+        "phase_a": {
+          "ANSWER_PARTIALLY_SUPPORTED": 2,
+          "ANSWER_SUPPORTED": 15,
+          "RETRIEVAL_MISS": 1
+        },
+        "queries": 18,
+        "reference_answerability": {
+          "answerable": 18
+        },
+        "required_fact_coverage": {
+          "full_mean": 0.8888888888888888,
+          "observed_only_mean": 0.8888888888888888,
+          "observed_queries": 18,
+          "unknown_or_not_applicable_queries": 0
+        },
+        "strict_selected_positions": {
+          "judged": 126,
+          "positions": 126,
+          "strict_direct": 26,
+          "strict_useful": 44,
+          "unknown": 0
+        },
+        "sufficiency": {
+          "insufficient": 1,
+          "partial": 2,
+          "sufficient": 15
+        }
+      },
+      "4096": {
+        "admission_failures": {},
+        "assessment_states": {
+          "judged": 18
+        },
+        "operational": {
+          "ADMITTED": 18
+        },
+        "phase_a": {
+          "ANSWER_SUPPORTED": 18
+        },
+        "queries": 18,
+        "reference_answerability": {
+          "answerable": 18
+        },
+        "required_fact_coverage": {
+          "full_mean": 1.0,
+          "observed_only_mean": 1.0,
+          "observed_queries": 18,
+          "unknown_or_not_applicable_queries": 0
+        },
+        "strict_selected_positions": {
+          "judged": 177,
+          "positions": 177,
+          "strict_direct": 33,
+          "strict_useful": 64,
+          "unknown": 0
+        },
+        "sufficiency": {
+          "sufficient": 18
+        }
+      }
+    },
+    "context_sufficiency_unique": {
+      "insufficient": 1,
+      "partial": 2,
+      "sufficient": 29
+    },
+    "context_summary_logical": {
+      "admission_failures": {},
+      "assessment_states": {
+        "judged": 36
+      },
+      "operational": {
+        "ADMITTED": 36
+      },
+      "phase_a": {
+        "ANSWER_PARTIALLY_SUPPORTED": 2,
+        "ANSWER_SUPPORTED": 33,
+        "RETRIEVAL_MISS": 1
+      },
+      "queries": 36,
+      "reference_answerability": {
+        "answerable": 36
+      },
+      "required_fact_coverage": {
+        "full_mean": 0.9444444444444444,
+        "observed_only_mean": 0.9444444444444444,
+        "observed_queries": 36,
+        "unknown_or_not_applicable_queries": 0
+      },
+      "strict_direct_selected_position_precision": 0.19471947194719472,
+      "strict_selected_positions": {
+        "judged": 303,
+        "positions": 303,
+        "strict_direct": 59,
+        "strict_useful": 108,
+        "unknown": 0
+      },
+      "strict_useful_selected_position_precision": 0.3564356435643564,
+      "sufficiency": {
+        "insufficient": 1,
+        "partial": 2,
+        "sufficient": 33
+      }
+    },
+    "diagnostic_scope": "RAW_MODEL_RUNTIME_ONLY_SEE_CURRENT_SOURCE_REVIEW_OVERLAY",
+    "duplicate_token_share": "NOT_EVALUATED_UNMAPPED_SPANS",
+    "evidence_categories": {
+      "direct": 11,
+      "irrelevant": 3,
+      "partial": 9,
+      "supporting": 3,
+      "topically_related": 46,
+      "wrong_scope": 1
+    },
+    "evidence_grades": {
+      "0": 50,
+      "1": 12,
+      "3": 11
+    },
+    "full_open_metric_qualification": false,
+    "not_a_retrieval_improvement_claim": true,
+    "useful_token_share": "NOT_EVALUATED_UNMAPPED_SPANS"
+  },
+  "shared_budget_at_target_completion": {
+    "all_prior_charges_and_unknown_reserves_included": true,
+    "baseline_attempt_count": 593,
+    "baseline_attempts_sha256": "b2a1f6ca55e814269c413cba73e486910e4896763dfb94823395b81a19d2f98a",
+    "held_unknown_cost_usd": "6.088192",
+    "known_cost_usd": "6.35876274",
+    "ledger_bytes_unchanged": true,
+    "ledger_file_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765",
+    "ledger_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765",
+    "legacy_semantic_status": "UNVERIFIED_NOT_REUSED_OR_PROMOTED",
+    "original_target_operational_errors_retained_as_nonsemantic": 2,
+    "policy_sha256": "e7e77e3d225b523fcffd2cb54f74db0e73a21200d284faf9c323c4ade0b9d123",
+    "provider_requests": 0,
+    "schema_version": "financial-baseline-retention-handoff/v1",
+    "semantic_qualification_scope": "ONLY_105_LOGICAL_TARGET_ASSESSMENTS_USING_105_SUCCESSFUL_PRODUCERS",
+    "shared_dispatch_snapshot": {
+      "authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+      "completed_attempts": 592,
+      "known_cost_attempts": 583,
+      "max_cost_usd": "20",
+      "physical_requests_or_uncertain": 593,
+      "reserved_or_observed_cost_usd": "12.44695474",
+      "schema_version": 1,
+      "uncertain_attempts": 1
+    },
+    "target_inventory_sha256": "47d244fc785537b0975f4004c1cec384bbb6f279e71682019a209981d679a3c8",
+    "target_proof_file_sha256": "cec9e5fbece88deeec193e71d0d96495ac665539dc379060b27ce99852cc3db6",
+    "unqualified_legacy_attempts_retained": 486
+  },
+  "status": "105_LOGICAL_ASSESSMENTS_VALIDATED",
+  "target_cost": {
+    "cache_counterfactual_scope": "105_KNOWN_PHYSICAL_CALLS_ONLY_TWO_TIMEOUT_COSTS_UNOBSERVED",
+    "conservative_known_plus_held_usd": "2.18338230",
+    "cost_is_invoice": false,
+    "known_recorded_estimate_usd": "1.29915830",
+    "unknown_cost_held_reserve_usd": "0.884224"
+  },
+  "target_plan_sha256": "2a56b4144a080b3876bd1aadcaedb88463f1f4eba4985d63bd3450c73f3187cf",
+  "verification": {
+    "captured_source_sha256": "b1e020c2acdf1808a73a030f7f64d00d1aad2b32790a4da3d9d2454a8165a6a2",
+    "configured_strict_markers_retained": true,
+    "counts": {
+      "failed": 0,
+      "passed": 382,
+      "skipped": 0
+    },
+    "credential_read": false,
+    "deployment_sha256": "858d62ee47a36456bdd5d2abadbc78eb73117e55cf4a5fefdddc587b204c8d34",
+    "exit_code": 0,
+    "historical_node_selection": 339,
+    "immutable_test_source_verified_before_after": true,
+    "initial_full_capture_preserved": {
+      "cause": "Concurrent fake clock advanced before both worker reservations; test-only synchronization corrected, two-admission/third-refusal invariants retained.",
+      "failed": 1,
+      "passed": 338
+    },
+    "new_runner_guards": 43,
+    "provider_requests": 0,
+    "test_origin": "339 historical node IDs using captured current test contracts plus 43 frozen-runtime guards"
+  },
+  "zero_call_verification": {
+    "credential_read": false,
+    "independent_proof_file_sha256": "cec9e5fbece88deeec193e71d0d96495ac665539dc379060b27ce99852cc3db6",
+    "original_errors_provenance_verified": 2,
+    "provider_requests": 0,
+    "selected_target_ledger_entries_unchanged": true,
+    "successful_producers_authenticated": 105,
+    "whole_ledger_financial_cutoff_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765"
+  }
+}

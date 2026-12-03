@@ -1,0 +1,411 @@
+{
+  "browser_visual_check": "NOT_PERFORMED",
+  "budget": {
+    "authority_amendment": {
+      "added_usd": "10",
+      "amendment_sha256": "50992f555f7d80a789b2452661b926c48ccba03658c574764aa9ce2a602e8c61",
+      "effective_total_usd": "20",
+      "operator_approval_sha256": "cd9a1903afeda7c3aa964e392233f5df6102112c3a47d1658b8701543b33faec",
+      "original_authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+      "prior_effective_total_usd": "10",
+      "prior_ledger_sha256": "7d5d4913eca71c7da323bd9c1f4dc236ee23aae2cc96ecf0076bcb7f09714be1"
+    },
+    "authority_usd": "20",
+    "completed_attempts": 718,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "11.444224",
+    "historical_costs_repriced": false,
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "7.92936826",
+    "known_plus_held_usd": "19.37359226",
+    "physical_requests_or_uncertain": 719,
+    "prior_attempts_and_holds_included": true,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "0.62640774"
+  },
+  "cache_observations": {
+    "cache_write_premiums_included": true,
+    "current_045_by_mode": {
+      "judge_context": {
+        "cost_observed_calls": 46,
+        "cost_unknown_calls": 8,
+        "eligible_calls": 54,
+        "eligible_read_hit_calls": 3,
+        "eligible_read_hit_rate": 0.06521739130434782,
+        "eligible_read_observed_calls": 46,
+        "eligible_read_share": 0.016538504080523615,
+        "estimated_cost_usd": "1.24084939",
+        "estimated_net_savings_usd": "0.00101541",
+        "estimated_without_cache_usd_same_observed_calls": "1.2418648",
+        "invocation_elapsed_ms": {
+          "observed_calls": 54,
+          "p50": 25080,
+          "p95": 90007
+        },
+        "physical_calls": 54,
+        "savings_observed_calls": 46,
+        "savings_unknown_calls": 8,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 46,
+            "tokens": 3439,
+            "total_calls": 54
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 46,
+            "tokens": 11222,
+            "total_calls": 54
+          },
+          "input_tokens": {
+            "observed_calls": 46,
+            "tokens": 207939,
+            "total_calls": 54
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 46,
+            "tokens": 193278,
+            "total_calls": 54
+          },
+          "output_tokens": {
+            "observed_calls": 46,
+            "tokens": 71309,
+            "total_calls": 54
+          },
+          "reasoning_tokens": {
+            "observed_calls": 46,
+            "tokens": 9843,
+            "total_calls": 54
+          }
+        }
+      },
+      "judge_evidence": {
+        "cost_observed_calls": 74,
+        "cost_unknown_calls": 0,
+        "eligible_calls": 74,
+        "eligible_read_hit_calls": 68,
+        "eligible_read_hit_rate": 0.918918918918919,
+        "eligible_read_observed_calls": 74,
+        "eligible_read_share": 0.6962424483834562,
+        "estimated_cost_usd": "0.40323305",
+        "estimated_net_savings_usd": "0.17127275",
+        "estimated_without_cache_usd_same_observed_calls": "0.5745058",
+        "invocation_elapsed_ms": {
+          "observed_calls": 74,
+          "p50": 7836,
+          "p95": 13024
+        },
+        "physical_calls": 74,
+        "savings_observed_calls": 74,
+        "savings_unknown_calls": 0,
+        "tokens": {
+          "cached_input_tokens": {
+            "observed_calls": 74,
+            "tokens": 83900,
+            "total_calls": 74
+          },
+          "cached_write_input_tokens": {
+            "observed_calls": 74,
+            "tokens": 7415,
+            "total_calls": 74
+          },
+          "input_tokens": {
+            "observed_calls": 74,
+            "tokens": 120504,
+            "total_calls": 74
+          },
+          "ordinary_input_tokens": {
+            "observed_calls": 74,
+            "tokens": 29189,
+            "total_calls": 74
+          },
+          "output_tokens": {
+            "observed_calls": 74,
+            "tokens": 28127,
+            "total_calls": 74
+          },
+          "reasoning_tokens": {
+            "observed_calls": 74,
+            "tokens": 10025,
+            "total_calls": 74
+          }
+        }
+      }
+    },
+    "current_045_cache_v3": {
+      "cost_observed_calls": 120,
+      "cost_unknown_calls": 8,
+      "eligible_calls": 128,
+      "eligible_read_hit_calls": 71,
+      "eligible_read_hit_rate": 0.5916666666666667,
+      "eligible_read_observed_calls": 120,
+      "eligible_read_share": 0.26591828719138483,
+      "estimated_cost_usd": "1.64408244",
+      "estimated_net_savings_usd": "0.17228816",
+      "estimated_without_cache_usd_same_observed_calls": "1.8163706",
+      "invocation_elapsed_ms": {
+        "observed_calls": 128,
+        "p50": 10892,
+        "p95": 89998
+      },
+      "physical_calls": 128,
+      "savings_observed_calls": 120,
+      "savings_unknown_calls": 8,
+      "tokens": {
+        "cached_input_tokens": {
+          "observed_calls": 120,
+          "tokens": 87339,
+          "total_calls": 128
+        },
+        "cached_write_input_tokens": {
+          "observed_calls": 120,
+          "tokens": 18637,
+          "total_calls": 128
+        },
+        "input_tokens": {
+          "observed_calls": 120,
+          "tokens": 328443,
+          "total_calls": 128
+        },
+        "ordinary_input_tokens": {
+          "observed_calls": 120,
+          "tokens": 222467,
+          "total_calls": 128
+        },
+        "output_tokens": {
+          "observed_calls": 120,
+          "tokens": 99436,
+          "total_calls": 128
+        },
+        "reasoning_tokens": {
+          "observed_calls": 120,
+          "tokens": 19868,
+          "total_calls": 128
+        }
+      }
+    },
+    "dataset_all_producers": {
+      "cost_observed_calls": 689,
+      "cost_unknown_calls": 16,
+      "eligible_calls": 297,
+      "eligible_read_hit_calls": 189,
+      "eligible_read_hit_rate": 0.6654929577464789,
+      "eligible_read_observed_calls": 284,
+      "eligible_read_share": 0.3406812874286111,
+      "estimated_cost_usd": "7.65876606",
+      "estimated_net_savings_usd": "0.46718474",
+      "estimated_without_cache_usd_same_observed_calls": "8.1259508",
+      "invocation_elapsed_ms": {
+        "observed_calls": 704,
+        "p50": 10838,
+        "p95": 31707
+      },
+      "physical_calls": 705,
+      "savings_observed_calls": 689,
+      "savings_unknown_calls": 16,
+      "tokens": {
+        "cached_input_tokens": {
+          "observed_calls": 689,
+          "tokens": 235746,
+          "total_calls": 705
+        },
+        "cached_write_input_tokens": {
+          "observed_calls": 689,
+          "tokens": 46408,
+          "total_calls": 705
+        },
+        "input_tokens": {
+          "observed_calls": 689,
+          "tokens": 1271544,
+          "total_calls": 705
+        },
+        "ordinary_input_tokens": {
+          "observed_calls": 689,
+          "tokens": 989390,
+          "total_calls": 705
+        },
+        "output_tokens": {
+          "observed_calls": 689,
+          "tokens": 484414,
+          "total_calls": 705
+        },
+        "reasoning_tokens": {
+          "observed_calls": 689,
+          "tokens": 87964,
+          "total_calls": 705
+        }
+      }
+    },
+    "latency_causality": "NOT_ESTABLISHED",
+    "unknown_costs_replaced_with_zero": false
+  },
+  "context_comparison_owner_sha256": "7cd1bb98690b22a026731f62f61d26d61c0de691d31514c25e1c6810f8e2977f",
+  "context_logical_states_by_budget": {
+    "16384": {
+      "judged": 48,
+      "missing": 247,
+      "operational_error": 11
+    },
+    "2048": {
+      "judged": 53,
+      "missing": 247,
+      "operational_error": 6
+    },
+    "4096": {
+      "judged": 48,
+      "missing": 247,
+      "operational_error": 11
+    }
+  },
+  "context_source_catalog_sha256": "68a65598993a344709073197a5446414c8c940192705f82d0ea30d4017adc858",
+  "context_source_comparison": {
+    "canonical_logical_contexts_total": 918,
+    "constraint_semantics": "NOT_EVALUATED",
+    "exhaustive_span_token_partition": "NOT_EVALUATED",
+    "explicit_finite_source_supersessions": 5,
+    "explicit_finite_vocabulary_normalizations": 32,
+    "logical_contexts": 909,
+    "logical_contexts_without_registered_expectation": 9,
+    "logical_states": {
+      "CONFIRMED": 144,
+      "DISPUTED": 5,
+      "OPERATIONAL_ERROR": 28,
+      "UNOBSERVED": 732,
+      "UNRESOLVED_UNKNOWN_EXPECTATION": 0
+    },
+    "native_admission_grades_references_unchanged": true,
+    "physical_states": {
+      "CONFIRMED": 93,
+      "DISPUTED": 5,
+      "OPERATIONAL_ERROR": 17,
+      "UNOBSERVED": 469,
+      "UNRESOLVED_UNKNOWN_EXPECTATION": 0
+    },
+    "registered_artifacts": 20,
+    "scope": "Only the explicitly registered frozen source controls; exact request bodies deduplicated, all canonical logical budget aliases retained. Unknown expectations remain unresolved and in the full denominators.",
+    "unique_physical_requests": 584
+  },
+  "created_at": "2026-11-29T20:57:03.774215+00:00",
+  "document_execution": {
+    "canonical_art004_reference_admitted": false,
+    "code_sha256": {
+      "document_physical_owner.py": "d0d827f0db31d83e0e2a6a9a6ff409489fcff2d0e60da7dba4c10df820614444",
+      "physical_ownership.py": "8a47ccee01176bfb1437100a16fbf2b661e884aacd07047b71d11f5bd33e8ed5",
+      "semantic_document_execution.py": "e8580195dda5c23e55c87c3707a907c0bfcb61e98f3359e5e5498f79f455e025"
+    },
+    "deadline_seconds": 90,
+    "focused_checks": {
+      "document_execution_tests_passed": 19,
+      "document_financial_native_mutation_and_partition_tests_passed": 19,
+      "format_check": "PASS",
+      "legacy_physical_and_report_integration_tests_passed": 26,
+      "ruff_E9_F_I": "PASS"
+    },
+    "full_input_conservative_units": 196608,
+    "generated_tokens": 32000,
+    "independent_reference_review": "PENDING",
+    "new_allowance_usd": "0",
+    "per_excerpt_and_quote_unicode_characters": 32768,
+    "real_provider_end_to_end": "NOT_EXECUTED",
+    "response_bytes": 1048576,
+    "stdin_utf8_bytes": 262144,
+    "total_original_file_small_fixed_cap": false,
+    "whole_document_semantic_verdict": "NOT_EVALUATED",
+    "workbench_text_upload_bytes_unchanged": 1048576,
+    "working_target_tokens": 32768
+  },
+  "evidence_canonical_sha256": {
+    "cache_accounting": "8b18d2bf3cc8e97401ea69c03cbad5617d23f00fd7c497f20ba5d2a8be42c72f",
+    "cache_current_by_mode": "1600709bfe21d39338d78e4873edcdf0fa4a450d1a497504587503e1297ecddd",
+    "current_document_zero_egress": "4c7ec8e5dc2932bb99352ea53a8a261ab5eddffb42ac85f7453fabaab50fca12",
+    "document_execution": "ed4f92fdac89a5d1b4d15ed715b0541405fa4b49d779f1106ba118d3ca806a79",
+    "source_adjudications": "94d1005d655a6204981e12f453c90f4617750b558d72ef23647bd69f24e32fbb"
+  },
+  "full_open_point_metrics": "NOT_EVALUABLE_INCOMPLETE_SOURCE_AND_JUDGMENT_COVERAGE",
+  "html_file_sha256": "e65feb306a603b7d0d1c3803324ae194002fc5a7928bd33390311e5accb37221",
+  "html_snapshot_sha256": "151b1dca3915bfefaa2157fc722c91249127dde3ccfc6b3984806b044724c33a",
+  "independent_candidate_source_review": {
+    "missing_review_is_not_automatic_model_unknown": true,
+    "pool_occurrences": 1241,
+    "reviewed_occurrences": 276,
+    "statuses": {
+      "CONFIRMED": 253,
+      "DISPUTED": 23
+    },
+    "validated_model_judgments_without_independent_review": 0
+  },
+  "ledger_sha256": "d2f275376be8b983febe791ea25ce4b1b96af4559de87d4968d7e79f214554d0",
+  "master_scope": {
+    "contexts": 918,
+    "families": 102,
+    "pool_occurrences": 1241,
+    "queries": 306,
+    "top10_positions": 3060
+  },
+  "physical_owner_counts": [
+    {
+      "attempts": 705,
+      "owner_kind": "dataset",
+      "producer_kind": "dataset"
+    },
+    {
+      "attempts": 6,
+      "owner_kind": "answer_experiment",
+      "producer_kind": "generate_answer"
+    },
+    {
+      "attempts": 3,
+      "owner_kind": "answer_experiment",
+      "producer_kind": "judge_answer_context"
+    },
+    {
+      "attempts": 3,
+      "owner_kind": "answer_experiment",
+      "producer_kind": "judge_answer_source"
+    },
+    {
+      "attempts": 2,
+      "owner_kind": "operational_recovery",
+      "producer_kind": "operational_recovery"
+    }
+  ],
+  "pool_dispositions": {
+    "blocked": 23,
+    "judged": 253,
+    "missing": 957,
+    "operational_error": 8
+  },
+  "production_qualification": "NOT_ESTABLISHED",
+  "provider_requests_by_publication": 0,
+  "registered_pending_by_mode": {
+    "judge_context": 469,
+    "judge_evidence": 945
+  },
+  "registered_pending_requests": 1414,
+  "schema_version": 1,
+  "source_adjudications": {
+    "actions": {
+      "confirm_model_grade": 6,
+      "present_source_disagreement": 21,
+      "present_source_fact_disagreement": 2
+    },
+    "authorized_adjudications": 29,
+    "known_source_ground_truths": 29,
+    "model_grade_substitutions": 0,
+    "model_ranking_disagreement_policy": "QUARANTINE_MODEL_LABEL_KEEP_KNOWN_SOURCE_GRADE_SEPARATE",
+    "model_source_disagreements": 21,
+    "model_source_fact_disagreements": 2,
+    "source_adjudicated_ranking": "NOT_EVALUATED_SEPARATE_SCORE_LAYER"
+  },
+  "source_references": {
+    "admitted_families": 101,
+    "admitted_variants": 303,
+    "states": {
+      "uncertain_physical_attempt": 1,
+      "validated_result": 305
+    }
+  },
+  "status": "IN_PROGRESS_AT_SHARED_BUDGET_BOUNDARY",
+  "unplanned_art004_evidence_occurrences": 12,
+  "unplanned_art004_logical_contexts": 9,
+  "verified_report_sha256": "f12d31c83f24b56c3b32d921912831f3f9745cdcd4c173d944c5f04394d67cd0"
+}

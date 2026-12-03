@@ -251,6 +251,107 @@ it("does not turn missing usage or cost into zero or an estimate", async () => {
   ).toBeTruthy();
 });
 
+it("exposes cache bypass, request composition and quota in collapsed diagnostics while Spend uses backend savings", async () => {
+  fixture.run.physical_requests = 2;
+  fixture.run.cache_savings = {
+    estimated_without_cache_usd: "0.00003220",
+    estimated_net_savings_usd: "-0.00000055",
+    coverage: { known_calls: 1, total_calls: 2 },
+  };
+  fixture.events[1] = {
+    ...fixture.events[1],
+    kind: "call_completed",
+    call: {
+      call_id: "observed-call",
+      case_id: "observed-case",
+      mode: "judge_evidence",
+      actual_model: "gpt-6.1-sol",
+      provider_request_id: null,
+      requests: 1,
+      elapsed_ms: 50,
+      usage: null,
+      estimated_cost_usd: null,
+      reserve_usd: null,
+      cache: {
+        schema_version: 1,
+        policy_revision: "explicit-30m/v3",
+        policy_fingerprint: "a".repeat(64),
+        requested_layout: "scoped-reference",
+        layout_revision: "no-breakpoint/v1",
+        eligibility: "prefix_too_short",
+        scope_hash: null,
+        key_hash: null,
+        prefix_tokens: 800,
+        suffix_tokens: 100,
+        estimate_method: "o200k_base/offline/v1",
+      },
+      input_measurement: {
+        schema_version: 1,
+        wire_bytes: 9000,
+        instructions_bytes: 900,
+        schema_bytes: 2000,
+        input_bytes: 4000,
+        reference_bytes: 1500,
+        candidate_bytes: 1000,
+        context_bytes: null,
+        answer_bytes: null,
+        control_bytes: null,
+        instructions_tokens: 200,
+        schema_tokens: 600,
+        input_tokens: 1000,
+        reference_tokens: 400,
+        candidate_tokens: 250,
+        context_tokens: null,
+        answer_tokens: null,
+        control_tokens: null,
+        estimated_input_tokens: 1800,
+        token_estimate_method: "o200k_base/offline/v1",
+        estimates_additive: false,
+        billable: false,
+      },
+      quota: {
+        schema_version: 1,
+        source: "provider_headers/v1",
+        request_limit: 5,
+        request_remaining: 0,
+        token_limit: null,
+        token_remaining: null,
+        reset_requests_seconds: 2.5,
+        reset_tokens_seconds: null,
+        retry_after_seconds: null,
+      },
+    },
+  };
+  render(<AgentsView />);
+  const spend = await screen.findByRole("complementary", { name: "Spend" });
+  expect(within(spend).getByText("$-0.00000055")).toBeTruthy();
+  const activity = screen.getByRole("region", { name: "Run activity" });
+  fireEvent.click(
+    within(activity).getByRole("button", { name: /Evidence review completed/ }),
+  );
+  for (const summary of [
+    "Prompt cache diagnostics",
+    "Request composition",
+    "Provider quota diagnostics",
+  ]) {
+    const toggle = within(activity).getByText(summary, { exact: true });
+    expect((toggle.closest("details") as HTMLDetailsElement).open).toBe(false);
+    fireEvent.click(toggle);
+  }
+  expect(within(activity).getByText("Prefix too short")).toBeTruthy();
+  expect(
+    within(activity).getByText("Requests remaining").nextElementSibling
+      ?.textContent,
+  ).toBe("0");
+  expect(
+    within(activity).getByText("Token limit").nextElementSibling?.textContent,
+  ).toBe("—");
+  expect(within(activity).getByText(/Estimates overlap/)).toBeTruthy();
+  expect(
+    within(activity).queryByText("Requested model", { exact: true }),
+  ).toBeNull();
+});
+
 it("honors server eligibility and persists a compatible alternate without a qualification gate", async () => {
   fixture.catalog.agents[0].profiles[1].selectable = false;
   render(<AgentsView />);

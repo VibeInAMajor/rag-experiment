@@ -1,6 +1,7 @@
 import asyncio
 import json
 from hashlib import sha256
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
@@ -9,6 +10,7 @@ from pydantic import JsonValue
 from agent_runtime.agents.semantic_judge.contracts import DeriveReferenceResult
 from agent_runtime.configuration import SEMANTIC_REVIEW_PROFILE, RunPolicy, load_profiles
 from agent_runtime.contracts import ErrorCode, InvocationRequest
+from agent_runtime.rejected_outputs import RejectedOutputStore
 from agent_runtime.runtime import AgentApplication, AgentRuntime, ProviderObservation
 
 _KEY = "test-only-credential"
@@ -107,7 +109,7 @@ def test_context_fragment_limit_is_enforced_before_provider_access(count: int, c
     ],
 )
 def test_application_validates_and_locates_returned_quote(
-    text: str, end: int | None, stage: str | None, reason: str | None, field: str | None
+    tmp_path: Path, text: str, end: int | None, stage: str | None, reason: str | None, field: str | None
 ) -> None:
     reply = {
         "mode": "derive_reference",
@@ -129,27 +131,37 @@ def test_application_validates_and_locates_returned_quote(
     port.invoke.return_value = json.dumps(reply)
     app = AgentApplication(lambda: port, load_profiles({}))
     observation = ProviderObservation()
+    directory = tmp_path / "private"
+    directory.mkdir(mode=0o700)
+    rejected_outputs = RejectedOutputStore(directory)
     result = asyncio.run(
         app.invoke(
             _request(),
             policy=RunPolicy(allow_external=True, data_classification="synthetic"),
             environ={"OPENAI_API_KEY": _KEY},
             observation=observation,
+            rejected_outputs=rejected_outputs,
         )
     )
 
     assert port.invoke.call_args.kwargs["output_schema"] is DeriveReferenceResult
     assert json.loads(port.invoke.call_args.kwargs["input_json"]) == _INPUT
     assert result.metadata.prompt_revision == "derive_reference/2"
-    assert result.metadata.output_schema_revision == "derive_reference/2"
+    assert result.metadata.output_schema_revision == "derive_reference/4"
     assert observation.failure_stage == stage
     assert observation.failure_reason == reason
     assert observation.failure_field == field
     if stage is None:
         verdict = DeriveReferenceResult.model_validate(result.output)
         assert verdict.facts[0].quotes[0].start == 140 + _SOURCE.index(_QUOTE)
+        assert rejected_outputs.receipt is None and list(directory.iterdir()) == []
     else:
         assert result.error is not None
         assert result.error.code == ErrorCode.INVALID_OUTPUT
         assert text not in result.model_dump_json()
         assert result.output is None
+        (artifact,) = directory.iterdir()
+        replay = app.replay_rejected_output(_request(), artifact=artifact)
+        assert replay["validation"] == "rejected"
+        assert replay["diagnostic"] == observation.diagnostic_metadata(succeeded=False)
+        assert replay["physical_requests"] == 0 and replay["admitted_as_judgment"] is False

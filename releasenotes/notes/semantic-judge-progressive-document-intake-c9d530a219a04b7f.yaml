@@ -1,0 +1,21 @@
+enhancements:
+  - |
+    Standalone Semantic Judge 0.4.5 accepts exact source excerpts and quotations
+    up to 32,768 Unicode characters, with larger request and response envelopes.
+    Its provider schemas now expose quotation and summary length bounds.
+    Callers can process larger documents through source-preserving windows and
+    resumable coverage checkpoints without treating a partial read as complete.
+fixes:
+  - |
+    Provider-facing string schemas use standard length bounds, avoiding the
+    unsupported regex lookaround in 0.4.4 while retaining local evidence checks.
+  - |
+    The optional private rejected-response store also retains bounded provider
+    HTTP-error diagnostics. Error status and body availability remain distinct
+    from model verdicts; ordinary logs omit response bodies and credentials.
+upgrade:
+  - |
+    Freeze a new caller runtime/schema identity before using 0.4.5. The default
+    per-call budget is USD 0.90, including a USD 0.892672 worst-case reservation;
+    aggregate spending limits still apply. Preserve historical receipts and
+    results under their original producer identities.

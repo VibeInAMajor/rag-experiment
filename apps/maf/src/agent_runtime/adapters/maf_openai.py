@@ -182,11 +182,25 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             self._observation.correlation_id = correlation_id
             self._observation.quota = _reported_quota(response.headers)
             if response.status_code == 429:
+                if self._observation.on_provider_error is not None:
+                    try:
+                        body = await _read_bounded(response, limit=self._profile.max_response_bytes)
+                    except Exception as exc:
+                        self._observation.record_provider_error(
+                            response.status_code, None, _body_unavailable(response, exc)
+                        )
+                    else:
+                        self._observation.record_provider_error(response.status_code, body)
                 raise RuntimeFailure(ErrorCode.RATE_LIMITED)
-            body = await _read_bounded(response, limit=self._profile.max_response_bytes)
+            try:
+                body = await _read_bounded(response, limit=self._profile.max_response_bytes)
+            except Exception as exc:
+                self._observation.record_provider_error(response.status_code, None, _body_unavailable(response, exc))
+                raise
             if not response.is_success:
+                self._observation.record_provider_error(response.status_code, body)
                 _reject_http_error(response.status_code, body)
-            self._check_response(body)
+            self._check_response(body, http_status=response.status_code)
             headers = {"content-type": "application/json"}
             if correlation_id is not None:
                 headers["x-request-id"] = correlation_id
@@ -280,7 +294,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             request.method, request.url, content=encoded, headers=headers, extensions=request.extensions
         )
 
-    def _check_response(self, body: bytes) -> None:
+    def _check_response(self, body: bytes, *, http_status: int) -> None:
         payload = _decode_object(body, error=ErrorCode.INVALID_OUTPUT)
         self._observation.model = _safe_metadata(payload.get("model"), _MODEL_ID, self._api_key)
         self._observation.usage = _reported_usage(payload.get("usage"))
@@ -288,6 +302,7 @@ class _ResponsesTransport(httpx2.AsyncBaseTransport):
             raise RuntimeFailure(ErrorCode.PRIVACY_POLICY)
         status = payload.get("status")
         if status == "failed" or payload.get("error") is not None:
+            self._observation.record_provider_error(http_status, body)
             raise RuntimeFailure(ErrorCode.PROVIDER_FAILURE)
         if status == "cancelled":
             raise RuntimeFailure(ErrorCode.CANCELLED)
@@ -308,6 +323,14 @@ async def _read_bounded(response: httpx2.Response, *, limit: int) -> bytes:
             raise RuntimeFailure(ErrorCode.RESPONSE_TOO_LARGE)
         data.extend(chunk)
     return bytes(data)
+
+
+def _body_unavailable(response: httpx2.Response, error: Exception) -> str:
+    if response.headers.get("content-encoding", "identity").lower() != "identity":
+        return "unsupported_content_encoding"
+    if isinstance(error, RuntimeFailure) and error.code == ErrorCode.RESPONSE_TOO_LARGE:
+        return "response_too_large"
+    return "response_read_failed"
 
 
 def _reject_http_error(status: int, body: bytes) -> None:

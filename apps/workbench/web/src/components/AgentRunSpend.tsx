@@ -97,6 +97,21 @@ export function AgentRunSpend({ run }: { run: AgentRun }) {
               <dt>Cache read share</dt>
               <dd>{percent(run.cache_read_percent)}</dd>
             </div>
+            {run.cache_savings && (
+              <>
+                <div>
+                  <dt>Net cache savings · USD</dt>
+                  <dd>{money(run.cache_savings.estimated_net_savings_usd)}</dd>
+                </div>
+                <div>
+                  <dt>Savings coverage</dt>
+                  <dd>
+                    {number(run.cache_savings.coverage.known_calls)} /{" "}
+                    {number(run.cache_savings.coverage.total_calls)} requests
+                  </dd>
+                </div>
+              </>
+            )}
             <div>
               <dt>Usage coverage</dt>
               <dd>
@@ -133,6 +148,11 @@ export function AgentRunSpend({ run }: { run: AgentRun }) {
               </div>
             )}
           </dl>
+          {run.cache_savings?.unavailable_reason === "aggregate_limit" && (
+            <p className="agents-caption">
+              Aggregate cache savings exceed the supported amount range.
+            </p>
+          )}
         </section>
         <section className="agents-spend-section" aria-label="Run progress">
           <h3>Run progress</h3>

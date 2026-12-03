@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "revision": "local-v2",
+  "dataset_digest": "0fb51512226b4a0918b7bcc858acf56a2a13c4066aade078809d1fd293e89254",
+  "delivery_manifest_sha256": "d300c7d24879eba7d874babd58138d63dc837dd1cc416552826b4d0f177751d8",
+  "delivery_members_verified": 7,
+  "authority_hashes_verified": 85,
+  "source_originals_verified": 103,
+  "cross_split_source_family_overlap": 0,
+  "cross_split_source_hash_overlap": 0,
+  "cross_split_question_family_overlap": 0,
+  "cross_split_duplicate_questions": 0,
+  "groups": {
+    "retrieval_r2_local_eval": {
+      "sources": 22,
+      "families": 210,
+      "records": 630,
+      "language_counts": {
+        "en": 210,
+        "ru": 210,
+        "uk": 210
+      }
+    },
+    "answer_local_eval": {
+      "sources": 50,
+      "families": 209,
+      "records": 627,
+      "language_counts": {
+        "en": 209,
+        "ru": 209,
+        "uk": 209
+      }
+    }
+  },
+  "new_questions_or_references_created": 0,
+  "original_data_modified": false,
+  "labels_disclosed_to_optimizer": false,
+  "runtime_evaluation_performed": false,
+  "source_authority_replay": {
+    "frozen_members_verified": 225,
+    "answer_local_eval": 627,
+    "retrieval_r2_local_eval": 630
+  },
+  "independent_original_locator_checks": {
+    "original_utf8_source_span": 296,
+    "qualified_pdf_source_block": 9,
+    "legacy_cell_display_excerpt_is_parent_block": 2,
+    "qualified_pdf_original_cell": 2,
+    "qualified_pdf_cell_text_span": 1,
+    "text": 241
+  },
+  "unique_grounded_locators": 549,
+  "independent_semantic_adjudication": false,
+  "new_policy_tuning_after_holdout_access": false,
+  "provider_calls": 0,
+  "local_model_calls": 0
+}

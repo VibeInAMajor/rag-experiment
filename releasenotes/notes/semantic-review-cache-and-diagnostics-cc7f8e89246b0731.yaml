@@ -1,0 +1,79 @@
+---
+upgrade:
+  - |
+    Semantic Judge prompt-cache policy explicit-30m/v3 counts the unchanged
+    native structured-output schema in
+    its offline prefix estimate. Existing v2 records and frozen producers
+    remain readable. Evaluation continuations require their explicit new
+    runtime arm; historical work is not silently rebound.
+enhancements:
+  - |
+    Workbench Agents exposes cache eligibility, request composition and
+    provider quota in collapsed event diagnostics. Spend displays observed
+    net cache savings and measurement coverage from the server, including
+    negative savings and unavailable totals. Existing compact layout is kept.
+  - |
+    A bounded experimental context selector preserves whole source occurrences
+    and reports explicit budget and containment decisions. Its optional compact
+    citation format retains full provenance beside unchanged evidence and
+    improves measured OPEN coverage under serialized budgets. Other matched
+    ranking, fusion, diversity and neighbor alternatives do not establish a
+    consistent gain; retrieval defaults and qualification gates remain unchanged.
+  - |
+    Bounded query-clause analysis, native rank fusion and indexed-neighbor
+    navigation preserve authorized source identity and original retrieval
+    signals. Query and context execution use the existing metadata-only trace
+    recorder, with finite reasons, hashed lineage, actual serialized trial
+    deltas and budget usage. Native fusion origins, ranks, scores, duplicate
+    counts and per-plane contributions remain observable even for candidates
+    excluded by the output cap. No private evidence text enters the trace.
+  - |
+    Confirmed answer-generation calls can export the same validated token
+    categories and recorded cost metadata as agent calls. Runtime traces
+    retain hashed response correlation and safe projected scalars; unavailable
+    usage or cost stays unavailable. Checkpoint replay is not another provider
+    generation, and the collector does not calculate a second price.
+  - |
+    The standalone runtime can retain rejected structured responses only when
+    an operator explicitly selects an existing protected local directory with
+    ``--rejected-output-dir``. Bounded artifacts bind the original request,
+    profile and schemas. ``--replay-rejected-output`` reruns the existing local
+    validators without provider calls and never admits a new judgment.
+  - |
+    The configured Workbench trace worker exports immutable completed calls
+    and closed events while an evaluation is still running. Standalone users
+    opt in with ``--include-active``. Verified append-only cursor progress
+    preserves historical terminal exports; the run root appears only after
+    actual completion, without resending acknowledged provider generations.
+  - |
+    Lexical and exact Dense traces include up to fifty returned-candidate
+    observations with workspace-scoped hashed identities, native ranks and
+    scores, enforced filter policy and finite diagnostic reasons. Source and
+    query text stay excluded, and retrieval results are unchanged.
+fixes:
+  - |
+    Fully reusable evaluation replays no longer require a reserve for provider
+    calls they will not make. Avoided invocation costs remain separate from
+    current charges and provider cache savings.
+  - |
+    Evaluation continuation after a caller correction can explicitly select
+    a fresh additive admission revision. Original plans, results, receipts
+    and financial authority remain unchanged, and current source checks stay
+    mandatory before new execution.
+  - |
+    Reject contradictory supplementary cache accounting, preserve unavailable
+    aggregate amounts at numeric bounds, report missing tokenizer resources
+    truthfully, and deduplicate contained evidence only at its exact original
+    source interval.
+  - |
+    Preserve cache policy v3 in agent operations diagnostics. When an early
+    0.4.3 Semantic Judge journal omitted that field, Workbench projects v3
+    from its recorded runtime contract while retaining older defaults and
+    explicit observations. Historical journal files stay unchanged.
+security:
+  - |
+    Offline rejected-output replay emits a fixed safe summary when a validator
+    fails unexpectedly, without exception text. Optional capture blocks the
+    configured provider credential even when JSON escapes, duplicate keys or
+    truncated JSON would prevent normal parsing. Rejected response content is
+    omitted from ordinary result envelopes, journals and diagnostics.

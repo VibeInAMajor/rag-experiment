@@ -1,0 +1,162 @@
+{
+  "evidence_canonical_sha256": {
+    "frozen_completion_proof": "ccb709ff7ed00a5bdeab7238b07b187c13ffc60183855f5874da0bcf04b85ed5",
+    "original_assessment_plan": "2a56b4144a080b3876bd1aadcaedb88463f1f4eba4985d63bd3450c73f3187cf",
+    "private_diagnostic": "145fb5afe42d71b9aaefe5119f6aca9994074d38c4e15641a68e976217b3088d"
+  },
+  "full_open_source_adjudicated_ranking": "NOT_EVALUATED_SEPARATE_SCORE_LAYER",
+  "global_primary_metrics_changed": false,
+  "new_source_decisions": 0,
+  "primary_quarantines_removed": 0,
+  "production_qualification": false,
+  "provider_requests": 0,
+  "raw_model_results_changed": false,
+  "retrieval_improvement_claimed": false,
+  "schema_version": "bounded-source-score-diagnostic/v1",
+  "scope": {
+    "candidate_occurrences": 73,
+    "correlated_query_variants": 18,
+    "distinct_context_requests": 32,
+    "families": 6,
+    "logical_contexts": 36,
+    "selected_positions": 303
+  },
+  "source_label_bases": {
+    "EXISTING_AUTHORIZED_SOURCE_ADJUDICATION_ONLY": 4,
+    "EXISTING_CONFIRMED_SOURCE_REVIEW": 69
+  },
+  "status": "COMPLETE_FOR_PREDECLARED_COHORT_ONLY",
+  "verification": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 22
+  },
+  "views": {
+    "primary_masked": {
+      "candidate_categories": {
+        "direct": 11,
+        "irrelevant": 3,
+        "partial": 9,
+        "supporting": 3,
+        "topically_related": 42,
+        "unknown": 4,
+        "wrong_scope": 1
+      },
+      "grade_changes": {
+        "grade_change_matrix": {
+          "0->0": 36,
+          "1->0": 10,
+          "1->1": 8,
+          "1->None": 4,
+          "3->1": 4,
+          "3->3": 11
+        },
+        "occurrences": 73,
+        "old_positive_occurrences": 37,
+        "old_positive_with_unknown_new_grade": 4,
+        "positive_to_known_negative": 10,
+        "positive_to_negative_lower_bound": 0.2702702702702703,
+        "positive_to_negative_upper_bound": 0.3783783783783784,
+        "retrieval_improvement_claimed": false
+      },
+      "positions": {
+        "duplicate_token_share": "NOT_INFERRED",
+        "full_open_release_qualification": false,
+        "judged": 291,
+        "logical_groups": 36,
+        "positions": 303,
+        "retrieval_improvement_claimed": false,
+        "schema_version": "source-grade-position-diagnostic/v1",
+        "strict_direct": 59,
+        "strict_direct_position_precision": null,
+        "strict_useful": 108,
+        "strict_useful_position_precision": null,
+        "unknown": 12,
+        "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+      }
+    },
+    "raw_model": {
+      "candidate_categories": {
+        "direct": 11,
+        "irrelevant": 3,
+        "partial": 9,
+        "supporting": 3,
+        "topically_related": 46,
+        "wrong_scope": 1
+      },
+      "grade_changes": {
+        "grade_change_matrix": {
+          "0->0": 36,
+          "1->0": 14,
+          "1->1": 8,
+          "3->1": 4,
+          "3->3": 11
+        },
+        "occurrences": 73,
+        "old_positive_occurrences": 37,
+        "old_positive_with_unknown_new_grade": 0,
+        "positive_to_known_negative": 14,
+        "positive_to_negative_lower_bound": 0.3783783783783784,
+        "positive_to_negative_upper_bound": 0.3783783783783784,
+        "retrieval_improvement_claimed": false
+      },
+      "positions": {
+        "duplicate_token_share": "NOT_INFERRED",
+        "full_open_release_qualification": false,
+        "judged": 303,
+        "logical_groups": 36,
+        "positions": 303,
+        "retrieval_improvement_claimed": false,
+        "schema_version": "source-grade-position-diagnostic/v1",
+        "strict_direct": 59,
+        "strict_direct_position_precision": 0.19471947194719472,
+        "strict_useful": 108,
+        "strict_useful_position_precision": 0.3564356435643564,
+        "unknown": 0,
+        "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+      }
+    },
+    "source_derived": {
+      "candidate_categories": {
+        "direct": 11,
+        "irrelevant": 3,
+        "partial": 10,
+        "supporting": 6,
+        "topically_related": 42,
+        "wrong_scope": 1
+      },
+      "grade_changes": {
+        "grade_change_matrix": {
+          "0->0": 36,
+          "1->0": 10,
+          "1->1": 12,
+          "3->1": 4,
+          "3->3": 11
+        },
+        "occurrences": 73,
+        "old_positive_occurrences": 37,
+        "old_positive_with_unknown_new_grade": 0,
+        "positive_to_known_negative": 10,
+        "positive_to_negative_lower_bound": 0.2702702702702703,
+        "positive_to_negative_upper_bound": 0.2702702702702703,
+        "retrieval_improvement_claimed": false
+      },
+      "positions": {
+        "duplicate_token_share": "NOT_INFERRED",
+        "full_open_release_qualification": false,
+        "judged": 303,
+        "logical_groups": 36,
+        "positions": 303,
+        "retrieval_improvement_claimed": false,
+        "schema_version": "source-grade-position-diagnostic/v1",
+        "strict_direct": 59,
+        "strict_direct_position_precision": 0.19471947194719472,
+        "strict_useful": 120,
+        "strict_useful_position_precision": 0.39603960396039606,
+        "unknown": 0,
+        "useful_token_share": "NOT_INFERRED_FROM_SOURCE_CHUNK_GRADES"
+      }
+    }
+  }
+}

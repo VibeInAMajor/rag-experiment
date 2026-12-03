@@ -20,10 +20,10 @@ from agent_runtime.configuration import SOL_PROFILE_IDS
 AGENT_ID = "semantic-judge"
 
 _MODE_SCHEMAS: dict[str, tuple[type[BaseModel], type[BaseModel], int]] = {
-    "derive_reference": (DeriveReferenceInput, DeriveReferenceResult, 2),
-    "judge_evidence": (JudgeEvidenceInput, JudgeEvidenceResult, 1),
-    "judge_context": (JudgeContextInput, JudgeContextResult, 1),
-    "judge_answer": (JudgeAnswerInput, JudgeAnswerResult, 1),
+    "derive_reference": (DeriveReferenceInput, DeriveReferenceResult, 4),
+    "judge_evidence": (JudgeEvidenceInput, JudgeEvidenceResult, 3),
+    "judge_context": (JudgeContextInput, JudgeContextResult, 3),
+    "judge_answer": (JudgeAnswerInput, JudgeAnswerResult, 3),
 }
 
 JUDGE_MODES = {

@@ -37,6 +37,7 @@ def test_database_readiness_does_not_enable_execution_profiles() -> None:
             "search": False,
             "documents": False,
             "upload": False,
+            "upload_folders": False,
             "document_details": False,
             "jobs": False,
         }

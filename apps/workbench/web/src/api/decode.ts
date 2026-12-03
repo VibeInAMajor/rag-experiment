@@ -766,7 +766,10 @@ function agentCacheObservation(value: unknown): AgentCacheObservation {
   };
   return agentObservation(item, {
     schema_version: literal(item.schema_version, 1),
-    policy_revision: literal(item.policy_revision, "explicit-30m/v2"),
+    policy_revision: choice(item.policy_revision, [
+      "explicit-30m/v2",
+      "explicit-30m/v3",
+    ] as const),
     policy_fingerprint: digest(item.policy_fingerprint),
     requested_layout: choice(item.requested_layout, [
       "auto",
@@ -820,12 +823,7 @@ function agentAccountingObservation(
     estimated_without_cache_usd: agentMoney(item.estimated_without_cache_usd),
     estimated_net_savings_usd: nullable(
       item.estimated_net_savings_usd,
-      (value) => {
-        const amount = text(value, 40);
-        if (!/^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$/.test(amount))
-          invalidResponse();
-        return amount;
-      },
+      agentSignedMoney,
     ),
     savings_basis: choice(item.savings_basis, [
       "exact_categories",
@@ -918,7 +916,54 @@ function agentRun(value: unknown): AgentRun {
     estimated_cost_usd: agentMoney(item.estimated_cost_usd),
     cost_coverage: agentCoverage(item.cost_coverage),
     pending_reserve_usd: agentMoney(item.pending_reserve_usd),
+    cache_savings:
+      item.cache_savings === undefined
+        ? undefined
+        : nullable(item.cache_savings, (value) => {
+            const savings = object(value);
+            const coverage = agentCoverage(savings.coverage);
+            if (
+              coverage.known_calls > coverage.total_calls ||
+              coverage.total_calls !== agentCount(item.physical_requests)
+            )
+              invalidResponse();
+            const without = agentMoney(savings.estimated_without_cache_usd);
+            const net = nullable(
+              savings.estimated_net_savings_usd,
+              agentSignedMoney,
+            );
+            if (
+              (coverage.known_calls === 0 &&
+                (without !== null || net !== null)) ||
+              (without === null) !== (net === null)
+            )
+              invalidResponse();
+            return {
+              estimated_without_cache_usd: without,
+              estimated_net_savings_usd: net,
+              coverage,
+              ...(savings.unavailable_reason === undefined
+                ? {}
+                : {
+                    unavailable_reason: nullable(
+                      savings.unavailable_reason,
+                      (value) =>
+                        choice(value, [
+                          "missing_observations",
+                          "aggregate_limit",
+                        ] as const),
+                    ),
+                  }),
+            };
+          }),
   };
+}
+
+function agentSignedMoney(value: unknown): string {
+  const amount = text(value, 40);
+  if (!/^-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$/.test(amount))
+    invalidResponse();
+  return amount;
 }
 
 function agentDiagnostic(
@@ -1177,6 +1222,18 @@ function agentEvent(value: unknown, runId: string): AgentEvent {
           call.accounting === undefined
             ? undefined
             : nullable(call.accounting, agentAccountingObservation),
+        accounting_rejection:
+          call.accounting_rejection === undefined
+            ? undefined
+            : nullable(call.accounting_rejection, (value) =>
+                choice(value, [
+                  "model_mismatch",
+                  "incomplete_usage",
+                  "unmeasurable_savings",
+                  "inconsistent_savings",
+                  "tariff_mismatch",
+                ] as const),
+              ),
         reserve_usd: agentMoney(call.reserve_usd),
       };
     }),

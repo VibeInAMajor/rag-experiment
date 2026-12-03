@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "trace_id": "ba43d5842b4f40ccbfdcf6cde953a0d5",
+  "status": "verified",
+  "access": "read-only-langfuse-cli-observations",
+  "observation_count": 10,
+  "expected_candidate_count": 3,
+  "observed_candidate_count": 3,
+  "duplicate_ids": 0,
+  "raw_input_output_count": 0,
+  "raw_query_or_identifier_count": 0,
+  "strategy": "postgres_fts",
+  "filter_policy": "workspace_active_version",
+  "candidates": [
+    {
+      "rank": 1,
+      "original_rank_matches": true,
+      "native_score_matches_http": true,
+      "score_type": "postgres_ts_rank_cd",
+      "candidate_hash_matches_http": true,
+      "workspace_profile_revision_match": true,
+      "generation_matches_retrieval_parent": true,
+      "generation_observed": true,
+      "parent_link_matches": true
+    },
+    {
+      "rank": 2,
+      "original_rank_matches": true,
+      "native_score_matches_http": true,
+      "score_type": "postgres_ts_rank_cd",
+      "candidate_hash_matches_http": true,
+      "workspace_profile_revision_match": true,
+      "generation_matches_retrieval_parent": true,
+      "generation_observed": true,
+      "parent_link_matches": true
+    },
+    {
+      "rank": 3,
+      "original_rank_matches": true,
+      "native_score_matches_http": true,
+      "score_type": "postgres_ts_rank_cd",
+      "candidate_hash_matches_http": true,
+      "workspace_profile_revision_match": true,
+      "generation_matches_retrieval_parent": true,
+      "generation_observed": true,
+      "parent_link_matches": true
+    }
+  ],
+  "http_generation_exposed": false,
+  "collector_generation_matches_parent": true,
+  "provider_calls_initiated": 0,
+  "collector_writes": 0,
+  "additional_searches_initiated_by_verifier": 0
+}

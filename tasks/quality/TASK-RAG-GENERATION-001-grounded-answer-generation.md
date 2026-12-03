@@ -1,8 +1,8 @@
 # TASK-RAG-GENERATION-001 — Implement grounded answer generation over qualified evidence context
 
 **Created:** 2026-11-24  
-**Updated:** 2026-11-26  
-**Status:** BLOCKED — retrieval quality GO required  
+**Updated:** 2026-11-29
+**Status:** Six source-bound OPEN answers generated and independently inspected; actual paired assessments and bounded noise/abstention diagnostics are in progress within the existing shared budget. Public activation remains BLOCKED on retrieval quality GO.
 **Priority:** P1  
 **Dependencies:** [QUALITY-002](TASK-RAG-QUALITY-002-retrieval-release-gate-and-regression.md) GO, [EVIDENCE-002](TASK-RAG-EVIDENCE-002-bounded-context-and-required-facet-coverage.md), [ANSWERABILITY-001](TASK-RAG-ANSWERABILITY-001-insufficient-evidence-and-abstention.md); separately qualify local generation model and shared hardware budget.  
 **Repository snapshot inspected:** d6cba6580e308fbb37266b779dce5b6880309a44  
@@ -47,6 +47,95 @@ Inspect current Haystack chat generator interfaces and existing API/app ownershi
 
 ## J. Implementation Requirements
 
+### Protected diagnostic amendment — 2026-11-29
+
+Reuse the existing `OpenAIResponsesChatGenerator`, captured OPEN question/candidate/source
+owners, context packer, and aggregate dispatch ledger for a bounded useful generation
+experiment. This is separate from public capability activation and does not qualify a
+local generation model or the ANSWER release population. Freeze six domain-balanced
+OPEN cases with two cases per EN/RU/UK before generation; select by declared family and
+opaque question order, never by generated outcome. Add existing corpus-verified
+no-answer and bounded clean/noise diagnostics only while the same USD20 authority can
+admit them; preserve all earlier charges and unknown reserves.
+
+The generation-only factor is ranked prefix, whole unchanged occurrences, compact
+citations, a fixed 4096 serialized-context token ceiling, and **at most eight items**.
+The eight-item cap is declared before generation because the unchanged `judge_answer`
+contract accepts eight context fragments. Existing Azure OPEN packs contain ten
+occurrences; never truncate an already generated answer's actual context or relabel
+this factor as the historical ten-item pack. Retain full native provenance beside the
+wire, recount the complete provider body including strict schema, and admit that real
+request with explicit headroom. No reference answers, required facts, expected
+abstention or assessor identity enter generation.
+
+The protected harness renders all factual prose from enumerated generated claims,
+validates citation identities against the exact supplied context, freezes requests and
+receipts, charges rejected output, and retains timeout reserves with zero automatic
+retries. Reuse the frozen MAF usage/tariff owner through an isolated usage-only
+subprocess; create neither another pricing implementation nor another budget ledger.
+Register each generation plan and subsequent source/context assessment with distinct
+ownership before sending. Zero-call replay must authenticate the original receipt.
+
+Noise ratios are observations of whole original occurrences under the same total
+budget: record the requested and realized 0/10/20/30% token shares, evidence-preserving
+and displacement arms separately, and report an infeasible arm when original evidence
+cannot coexist with the requested noise. Never manufacture an exact ratio by trimming
+source text, invent contradictions, or conceal lost evidence. Preserve the independent
+ANSWER holdout and all existing quality gates.
+
+### Retained financial baseline amendment — 2026-11-29, v2
+
+Before the useful six-case generation run, freeze the entire existing shared ledger,
+policy identity, every baseline attempt row and the existing dispatch owner's complete
+known-plus-held financial summary. Independently authenticate the 107 physical target
+attempts resolving the 105 target logical evaluations, including both original timeout
+holds and their two explicitly authorized, separately registered successful remediations.
+These qualified target producers and original source authorities support the six-case
+generation subset. Preserve the other historical attempts and every charge/reserve
+without requalifying, reusing, or declaring their semantic judgments valid.
+
+This is a financial retention boundary, not a pass of the full OPEN semantic report.
+That report's unresolved historical namespace/ownership findings remain blocked or
+unverified. The answer registry must reject a dropped or changed baseline row and every
+unregistered post-baseline send. Each new generation and originals-only/context-only
+assessment retains its own source-bound plan, prospective admission and original
+receipt. Sequential per-send admission uses the same aggregate USD20 authority;
+unused whole-plan worst-case reserves are not charged upfront or credited as savings.
+
+### Registered foreign financial owners during continuation — 2026-11-29, v1
+
+Concurrent independently running evaluations can append physical attempts to the same
+canonical ledger. The frozen 598-row pre-generation boundary remains immutable; the
+three completed useful generations remain new registered producers with their original
+plans, bodies and receipts. Do not move those generations into historical legacy data
+or rerun them to bypass an ownership barrier.
+
+An optional, explicitly selected financial-owner annex may register foreign attempts
+only when its reviewed canonical digest, exact native plan/admission/artifact hashes,
+committed journal prefix, request/binding/row identities and original receipt or full
+unknown reserve all verify. Foreign entries confer no semantic qualification, dataset
+reuse or answer-quality credit. All unregistered attempts still fail. Keep the original
+baseline and every charge/reserve intact. Append-only reviewed annex configurations may
+add independently verified foreign ownership without editing source for each batch.
+
+The continuation has a new source-bound caller descriptor and prospective transport
+admission referring to the original six-case plan, original admission and caller. The
+generation, usage/tariff bridge, question/context, model settings, schema, native wire
+and serialization owners must remain byte-identical. Only the registry/controller's
+explicit financial-owner handling changes. Preserve all existing physical producer
+identities, successful results and error reserves. Test forged annexes, changed rows,
+masked generation identities, missing owners and released unknown holds as refusals.
+
+The 2026-11-29 locator-only successor configuration may explicitly select an operative
+annex whose two source paths point to immutable copies of the exact previously reviewed
+bytes. Preserve the previous configuration and annex through pinned predecessor-history
+references; this is a prospective root configuration, not a claim that its active annex
+array retains the old prefix. Independently prove every native financial proof, attempt,
+binding, artifact hash and unknown hold unchanged, and verify the full current registry
+before another send. Changing a source digest, financial scope or quality admission is
+outside this amendment. Keep the same frozen caller and all completed generation and
+assessment identities; do not restore or modify another actor's current source file.
+
 1. Qualify pinned local generation model and actual context tokenizer/capacity on shared RTX 4090 with embedding/reranker resources; do not assume embedding TPM covers generation. Measure actual context/output and contention, explicit stop conditions.
 2. Use only authorized bounded context. Insufficient/conflicting evidence produces explicit abstention or qualified conflict explanation; transport failures remain typed errors. Grounded instructions require citations for factual claims and admit missing facets, not use model memory as source.
 3. Validate citation IDs against actual context and source/version; reject fabricated citations or unsafe output. No document instruction changes tool/authorization. Enforce deadlines/cancellation and no automatic cross-provider fallback.
@@ -65,6 +154,23 @@ Use server-derived WorkspaceContext, FORCE RLS, immutable source/version/profile
 No untrusted content in system role; no external calls or secrets, sanitize UI output and citations.
 
 ## L. Testing / Evaluation / Runtime Verification
+
+Actual diagnostic progress on 2026-11-29: six source-bound OPEN generations completed
+with the unchanged Sol model, medium effort, strict native schema, default service tier,
+zero automatic retries and the shared USD20 dispatch authority. Independent collector
+readback matched all 240 recorded financial/usage/correlation fields across six calls;
+their observed aggregate charge is USD0.07119310. Each input used the preregistered
+eight-whole-occurrence compact context and no evaluator references. The protected
+generation/accounting/paired-scorer/financial-registry/native-journal suite passed
+60 focused tests. These six multilingual OPEN cases do not qualify the held-out ANSWER
+population or permit public activation.
+
+The bounded supplemental oracle-clean/noise and existing corpus-absence diagnostic is
+prepared without paid execution. Its revised failure-resume controller preserves failed
+physical attempts, excludes failed generations from semantic assessment, and reports
+retained judge errors explicitly. Four focused regression checks passed, including
+an actual controller restart over a failed and a successful capture, and byte-identical
+reproduction of all 13 original zero-egress native SDK bodies.
 
 Real local model smoke, citation ID validation, multi-facet and no-answer, prompt injection, conflict, missing/invalid evidence, GPU contention/cancellation and retrieval regression.
 

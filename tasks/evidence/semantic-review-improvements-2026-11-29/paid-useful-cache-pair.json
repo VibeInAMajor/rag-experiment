@@ -1,0 +1,205 @@
+{
+  "admission": {
+    "admitted_requests": 105,
+    "blocked_requests": 0,
+    "planned_requests": 109,
+    "provider_requests": 0,
+    "status": "PASS_ZERO_EGRESS",
+    "unique_requests": 105
+  },
+  "after": {
+    "authority_usd": "20",
+    "completed_attempts": 409,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "1.191168",
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "4.22295214",
+    "known_plus_held_usd": "5.41412014",
+    "physical_requests_or_uncertain": 410,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "14.58587986"
+  },
+  "arm_manifest_sha256": "2ecdbae36a2166941cb68a75c5dc7fe46881ad06a89b6d4c30231c2e230dd58c",
+  "assessment_manifest_sha256": "2a56b4144a080b3876bd1aadcaedb88463f1f4eba4985d63bd3450c73f3187cf",
+  "authority_amendment_sha256": "50992f555f7d80a789b2452661b926c48ccba03658c574764aa9ce2a602e8c61",
+  "authorized_scope_sha256": "9ff61cfefc984879ed86e651318b2d60295e1c0d380a224d89f88269a5ba5fff",
+  "before": {
+    "authority_usd": "20",
+    "completed_attempts": 407,
+    "cost_is_invoice": false,
+    "held_reserve_usd": "1.191168",
+    "in_flight_reserved_attempts": 0,
+    "known_estimated_cost_usd": "4.2114160",
+    "known_plus_held_usd": "5.4025840",
+    "physical_requests_or_uncertain": 408,
+    "uncertain_attempts": 1,
+    "uncommitted_authority_usd": "14.5974160"
+  },
+  "caller_checks": {
+    "failed": 0,
+    "passed": 273,
+    "ruff_format": "PASS",
+    "scoped_ruff_E_F_I": "PASS"
+  },
+  "calls": [
+    {
+      "accounting": {
+        "estimated_net_savings_usd": "-0.00074745",
+        "estimated_without_cache_usd": "0.0059356",
+        "savings_basis": "exact_categories",
+        "unknown_reason": null
+      },
+      "binding_sha256": "19ee95cda4495c50494dbbd13f08e7962ec161240a8ca3af210b1a6f38807276",
+      "cache": {
+        "eligibility": "eligible",
+        "estimate_method": "o200k_base/offline/v1",
+        "key_hash": "b33014c560b0927338eda4e168e8a2c6ff65d6dc4a0a9fc19c53b80d17c50c4c",
+        "layout_revision": "scoped-reference/v1",
+        "policy_fingerprint": "e4dc80c2bfbd689de75d1df5d4a935e68e6efcfb4493c84955320055ffca21f2",
+        "policy_revision": "explicit-30m/v3",
+        "prefix_tokens": 1509,
+        "requested_layout": "scoped-reference",
+        "scope_hash": "3004d1921d0ee1b400624362a700301353808a412915e87a72df5a883da52703",
+        "suffix_tokens": 96
+      },
+      "estimated_cost_usd": "0.00668305",
+      "family": "EXT-ART-001",
+      "kind": "evidence",
+      "model": "gpt-6.1-sol",
+      "outcome": "ok",
+      "producer_receipt_sha256": "ee50a9d416a8530fa0e9e116d333d304769be6f8615f20c30840e942dd354477",
+      "prompt_revision": "judge_evidence/5",
+      "request_id": "e-0297d7db281b1ff03963a04680b9",
+      "request_sha256": "d8bc62e69e1c1a2bd0dc135849f69182aa0d438c8b35173fc0f61d157885ba6d",
+      "result_sha256": "3c58a27ebca50db45372dac7b1a9b60bc7b6b4cfdac1b534b33fc5ab1b229458",
+      "runtime_revision": "0.4.3",
+      "usage": {
+        "cached_input_tokens": 0,
+        "cached_write_input_tokens": 1359,
+        "input_tokens": 1458,
+        "invalid_cache_accounting": false,
+        "output_tokens": 248,
+        "reasoning_tokens": 0
+      }
+    },
+    {
+      "accounting": {
+        "estimated_net_savings_usd": "0.00284031",
+        "estimated_without_cache_usd": "0.0076934",
+        "savings_basis": "exact_categories",
+        "unknown_reason": null
+      },
+      "binding_sha256": "0852062993ec0304305c1878e9f433e1d089ea14c875c567705098d4fb29b536",
+      "cache": {
+        "eligibility": "eligible",
+        "estimate_method": "o200k_base/offline/v1",
+        "key_hash": "b33014c560b0927338eda4e168e8a2c6ff65d6dc4a0a9fc19c53b80d17c50c4c",
+        "layout_revision": "scoped-reference/v1",
+        "policy_fingerprint": "e4dc80c2bfbd689de75d1df5d4a935e68e6efcfb4493c84955320055ffca21f2",
+        "policy_revision": "explicit-30m/v3",
+        "prefix_tokens": 1509,
+        "requested_layout": "scoped-reference",
+        "scope_hash": "3004d1921d0ee1b400624362a700301353808a412915e87a72df5a883da52703",
+        "suffix_tokens": 175
+      },
+      "estimated_cost_usd": "0.00485309",
+      "family": "EXT-ART-001",
+      "kind": "evidence",
+      "model": "gpt-6.1-sol",
+      "outcome": "ok",
+      "producer_receipt_sha256": "aabb4f64d55494f971fdccf7ebad98fd4c71b8c3532d8d14357fe77138a8550c",
+      "prompt_revision": "judge_evidence/5",
+      "request_id": "e-084e0c40242cc69fab6c7a1c7931",
+      "request_sha256": "e6a06660536143ccace791c73bef65558c25c942f3082e50ce0b9b5a2707656e",
+      "result_sha256": "67a0d1494e735e0438444c65ba811bf4867623768c3c737393c8be58f9fdfd7f",
+      "runtime_revision": "0.4.3",
+      "usage": {
+        "cached_input_tokens": 1359,
+        "cached_write_input_tokens": 0,
+        "input_tokens": 1537,
+        "invalid_cache_accounting": false,
+        "output_tokens": 392,
+        "reasoning_tokens": 148
+      }
+    }
+  ],
+  "capture_sha256": "5f0e547e24c8fad466529b89b269dab420198aa2952c3caad0ce66ee84e31cd8",
+  "created": "2026-11-29",
+  "full_open_audit_status": "PARTIAL_OPEN_AUDIT",
+  "held_unknown_reserve_released": false,
+  "historical_costs_repriced": false,
+  "independent_assessment_id": null,
+  "interpretation": "Positive reuse and exact-category net savings are observed for this useful pair only. Costs remain token-derived estimates, not an invoice. No full-audit, holdout, answer-quality or population-cache effectiveness pass is implied.",
+  "observed_pair": {
+    "cost_is_invoice": false,
+    "eligible_calls": 2,
+    "eligible_cold_write_calls": 1,
+    "eligible_read_hit_calls": 1,
+    "eligible_read_hit_rate": 0.5,
+    "eligible_read_observed_calls": 2,
+    "eligible_read_share": 0.45375626043405676,
+    "eligible_warm_read_calls": 1,
+    "estimated_cost_usd": "0.01153614",
+    "estimated_net_savings_usd": "0.00209286",
+    "estimated_without_cache_usd_same_observed_calls": "0.0136290",
+    "physical_calls": 2,
+    "savings_observed_calls": 2,
+    "savings_unknown_calls": 0,
+    "tokens": {
+      "cached_input_tokens": {
+        "observed_calls": 2,
+        "tokens": 1359,
+        "total_calls": 2
+      },
+      "cached_write_input_tokens": {
+        "observed_calls": 2,
+        "tokens": 1359,
+        "total_calls": 2
+      },
+      "input_tokens": {
+        "observed_calls": 2,
+        "tokens": 2995,
+        "total_calls": 2
+      },
+      "ordinary_input_tokens": {
+        "observed_calls": 2,
+        "tokens": 277,
+        "total_calls": 2
+      },
+      "output_tokens": {
+        "observed_calls": 2,
+        "tokens": 640,
+        "total_calls": 2
+      },
+      "reasoning_tokens": {
+        "observed_calls": 2,
+        "tokens": 148,
+        "total_calls": 2
+      }
+    }
+  },
+  "operations": {
+    "authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+    "budget_amendment_sha256": "50992f555f7d80a789b2452661b926c48ccba03658c574764aa9ce2a602e8c61",
+    "effective_budget_usd": "20",
+    "parent_run_id": "15facb286c004e15bde87b358832e9cc",
+    "run_id": "2667bd442c734786b73cfec27ff3d5a5",
+    "runtime_arm_sha256": "7f119a10fbb6b51cf9a3789df0e1de895e321df63d1683f9155123be3403123d",
+    "runtime_revision": "0.4.3"
+  },
+  "original_authority_sha256": "40c13166141cb69c4891c47713197b3deace252acbaa7205118a413ce88d17d3",
+  "preflight_sha256": "360599b87ef94632572444491367d55c64908c7e60a1c9e4e226c2b8a7cc2001",
+  "previous_assessment_run_id": "15facb286c004e15bde87b358832e9cc",
+  "read_only_replay": {
+    "authenticated_successes": 2,
+    "ledger_unchanged": true,
+    "new_physical_requests": 0,
+    "selected_exact_requests": 2
+  },
+  "reviewed_references_sha256": "5bd7e92c959062e2a5d3c44ba0f46f9e8db371a865425109d13eacf799deb724",
+  "runtime_arm": "cache-prefix-schema-v1",
+  "schema_version": 1,
+  "scope": "Two previously unattempted public evidence assessments; no independent replicate namespace or provider-error probe",
+  "source_plan_sha256": "6aec7def15e9e5cdbc7ce32cda3362422d14b92c4cedcf8c3ee3d04781334d6f",
+  "status": "USEFUL_PAIR_CACHE_GATE_OBSERVED"
+}

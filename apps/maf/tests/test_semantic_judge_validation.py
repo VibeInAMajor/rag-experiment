@@ -40,7 +40,7 @@ def _excerpt(identifier: str, text: str, *, start: int = 0) -> dict[str, object]
 def test_reference_summary_limit_is_exposed_to_structured_generation() -> None:
     schema = DeriveReferenceResult.model_json_schema()
     reference = schema["properties"]["reference_answer"]["anyOf"][0]["$ref"].removeprefix("#/$defs/")
-    assert schema["$defs"][reference]["pattern"] == r"^[\s\S]{1,600}$"
+    assert schema["$defs"][reference] == {"type": "string", "minLength": 1, "maxLength": 600}
 
 
 def _quote(source_id: str = "candidate", text: str = "€12", **offsets: int | None) -> dict[str, object]:

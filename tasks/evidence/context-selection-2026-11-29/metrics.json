@@ -1,0 +1,4525 @@
+{
+  "created": "2026-11-29",
+  "independent_review": {
+    "date": "2026-11-29",
+    "selector_sha256": "1efa596c7926cc174d0674aacf60ecaeb357f933e71b7433454cdeccaa725a9b",
+    "refinement": "Containment now requires exact text at the child's relative source interval; equal text elsewhere cannot discard the claimed occurrence.",
+    "scoped_tests_passed": 25,
+    "historical_run_artifacts_preserved": true,
+    "matched_rerun_required": false,
+    "reason": "The refined containment predicate is a strict subset of the previous predicate, and all original contained_span arms recorded zero contained_source_span decisions. Their selections and aggregate metrics therefore remain unchanged. Original run input hashes are retained as historical evidence."
+  },
+  "initial_matrix_policy_hash_limit": "Initial matrix binds its replay and frozen inputs but omitted a selector-file hash; the subsequent source-budget top20 run binds both. Both sets of actual serialized packs were independently rechecked against the unchanged original content and exact tokenizer.",
+  "interpretation": "OPEN development diagnostics only; none of the policies is promoted.",
+  "missing_gates": [
+    "independent_holdout",
+    "corrected_calibrated_semantic_usefulness",
+    "generated_answer_metrics"
+  ],
+  "runs": {
+    "context-selection-open-2026-11-29-v1": {
+      "answer_faithfulness": null,
+      "answerable_queries": 261,
+      "arms": {
+        "serialized_context:2048:contained_span": {
+          "all_facet_coverage": 0.8544061302681992,
+          "answerable_queries": 261,
+          "complete_contexts": 223,
+          "context_fact_recall": 0.8949771689497716,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 14025,
+            "selected": 1275
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 60,
+            "covered": 588
+          },
+          "known_facts_per_1000_source_tokens": 2.150183752948275,
+          "mean_original_span_overlap_share": 0.005557321697691626,
+          "mean_serialized_tokens": 1947.647509578544,
+          "mean_source_content_tokens": 1047.7586206896551,
+          "required_facets": 657,
+          "retained_facets": 588,
+          "selected_known_positive_overlap_chunks": 325,
+          "selected_unjudged_chunks": 718,
+          "selection_ms": {
+            "max": 44.874900002469076,
+            "min": 19.337900001119124,
+            "p50": 31.166200002189726,
+            "p95": 36.38449999925797,
+            "p99": 38.06260000055772,
+            "samples": 306
+          }
+        },
+        "serialized_context:2048:ranked_prefix": {
+          "all_facet_coverage": 0.8544061302681992,
+          "answerable_queries": 261,
+          "complete_contexts": 223,
+          "context_fact_recall": 0.8919330289193302,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 306,
+            "prefix_stopped": 13882,
+            "selected": 1112
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 62,
+            "covered": 586
+          },
+          "known_facts_per_1000_source_tokens": 2.281771526917895,
+          "mean_original_span_overlap_share": 0.004983191476001153,
+          "mean_serialized_tokens": 1769.191570881226,
+          "mean_source_content_tokens": 983.9770114942529,
+          "required_facets": 657,
+          "retained_facets": 586,
+          "selected_known_positive_overlap_chunks": 322,
+          "selected_unjudged_chunks": 579,
+          "selection_ms": {
+            "max": 8.2406000001356,
+            "min": 2.7512000015121885,
+            "p50": 5.249500001809793,
+            "p95": 7.038600000669248,
+            "p99": 7.560900001408299,
+            "samples": 306
+          }
+        },
+        "serialized_context:2048:skip_oversized": {
+          "all_facet_coverage": 0.8544061302681992,
+          "answerable_queries": 261,
+          "complete_contexts": 223,
+          "context_fact_recall": 0.8949771689497716,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 14025,
+            "selected": 1275
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 60,
+            "covered": 588
+          },
+          "known_facts_per_1000_source_tokens": 2.150183752948275,
+          "mean_original_span_overlap_share": 0.005557321697691626,
+          "mean_serialized_tokens": 1947.647509578544,
+          "mean_source_content_tokens": 1047.7586206896551,
+          "required_facets": 657,
+          "retained_facets": 588,
+          "selected_known_positive_overlap_chunks": 325,
+          "selected_unjudged_chunks": 718,
+          "selection_ms": {
+            "max": 40.631799998664064,
+            "min": 19.67760000115959,
+            "p50": 30.43729999990319,
+            "p95": 36.297999999078456,
+            "p99": 38.880199997947784,
+            "samples": 306
+          }
+        },
+        "serialized_context:4096:contained_span": {
+          "all_facet_coverage": 0.9272030651340997,
+          "answerable_queries": 261,
+          "complete_contexts": 242,
+          "context_fact_recall": 0.943683409436834,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 10197,
+            "item_limit": 2591,
+            "selected": 2512
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 28,
+            "covered": 620
+          },
+          "known_facts_per_1000_source_tokens": 1.0874598341448356,
+          "mean_original_span_overlap_share": 0.010263534342173442,
+          "mean_serialized_tokens": 3978.8122605363983,
+          "mean_source_content_tokens": 2184.4291187739464,
+          "required_facets": 657,
+          "retained_facets": 620,
+          "selected_known_positive_overlap_chunks": 376,
+          "selected_unjudged_chunks": 1723,
+          "selection_ms": {
+            "max": 69.14270000197575,
+            "min": 4.656699999031844,
+            "p50": 50.224799997522496,
+            "p95": 60.36070000118343,
+            "p99": 64.43760000183829,
+            "samples": 306
+          }
+        },
+        "serialized_context:4096:ranked_prefix": {
+          "all_facet_coverage": 0.9272030651340997,
+          "answerable_queries": 261,
+          "complete_contexts": 242,
+          "context_fact_recall": 0.943683409436834,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 258,
+            "item_limit": 1920,
+            "prefix_stopped": 10786,
+            "selected": 2336
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 28,
+            "covered": 620
+          },
+          "known_facts_per_1000_source_tokens": 1.1217861730807506,
+          "mean_original_span_overlap_share": 0.01028277381531941,
+          "mean_serialized_tokens": 3784.896551724138,
+          "mean_source_content_tokens": 2117.5862068965516,
+          "required_facets": 657,
+          "retained_facets": 620,
+          "selected_known_positive_overlap_chunks": 376,
+          "selected_unjudged_chunks": 1567,
+          "selection_ms": {
+            "max": 16.500199999427423,
+            "min": 4.920999999740161,
+            "p50": 9.074300000065705,
+            "p95": 11.543000000528991,
+            "p99": 14.441299997997703,
+            "samples": 306
+          }
+        },
+        "serialized_context:4096:skip_oversized": {
+          "all_facet_coverage": 0.9272030651340997,
+          "answerable_queries": 261,
+          "complete_contexts": 242,
+          "context_fact_recall": 0.943683409436834,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 10197,
+            "item_limit": 2591,
+            "selected": 2512
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 28,
+            "covered": 620
+          },
+          "known_facts_per_1000_source_tokens": 1.0874598341448356,
+          "mean_original_span_overlap_share": 0.010263534342173442,
+          "mean_serialized_tokens": 3978.8122605363983,
+          "mean_source_content_tokens": 2184.4291187739464,
+          "required_facets": 657,
+          "retained_facets": 620,
+          "selected_known_positive_overlap_chunks": 376,
+          "selected_unjudged_chunks": 1723,
+          "selection_ms": {
+            "max": 76.04150000042864,
+            "min": 5.055900001025293,
+            "p50": 49.160100003064144,
+            "p95": 59.394899999460904,
+            "p99": 66.29360000079032,
+            "samples": 306
+          }
+        },
+        "source_content:2048:contained_span": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 7895,
+            "item_limit": 4710,
+            "selected": 2695
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.2019324576396857,
+          "mean_original_span_overlap_share": 0.01012295366005312,
+          "mean_serialized_tokens": 3869.8275862068967,
+          "mean_source_content_tokens": 1963.632183908046,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 374,
+          "selected_unjudged_chunks": 1884,
+          "selection_ms": {
+            "max": 7.3505000000295695,
+            "min": 2.2968000012042467,
+            "p50": 4.4863000002806075,
+            "p95": 5.892999997740844,
+            "p99": 6.5810000014607795,
+            "samples": 306
+          }
+        },
+        "source_content:2048:ranked_prefix": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 252,
+            "item_limit": 2160,
+            "prefix_stopped": 10784,
+            "selected": 2104
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.303091457558565,
+          "mean_original_span_overlap_share": 0.009009745105896126,
+          "mean_serialized_tokens": 3294.727969348659,
+          "mean_source_content_tokens": 1811.1954022988505,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 373,
+          "selected_unjudged_chunks": 1358,
+          "selection_ms": {
+            "max": 12.378700001136167,
+            "min": 2.310700001544319,
+            "p50": 4.5662999982596375,
+            "p95": 6.263899998884881,
+            "p99": 7.981499999004882,
+            "samples": 306
+          }
+        },
+        "source_content:2048:skip_oversized": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 7895,
+            "item_limit": 4710,
+            "selected": 2695
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.2019324576396857,
+          "mean_original_span_overlap_share": 0.01012295366005312,
+          "mean_serialized_tokens": 3869.8275862068967,
+          "mean_source_content_tokens": 1963.632183908046,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 374,
+          "selected_unjudged_chunks": 1884,
+          "selection_ms": {
+            "max": 6.958099998882972,
+            "min": 2.372099999774946,
+            "p50": 4.484199998842087,
+            "p95": 5.996799998683855,
+            "p99": 6.400199999916367,
+            "samples": 306
+          }
+        },
+        "source_content:4096:contained_span": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.9528158295281582,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 326,
+            "item_limit": 11915,
+            "selected": 3059
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 22,
+            "covered": 626
+          },
+          "known_facts_per_1000_source_tokens": 0.8212593342814112,
+          "mean_original_span_overlap_share": 0.012933922162639095,
+          "mean_serialized_tokens": 5143.716475095785,
+          "mean_source_content_tokens": 2920.4750957854408,
+          "required_facets": 657,
+          "retained_facets": 626,
+          "selected_known_positive_overlap_chunks": 387,
+          "selected_unjudged_chunks": 2204,
+          "selection_ms": {
+            "max": 8.251800001744414,
+            "min": 2.3034000005281996,
+            "p50": 4.651100000046426,
+            "p95": 6.559699999343138,
+            "p99": 7.090099999913946,
+            "samples": 306
+          }
+        },
+        "source_content:4096:ranked_prefix": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.9528158295281582,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 32,
+            "item_limit": 10960,
+            "prefix_stopped": 1284,
+            "selected": 3024
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 22,
+            "covered": 626
+          },
+          "known_facts_per_1000_source_tokens": 0.8266056087699422,
+          "mean_original_span_overlap_share": 0.012700739014720318,
+          "mean_serialized_tokens": 5096.91570881226,
+          "mean_source_content_tokens": 2901.5862068965516,
+          "required_facets": 657,
+          "retained_facets": 626,
+          "selected_known_positive_overlap_chunks": 387,
+          "selected_unjudged_chunks": 2170,
+          "selection_ms": {
+            "max": 7.624500001838896,
+            "min": 2.4448000003758352,
+            "p50": 4.637899997760542,
+            "p95": 6.57149999824469,
+            "p99": 6.991499998548534,
+            "samples": 306
+          }
+        },
+        "source_content:4096:skip_oversized": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.9528158295281582,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 326,
+            "item_limit": 11915,
+            "selected": 3059
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 22,
+            "covered": 626
+          },
+          "known_facts_per_1000_source_tokens": 0.8212593342814112,
+          "mean_original_span_overlap_share": 0.012933922162639095,
+          "mean_serialized_tokens": 5143.716475095785,
+          "mean_source_content_tokens": 2920.4750957854408,
+          "required_facets": 657,
+          "retained_facets": 626,
+          "selected_known_positive_overlap_chunks": 387,
+          "selected_unjudged_chunks": 2204,
+          "selection_ms": {
+            "max": 8.42950000151177,
+            "min": 2.435200000036275,
+            "p50": 4.6168999979272485,
+            "p95": 6.5027999989979435,
+            "p99": 7.0577000005869195,
+            "samples": 306
+          }
+        }
+      },
+      "candidate_all_facets": {
+        "10": 246,
+        "50": 255
+      },
+      "candidate_cap": 50,
+      "checked_serialized_packs": 3672,
+      "citation_precision": null,
+      "cost_per_complete_answer": null,
+      "database_changes": 0,
+      "dataset_digest": "38ad2c628a7a578445998f14d05277d22e0f7ea79ec79839764e2ecd59a7ce9d",
+      "input_hashes": {
+        "exact_declaration": "3cc7d6d37036fa563bbc223b5b93a6094c16d558d55d420394ab37f8e1e023a1",
+        "exact_predictions": "70dee6855eeae7fe6ac929333551141315a44d779c4318194733d00770c373e9",
+        "exact_summary": "74a70105bc30ac19fd86cc1a63b660f046eda17bd779f6db0e08bc03ab0a9602",
+        "local_reranker": "8c554fad3dd7507a37eb1084ccbdea2be7ec604815d66247f2afc4fdbd609106",
+        "open_evidence_review": "e1c5ff1caecadf7beea56c033d643b7c2b2ac8596c00736881ea9847cd3a6f2d",
+        "open_query_revisions": "a1f0c8bf15efdd75d8b804935b94a6fbd01395aaf40e124043abb6903e943065",
+        "original_ingestion": "1c31c301697b60157cdf03be65dd990bf1b457a68cdff143ed1a75b899f7ecc4",
+        "replay": "ead6ad146a02ad81cbb4fafe90d472fc7e82ac1d3ecb7548d846476f3d2a2dfc",
+        "selection_replay": "6e6d0a999096e881fc69b6575fe4333b7d672b3caefc7269289b8c992cda8c1c",
+        "source_fidelity_audit": "6f34373fae6eb1b819b1530b8b8e5cfca0ff3528fc9aaca3e883e7ad2de3fb7d"
+      },
+      "local_model_calls": 0,
+      "metric_limit": "Original reviewed span coverage is not a calibrated semantic or generated-answer judgment.",
+      "no_answer_queries_excluded_from_fact_denominator": 45,
+      "paired_comparisons": {
+        "serialized_context:2048:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "serialized_context:2048:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "serialized_context:2048:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "serialized_context:4096:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "serialized_context:4096:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "serialized_context:4096:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "serialized_context:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:2048:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:2048:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:2048:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        }
+      },
+      "paired_rows_sha256": "9a71e58676fcb8fea9dd1c67eae6c98c0012b7a3065c95ecf004a1760475c387",
+      "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+      "promotion": "NOT_QUALIFIED_INDEPENDENT_HOLDOUT_AND_SEMANTIC_GATES_PENDING",
+      "provider_calls": 0,
+      "query_count": 306,
+      "regression_family": [
+        {
+          "arms": {
+            "serialized_context:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "en",
+          "query_id": "EXT-LIT-020-EN"
+        },
+        {
+          "arms": {
+            "serialized_context:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 0
+            },
+            "serialized_context:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "ru",
+          "query_id": "EXT-LIT-020-RU"
+        },
+        {
+          "arms": {
+            "serialized_context:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "serialized_context:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "uk",
+          "query_id": "EXT-LIT-020-UK"
+        }
+      ],
+      "runtime_gold_inputs": false,
+      "schema": "context-selection-replay/v1",
+      "selected_item_cap": 10,
+      "semantic_usefulness_precision": null,
+      "summary_sha256": "59ab11be3b576a88de515a8894b2c2f219a63e38c3053eac93ffbedbb4ca4916",
+      "tokenizer": "tiktoken:o200k_base",
+      "units": [
+        "source_content",
+        "serialized_context"
+      ],
+      "visibility": "OPEN_DEVELOPMENT_DIAGNOSTIC"
+    },
+    "context-selection-open-top20-2026-11-29-v1": {
+      "answer_faithfulness": null,
+      "answerable_queries": 261,
+      "arms": {
+        "source_content:2048:contained_span": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 12325,
+            "item_limit": 7,
+            "selected": 2968
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.1650404643518422,
+          "mean_original_span_overlap_share": 0.010021193350522754,
+          "mean_serialized_tokens": 4080.9655172413795,
+          "mean_source_content_tokens": 2025.8122605363985,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 374,
+          "selected_unjudged_chunks": 2068,
+          "selection_ms": {
+            "max": 6.382200001098681,
+            "min": 2.3676999990129843,
+            "p50": 3.376599997864105,
+            "p95": 4.435200000443729,
+            "p99": 5.36160000046948,
+            "samples": 306
+          }
+        },
+        "source_content:2048:ranked_prefix": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 306,
+            "prefix_stopped": 12780,
+            "selected": 2214
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.274976922089803,
+          "mean_original_span_overlap_share": 0.008996513359049585,
+          "mean_serialized_tokens": 3395.5555555555557,
+          "mean_source_content_tokens": 1851.1340996168583,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 373,
+          "selected_unjudged_chunks": 1433,
+          "selection_ms": {
+            "max": 6.407500000932487,
+            "min": 2.1884000016143546,
+            "p50": 3.344900000229245,
+            "p95": 4.271699999662815,
+            "p99": 4.993900001863949,
+            "samples": 306
+          }
+        },
+        "source_content:2048:skip_oversized": {
+          "all_facet_coverage": 0.9195402298850575,
+          "answerable_queries": 261,
+          "complete_contexts": 240,
+          "context_fact_recall": 0.9375951293759512,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 12325,
+            "item_limit": 7,
+            "selected": 2968
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 32,
+            "covered": 616
+          },
+          "known_facts_per_1000_source_tokens": 1.1650404643518422,
+          "mean_original_span_overlap_share": 0.010021193350522754,
+          "mean_serialized_tokens": 4080.9655172413795,
+          "mean_source_content_tokens": 2025.8122605363985,
+          "required_facets": 657,
+          "retained_facets": 616,
+          "selected_known_positive_overlap_chunks": 374,
+          "selected_unjudged_chunks": 2068,
+          "selection_ms": {
+            "max": 6.153999998787185,
+            "min": 2.3629999996046536,
+            "p50": 3.373499999725027,
+            "p95": 4.66710000182502,
+            "p99": 5.525399999896763,
+            "samples": 306
+          }
+        },
+        "source_content:4096:contained_span": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.954337899543379,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 8529,
+            "item_limit": 1840,
+            "selected": 4931
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 21,
+            "covered": 627
+          },
+          "known_facts_per_1000_source_tokens": 0.5983321134483492,
+          "mean_original_span_overlap_share": 0.014273490083946967,
+          "mean_serialized_tokens": 7494.145593869732,
+          "mean_source_content_tokens": 4014.992337164751,
+          "required_facets": 657,
+          "retained_facets": 627,
+          "selected_known_positive_overlap_chunks": 388,
+          "selected_unjudged_chunks": 3728,
+          "selection_ms": {
+            "max": 7.264100000611506,
+            "min": 2.9018999994150363,
+            "p50": 3.951899998355657,
+            "p95": 5.10529999883147,
+            "p99": 6.319500000245171,
+            "samples": 306
+          }
+        },
+        "source_content:4096:ranked_prefix": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.954337899543379,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 260,
+            "item_limit": 1380,
+            "prefix_stopped": 9263,
+            "selected": 4397
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 21,
+            "covered": 627
+          },
+          "known_facts_per_1000_source_tokens": 0.6171162658855766,
+          "mean_original_span_overlap_share": 0.014008065755421269,
+          "mean_serialized_tokens": 7008.609195402299,
+          "mean_source_content_tokens": 3892.7816091954023,
+          "required_facets": 657,
+          "retained_facets": 627,
+          "selected_known_positive_overlap_chunks": 388,
+          "selected_unjudged_chunks": 3275,
+          "selection_ms": {
+            "max": 7.060399999318179,
+            "min": 2.8224999987287447,
+            "p50": 3.822599999693921,
+            "p95": 4.8064000002341345,
+            "p99": 5.902799999603303,
+            "samples": 306
+          }
+        },
+        "source_content:4096:skip_oversized": {
+          "all_facet_coverage": 0.9425287356321839,
+          "answerable_queries": 261,
+          "complete_contexts": 246,
+          "context_fact_recall": 0.954337899543379,
+          "decision_counts_all_queries": {
+            "budget_exceeded": 8529,
+            "item_limit": 1840,
+            "selected": 4931
+          },
+          "facet_loss_counts": {
+            "candidate_retrieval_loss": 9,
+            "context_selection_loss": 21,
+            "covered": 627
+          },
+          "known_facts_per_1000_source_tokens": 0.5983321134483492,
+          "mean_original_span_overlap_share": 0.014273490083946967,
+          "mean_serialized_tokens": 7494.145593869732,
+          "mean_source_content_tokens": 4014.992337164751,
+          "required_facets": 657,
+          "retained_facets": 627,
+          "selected_known_positive_overlap_chunks": 388,
+          "selected_unjudged_chunks": 3728,
+          "selection_ms": {
+            "max": 7.551900001999456,
+            "min": 2.8794999998353887,
+            "p50": 3.9276999996218365,
+            "p95": 5.126699998072581,
+            "p99": 6.563899998582201,
+            "samples": 306
+          }
+        }
+      },
+      "candidate_all_facets": {
+        "10": 246,
+        "50": 255
+      },
+      "candidate_cap": 50,
+      "checked_serialized_packs": 1836,
+      "citation_precision": null,
+      "cost_per_complete_answer": null,
+      "database_changes": 0,
+      "dataset_digest": "38ad2c628a7a578445998f14d05277d22e0f7ea79ec79839764e2ecd59a7ce9d",
+      "input_hashes": {
+        "exact_declaration": "3cc7d6d37036fa563bbc223b5b93a6094c16d558d55d420394ab37f8e1e023a1",
+        "exact_predictions": "70dee6855eeae7fe6ac929333551141315a44d779c4318194733d00770c373e9",
+        "exact_summary": "74a70105bc30ac19fd86cc1a63b660f046eda17bd779f6db0e08bc03ab0a9602",
+        "local_reranker": "8c554fad3dd7507a37eb1084ccbdea2be7ec604815d66247f2afc4fdbd609106",
+        "open_evidence_review": "e1c5ff1caecadf7beea56c033d643b7c2b2ac8596c00736881ea9847cd3a6f2d",
+        "open_query_revisions": "a1f0c8bf15efdd75d8b804935b94a6fbd01395aaf40e124043abb6903e943065",
+        "original_ingestion": "1c31c301697b60157cdf03be65dd990bf1b457a68cdff143ed1a75b899f7ecc4",
+        "replay": "ead6ad146a02ad81cbb4fafe90d472fc7e82ac1d3ecb7548d846476f3d2a2dfc",
+        "selection_policy": "b172a27366491eafcf705c23b06d79761a2ab5ed8700c849aac4568da07a3149",
+        "selection_replay": "f3a0fb784179a76d8f074c2ee1387e38ee382d67e65c7261b099085e26e04250",
+        "source_fidelity_audit": "6f34373fae6eb1b819b1530b8b8e5cfca0ff3528fc9aaca3e883e7ad2de3fb7d"
+      },
+      "local_model_calls": 0,
+      "metric_limit": "Original reviewed span coverage is not a calibrated semantic or generated-answer judgment.",
+      "no_answer_queries_excluded_from_fact_denominator": 45,
+      "paired_comparisons": {
+        "source_content:2048:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:2048:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:2048:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:2048:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:contained_span": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:ranked_prefix": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        },
+        "source_content:4096:skip_oversized": {
+          "cohorts": {
+            "domain:ART": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 24
+            },
+            "domain:AZ": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 36
+            },
+            "domain:CS": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "domain:K8S": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 57
+            },
+            "domain:LIT": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 60
+            },
+            "domain:MATH": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 42
+            },
+            "language:en": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:ru": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            },
+            "language:uk": {
+              "gained": 0,
+              "lost": 0,
+              "unchanged": 87
+            }
+          },
+          "control": "source_content:4096:ranked_prefix",
+          "family_clustered_delta": {
+            "families": 87,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "method": "family-cluster bootstrap; correlated translations averaged before resampling",
+            "rows": 261,
+            "samples": 2000,
+            "seed": 20261125
+          },
+          "gained": 0,
+          "lost": 0,
+          "unchanged": 261
+        }
+      },
+      "paired_rows_sha256": "e56627a605fc5fbc2380ef8d43d60e51c7e88d1c5aaea1fdc57b78c4066c29dc",
+      "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+      "promotion": "NOT_QUALIFIED_INDEPENDENT_HOLDOUT_AND_SEMANTIC_GATES_PENDING",
+      "provider_calls": 0,
+      "query_count": 306,
+      "regression_family": [
+        {
+          "arms": {
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "en",
+          "query_id": "EXT-LIT-020-EN"
+        },
+        {
+          "arms": {
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "ru",
+          "query_id": "EXT-LIT-020-RU"
+        },
+        {
+          "arms": {
+            "source_content:2048:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:2048:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:contained_span": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:ranked_prefix": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            },
+            "source_content:4096:skip_oversized": {
+              "all_facets": false,
+              "facet_stages": [
+                {
+                  "facet_id": "fact-01",
+                  "first_confirmed_loss": "covered",
+                  "stages": {
+                    "candidates": true,
+                    "context": true,
+                    "indexed": true,
+                    "ranked_top10": true
+                  }
+                },
+                {
+                  "facet_id": "fact-02",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-03",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                },
+                {
+                  "facet_id": "fact-04",
+                  "first_confirmed_loss": "context_selection_loss",
+                  "stages": {
+                    "candidates": true,
+                    "context": false,
+                    "indexed": true,
+                    "ranked_top10": false
+                  }
+                }
+              ],
+              "retained_facets": 1
+            }
+          },
+          "candidate_coverage": {
+            "1": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 0,
+              "required_facets": 4
+            },
+            "10": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "5": {
+              "all_required_facets_hit": false,
+              "complete_required_facets": 1,
+              "required_facets": 4
+            },
+            "50": {
+              "all_required_facets_hit": true,
+              "complete_required_facets": 4,
+              "required_facets": 4
+            }
+          },
+          "language": "uk",
+          "query_id": "EXT-LIT-020-UK"
+        }
+      ],
+      "runtime_gold_inputs": false,
+      "schema": "context-selection-replay/v1",
+      "selected_item_cap": 20,
+      "semantic_usefulness_precision": null,
+      "summary_sha256": "fd0566034ecd1813c16a6a613b3af9f291978517369ec58c81f03fd5eb9fb13d",
+      "tokenizer": "tiktoken:o200k_base",
+      "units": [
+        "source_content"
+      ],
+      "visibility": "OPEN_DEVELOPMENT_DIAGNOSTIC"
+    }
+  },
+  "schema": "context-selection-evidence/v1",
+  "total_checked_packs": 5508
+}

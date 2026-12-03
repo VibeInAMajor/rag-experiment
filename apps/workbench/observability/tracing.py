@@ -1,6 +1,7 @@
 """Bounded metadata-only application traces, independent of optional collectors."""
 
 import asyncio
+import json
 import re
 from collections import deque
 from collections.abc import Iterator
@@ -15,6 +16,10 @@ from threading import Event, Lock, Thread
 from time import monotonic
 from typing import Literal, Protocol, get_args
 from uuid import uuid4
+
+from apps.workbench.contracts.schemas import AgentCall
+from apps.workbench.observability.decisions import StageDecision
+from apps.workbench.observability.provider_usage import ProviderUsageObservation
 
 StageName = Literal[
     "http_request",
@@ -33,8 +38,21 @@ StageName = Literal[
     "queue_job",
     "source_publish",
     "evidence_lookup",
+    "query_analysis",
+    "candidate_fusion",
+    "context_selection",
+    "answer_generation",
 ]
 StageStatus = Literal["ok", "error", "cancelled"]
+RetrievalStrategy = Literal["postgres_fts", "exact_dense"]
+RetrievalReason = Literal[
+    "returned_candidates_complete",
+    "returned_by_rank",
+    "candidate_limit",
+    "invalid_diagnostic_metadata",
+    "diagnostic_unavailable",
+]
+RetrievalScore = Literal["postgres_ts_rank_cd", "cosine_distance"]
 StageError = Literal[
     "TIMEOUT",
     "CANCELLED",
@@ -60,6 +78,9 @@ _HASH = re.compile(r"[a-f0-9]{64}")
 _MAX_COUNT = 2**53 - 1
 _DEFAULT: "TraceRecorder | None" = None
 _DEFAULT_LOCK = Lock()
+_RETRIEVAL_STRATEGIES = frozenset(get_args(RetrievalStrategy))
+_RETRIEVAL_REASONS = frozenset(get_args(RetrievalReason))
+_RETRIEVAL_SCORES = frozenset(get_args(RetrievalScore))
 
 
 def _hash(value: str) -> str:
@@ -116,6 +137,19 @@ class StageEvent:
     reserved_tokens: int | None = None
     token_provenance: Literal["provider_reported", "tokenizer_counted_proxy", "unknown"] | None = None
     schema_version: Literal[1] = 1
+    retrieval_strategy: RetrievalStrategy | None = None
+    retrieval_filter: Literal["workspace_active_version"] | None = None
+    retrieval_reason: RetrievalReason | None = None
+    requested_top_k: int | None = None
+    candidate_id_hash: str | None = None
+    candidate_rank_original: int | None = None
+    candidate_rank_returned: int | None = None
+    candidate_score: float | None = None
+    candidate_score_type: RetrievalScore | None = None
+    decision: StageDecision | None = None
+    provider_response_hash: str | None = None
+    provider_usage: ProviderUsageObservation | None = None
+    provider_usage_status: Literal["observed", "unavailable"] | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -129,6 +163,19 @@ class StageEvent:
             or self.schema_version != 1
         ):
             raise ValueError("Invalid stage telemetry")
+        if self.decision is not None and not isinstance(self.decision, StageDecision):
+            raise ValueError("Invalid structured stage decision")
+        if self.decision is not None and self.decision.stage != self.stage:
+            raise ValueError("Structured decision belongs to another stage")
+        if (
+            self.provider_usage is not None
+            and not isinstance(self.provider_usage, ProviderUsageObservation)
+            or self.provider_usage_status not in {None, "observed", "unavailable"}
+            or self.provider_usage_status is not None
+            and self.stage != "answer_generation"
+            or (self.provider_usage is not None) != (self.provider_usage_status == "observed")
+        ):
+            raise ValueError("Invalid physical generation usage observation")
         for value in (self.trace_id, self.span_id, self.parent_span_id):
             if value is not None and _HEX_ID.fullmatch(value) is None:
                 raise ValueError("Telemetry requires opaque trace identifiers")
@@ -140,6 +187,8 @@ class StageEvent:
             self.profile_revision_hash,
             self.index_generation_hash,
             self.model_revision_hash,
+            self.candidate_id_hash,
+            self.provider_response_hash,
         ):
             if value is not None and _HASH.fullmatch(value) is None:
                 raise ValueError("Telemetry requires hashed context")
@@ -148,6 +197,36 @@ class StageEvent:
                 raise ValueError("Telemetry count exceeds its bound")
         if self.token_provenance not in {None, "provider_reported", "tokenizer_counted_proxy", "unknown"}:
             raise ValueError("Invalid token evidence provenance")
+        if (
+            self.retrieval_strategy is not None
+            and self.retrieval_strategy not in _RETRIEVAL_STRATEGIES
+            or self.retrieval_reason is not None
+            and self.retrieval_reason not in _RETRIEVAL_REASONS
+            or self.retrieval_filter not in {None, "workspace_active_version"}
+            or self.candidate_score_type is not None
+            and self.candidate_score_type not in _RETRIEVAL_SCORES
+        ):
+            raise ValueError("Invalid retrieval diagnostic category")
+        for rank in (self.requested_top_k, self.candidate_rank_original, self.candidate_rank_returned):
+            if rank is not None and (type(rank) is not int or not 1 <= rank <= 50):
+                raise ValueError("Retrieval diagnostic rank exceeds its bound")
+        candidate = (
+            self.candidate_id_hash,
+            self.candidate_rank_original,
+            self.candidate_rank_returned,
+            self.candidate_score,
+            self.candidate_score_type,
+        )
+        if any(value is not None for value in candidate) and any(value is None for value in candidate):
+            raise ValueError("Incomplete retrieval candidate diagnostic")
+        if self.candidate_score is not None and (
+            type(self.candidate_score) not in {int, float}
+            or not isfinite(self.candidate_score)
+            or self.candidate_score < 0
+            or self.candidate_score_type == "cosine_distance"
+            and self.candidate_score > 2
+        ):
+            raise ValueError("Invalid retrieval diagnostic score")
         for value in (self.started_at, self.finished_at):
             parsed = datetime.fromisoformat(value)
             offset = parsed.utcoffset()
@@ -409,6 +488,76 @@ class StageSpan:
         self.token_count: int | None = None
         self.reserved_tokens: int | None = None
         self.token_provenance: Literal["provider_reported", "tokenizer_counted_proxy", "unknown"] | None = None
+        self.retrieval_strategy: RetrievalStrategy | None = None
+        self.retrieval_filter: Literal["workspace_active_version"] | None = None
+        self.retrieval_reason: RetrievalReason | None = None
+        self.requested_top_k: int | None = None
+        self.candidate_id_hash: str | None = None
+        self.candidate_rank_original: int | None = None
+        self.candidate_rank_returned: int | None = None
+        self.candidate_score: float | None = None
+        self.candidate_score_type: RetrievalScore | None = None
+        self.decision: StageDecision | None = None
+        self.provider_response_hash: str | None = None
+        self.provider_usage: ProviderUsageObservation | None = None
+        self.provider_usage_status: Literal["observed", "unavailable"] | None = None
+
+    def set_provider_response(self, response_id: str | None) -> None:
+        """Correlate an actual provider response without exporting its identifier or response body."""
+        if isinstance(response_id, str) and 1 <= len(response_id) <= 192 and response_id.isprintable():
+            self.provider_response_hash = _hash(response_id)
+
+    def set_provider_usage(self, *, call: AgentCall, requested_model: str, pricing_version: str | None = None) -> None:
+        """Project one actual generation's canonical usage without retaining raw call identities."""
+        if self.stage != "answer_generation":
+            return
+        try:
+            self.provider_usage = ProviderUsageObservation(
+                call=call, requested_model=requested_model, pricing_version=pricing_version
+            )
+            self.provider_usage_status = "observed"
+        except Exception:
+            self.provider_usage = None
+            self.provider_usage_status = "unavailable"
+
+    def set_retrieval(self, *, strategy: RetrievalStrategy, top_k: int, reason: RetrievalReason) -> None:
+        """Attach only the implemented strategy and actual workspace/active-version filter."""
+        if (
+            strategy not in _RETRIEVAL_STRATEGIES
+            or reason not in _RETRIEVAL_REASONS
+            or type(top_k) is not int
+            or not 1 <= top_k <= 50
+        ):
+            self.retrieval_reason = "invalid_diagnostic_metadata"
+            return
+        self.retrieval_strategy = strategy
+        self.retrieval_filter = "workspace_active_version"
+        self.retrieval_reason = reason
+        self.requested_top_k = top_k
+
+    def set_retrieval_candidate(
+        self, *, candidate_id: str, rank: int, score: float, score_type: RetrievalScore
+    ) -> None:
+        """Hash a returned identity within its workspace; preserve the native rank and score."""
+        if (
+            not isinstance(candidate_id, str)
+            or not 1 <= len(candidate_id) <= 512
+            or self.context.workspace_hash is None
+            or type(rank) is not int
+            or not 1 <= rank <= 50
+            or score_type not in _RETRIEVAL_SCORES
+            or type(score) not in {int, float}
+            or not isfinite(score)
+            or score < 0
+            or score_type == "cosine_distance"
+            and score > 2
+        ):
+            self.retrieval_reason = "invalid_diagnostic_metadata"
+            return
+        self.candidate_id_hash = _hash(f"{self.context.workspace_hash}:{candidate_id}")
+        self.candidate_rank_original = self.candidate_rank_returned = rank
+        self.candidate_score = score
+        self.candidate_score_type = score_type
 
     def set_status(self, status: StageStatus, *, error_code: StageError | None = None) -> None:
         """Set only finite outcomes; unknown error values become a generic safe code."""
@@ -520,6 +669,19 @@ def trace_stage(
                     token_count=span.token_count,
                     reserved_tokens=span.reserved_tokens,
                     token_provenance=span.token_provenance,
+                    retrieval_strategy=span.retrieval_strategy,
+                    retrieval_filter=span.retrieval_filter,
+                    retrieval_reason=span.retrieval_reason,
+                    requested_top_k=span.requested_top_k,
+                    candidate_id_hash=span.candidate_id_hash,
+                    candidate_rank_original=span.candidate_rank_original,
+                    candidate_rank_returned=span.candidate_rank_returned,
+                    candidate_score=span.candidate_score,
+                    candidate_score_type=span.candidate_score_type,
+                    decision=span.decision,
+                    provider_response_hash=span.provider_response_hash,
+                    provider_usage=span.provider_usage,
+                    provider_usage_status=span.provider_usage_status,
                 )
                 active.recorder.emit(event)
             except Exception:
@@ -548,14 +710,33 @@ class StageOtlpExporter:
         spans: list[dict[str, object]] = []
         for event in events:
             attributes = [
-                {"key": "langfuse.observation.type", "value": {"stringValue": "span"}},
+                {
+                    "key": "langfuse.observation.type",
+                    "value": {"stringValue": "generation" if event.provider_usage is not None else "span"},
+                },
                 {"key": "langfuse.trace.name", "value": {"stringValue": "workbench-operation"}},
             ]
-            for key, value in event.to_dict().items():
+            values = event.to_dict()
+            values.pop("decision", None)
+            values.pop("provider_usage", None)
+            if event.provider_usage is not None:
+                values.update(dict(event.provider_usage.attributes))
+            if event.decision is not None:
+                decision = asdict(event.decision)
+                native_signals = decision.pop("native_signals", None)
+                if native_signals is not None:
+                    decision["native_signals"] = json.dumps(
+                        native_signals, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+                    )
+                    decision["native_signal_schema"] = "rrf-native-signals/v1"
+                values.update({f"decision_{key}": value for key, value in decision.items()})
+            for key, value in values.items():
                 if value is None or key in {"span_id", "parent_span_id", "trace_id", "started_at", "finished_at"}:
                     continue
-                if isinstance(value, float):
-                    encoded: dict[str, object] = {"doubleValue": value}
+                if isinstance(value, bool):
+                    encoded: dict[str, object] = {"boolValue": value}
+                elif isinstance(value, float):
+                    encoded = {"doubleValue": value}
                 elif isinstance(value, int):
                     encoded = {"intValue": str(value)}
                 else:

@@ -561,7 +561,7 @@ def _observed_call() -> dict[str, Any]:
             "schema_version": 1,
             "policy_revision": "usage-accounting/v2",
             "tariff_fingerprint": "d" * 64,
-            "pricing_version": "openai-standard-2026-11-27",
+            "pricing_version": "tariff-reviewed-r1",
             "regional_allowance": "1.10",
             "currency": "USD",
             "cost_is_invoice": False,
@@ -600,6 +600,38 @@ def test_versioned_safe_observations_preserve_failure_accounting_and_legacy_hist
         assert body["run"]["physical_requests"] == body["run"]["cost_coverage"]["known_calls"] == 1
         assert body["run"]["estimated_cost_usd"] == "0.00000275"
         assert client.get(f"{_ROOT}/runs/legacy").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("runtime", "explicit", "expected"),
+    [
+        ("0.4.2", None, "explicit-30m/v2"),
+        ("0.4.3", None, "explicit-30m/v3"),
+        ("0.4.3", "explicit-30m/v2", "explicit-30m/v2"),
+        ("0.4.3", "explicit-30m/v3", "explicit-30m/v3"),
+    ],
+)
+def test_missing_cache_policy_uses_exact_producer_contract_without_rewriting_history(
+    tmp_path: Path, runtime: str, explicit: str | None, expected: str
+) -> None:
+    """Repair the omitted v3 projection while retaining explicit and historical evidence."""
+    _write_catalog(tmp_path)
+    run_id = "cache-policy"
+    queued = _queued(run_id)
+    queued["run"]["runtime_revision"] = runtime
+    call = _observed_call()
+    if explicit is None:
+        call["cache"].pop("policy_revision")
+    else:
+        call["cache"]["policy_revision"] = explicit
+    _write_events(tmp_path, run_id, queued, _event(run_id, 2, "call_completed", call=call, status="completed"))
+    path = tmp_path / "runs" / f"{run_id}.jsonl"
+    original = path.read_bytes()
+    with _api(tmp_path) as client:
+        response = client.get(f"{_ROOT}/runs/{run_id}")
+        assert response.status_code == 200
+        assert response.json()["events"][1]["call"]["cache"]["policy_revision"] == expected
+    assert path.read_bytes() == original
 
 
 @pytest.mark.parametrize(
@@ -689,3 +721,100 @@ def test_incomplete_usage_cannot_claim_exact_cache_savings(tmp_path: Path, usage
         body = client.get(f"{_ROOT}/runs/{run_id}").json()
         assert body["events"][1]["call"]["accounting"] is None
         assert body["run"]["physical_requests"] == 1
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"estimated_net_savings_usd": "0.500000"},
+        {"pricing_version": "another-tariff"},
+        {"savings_basis": "not_measurable"},
+    ],
+)
+def test_contradictory_savings_are_not_propagated(tmp_path: Path, changes: dict[str, Any]) -> None:
+    """The supplementary claim must reconcile with its own canonical cost and tariff."""
+    call = _observed_call()
+    call["accounting"].update(changes)
+    _write_events(
+        tmp_path,
+        "inconsistent",
+        _queued("inconsistent"),
+        _event("inconsistent", 2, "call_completed", call=call, status="completed"),
+        _event("inconsistent", 3, "run_finished", status="completed"),
+    )
+    with _api(tmp_path) as client:
+        body = client.get(f"{_ROOT}/runs/inconsistent").json()
+    assert body["events"][1]["call"]["accounting"] is None
+    assert body["events"][1]["call"]["accounting_rejection"] in {
+        "inconsistent_savings",
+        "tariff_mismatch",
+        "unmeasurable_savings",
+    }
+    assert body["run"]["estimated_cost_usd"] == "0.00000275"
+    assert body["run"]["cache_savings"]["estimated_net_savings_usd"] is None
+    assert body["run"]["cache_savings"]["coverage"] == {"known_calls": 0, "total_calls": 1}
+
+
+def test_cache_savings_sum_unique_physical_observations_with_coverage(tmp_path: Path) -> None:
+    """A charged failure and negative saving count once; replay and missing data do not become savings."""
+    run_id = "savings-total"
+    first = _observed_call()
+    second = _observed_call()
+    second.update(call_id="second", case_id="second", estimated_cost_usd="0.00001000")
+    second["accounting"].update(estimated_without_cache_usd="0.00003000", estimated_net_savings_usd="0.00002000")
+    missing = {
+        **_observed_call(),
+        "call_id": "missing",
+        "case_id": "missing",
+        "usage": None,
+        "estimated_cost_usd": None,
+        "accounting": None,
+    }
+    _write_events(
+        tmp_path,
+        run_id,
+        _queued(run_id),
+        _event(run_id, 2, "call_completed", call=first, status="completed"),
+        _event(run_id, 3, "call_completed", call=first, status="completed"),
+        _event(run_id, 4, "call_completed", call=second, status="failed", reason="INVALID_OUTPUT"),
+        _event(run_id, 5, "call_completed", call=missing, status="failed"),
+        _event(run_id, 6, "checkpoint_reused", case_id="saved"),
+        _event(run_id, 7, "run_finished", status="completed"),
+    )
+    with _api(tmp_path) as client:
+        body = client.get(f"{_ROOT}/runs/{run_id}").json()
+    assert body["run"]["physical_requests"] == 3
+    assert body["events"][2]["replayed"] is True
+    assert body["run"]["cache_savings"] == {
+        "estimated_without_cache_usd": "0.00003220",
+        "estimated_net_savings_usd": "0.00001945",
+        "coverage": {"known_calls": 2, "total_calls": 3},
+        "unavailable_reason": None,
+    }
+
+
+def test_cache_savings_overflow_keeps_the_aggregate_pair_unavailable(tmp_path: Path) -> None:
+    """Supported per-call decimals must not create a half-populated run aggregate."""
+    run_id = "aggregate-boundary"
+    calls = []
+    for index in range(2):
+        call = _observed_call()
+        call.update(call_id=f"call-{index}", case_id=f"case-{index}", estimated_cost_usd="499999999999999999")
+        call["accounting"].update(estimated_without_cache_usd="500000000000000000", estimated_net_savings_usd="1")
+        calls.append(call)
+    _write_events(
+        tmp_path,
+        run_id,
+        _queued(run_id),
+        _event(run_id, 2, "call_completed", call=calls[0], status="completed"),
+        _event(run_id, 3, "call_completed", call=calls[1], status="completed"),
+        _event(run_id, 4, "run_finished", status="completed"),
+    )
+    with _api(tmp_path) as client:
+        body = client.get(f"{_ROOT}/runs/{run_id}").json()
+    assert body["run"]["cache_savings"] == {
+        "estimated_without_cache_usd": None,
+        "estimated_net_savings_usd": None,
+        "coverage": {"known_calls": 2, "total_calls": 2},
+        "unavailable_reason": "aggregate_limit",
+    }

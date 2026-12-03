@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "codec_sha256": "cbf327d15ce7eb1845080506f9a59b2cf024a4a1b977823355f8ae74996c469d",
+  "archived_codec_sha256": "81d47293662fc6c7253ac4c7146812e9f0548d918f40a24c91e82456ad48d056",
+  "runs": [
+    {
+      "run": "context-selection-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 3672
+    },
+    {
+      "run": "context-selection-open-top20-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 1836
+    },
+    {
+      "run": "context-selection-source-diversity-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 2448
+    },
+    {
+      "run": "context-query-marginal-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 3672
+    },
+    {
+      "run": "complementary-retrieval-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 4896
+    },
+    {
+      "run": "neighbor-pool-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 2448
+    },
+    {
+      "run": "context-compact-wire-open-2026-11-29-v1",
+      "selection_wire_catalogue_and_counter_calls_checked": 2448
+    }
+  ],
+  "total_open_packs_checked": 21420,
+  "holdout_reselection": false,
+  "open_parity_reselection_only": true,
+  "source_bytes_or_historical_artifacts_changed": false,
+  "provider_calls": 0,
+  "local_model_calls": 0
+}

@@ -1,0 +1,16 @@
+{
+  "trace_id": "8305ff5c38f5fffe3f47017eab366ea7",
+  "expected_count": 8,
+  "remote_count": 8,
+  "missing_spans": [],
+  "missing_count": 0,
+  "unexpected_count": 0,
+  "duplicate_ids": 0,
+  "metadata_mismatches": {},
+  "physical_calls": 2,
+  "remote_generations": 2,
+  "io_present": 0,
+  "known_estimated_usd": "0.01153614",
+  "provider_calls_initiated": 0,
+  "collector_writes": 0
+}

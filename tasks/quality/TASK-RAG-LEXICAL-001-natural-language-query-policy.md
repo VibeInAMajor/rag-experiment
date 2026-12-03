@@ -1,8 +1,9 @@
 # TASK-RAG-LEXICAL-001 — Qualify natural-language lexical retrieval before hybrid fusion
 
 **Created:** 2026-11-26  
-**Updated:** 2026-11-26  
-**Status:** PROPOSED — local benchmark and conditional policy implementation; no tests executed  
+**Updated:** 2026-11-29
+
+**Status:** PARTIAL — native AND and bounded OR ranked-candidate experiments complete; OR fails the predeclared complementarity gate and is not promoted. Other conditional policies/Live qualification remain open.
 **Priority:** P0  
 **Dependencies:** [QUALITY-001](TASK-RAG-QUALITY-001-current-stack-evidence-retrieval-optimization.md) failure report; [DATASET-001](TASK-RAG-DATASET-001-independent-evidence-gold-set.md) local OPEN data; existing approved PostgreSQL lexical profile.  
 **Target:** tasks/quality/TASK-RAG-LEXICAL-001-natural-language-query-policy.md  
@@ -63,6 +64,8 @@ Reuse existing local evaluation adapters, `scripts/workbench_embedding_evaluate.
 
 ## J. Implementation Requirements
 
+The 2026-11-29 additive experiment reuses the exact frozen post-cleanup 306-query/634-chunk capture and original source/projection proofs. Existing native OR probes have counts but no full ranked pool, so capture bounded native OR rankings with the existing `simple` tokenization and `ts_rank_cd` score through a parameterized read-only PostgreSQL CTE over verified chunk bodies. Limit each query to 32 native lexemes, preserve exact identifiers/numbers and the existing full-AND baseline, and report empty/nonempty and source-fact outcomes before any fusion claim. HYBRID-001 owns the subsequent separately controlled rank-only fusion. This is an offline experimental seam, not a new Live policy or an invented BM25/stemming capability; no corpus/index/database mutations or model calls are required.
+
 1. Finish QUALITY-001 and reuse its diagnostics. Freeze OPEN originals/query families, source mapping and candidate/context budgets; use the same source revision and authorized scope for baseline and variants. Record native `ts_debug` / equivalent tokenization, query terms, stored vector lexemes and why selected failures returned no hits.
 2. Compare current full AND, bounded meaningful-term AND, bounded OR over safely derived native lexemes and a conservative mixed exact-identifier/phrase policy. Use language-aware native dictionaries only if availability, matching index representation and EN/RU/UK compatibility are demonstrated; do not claim stemming or transliteration unsupported by actual configuration. Preserve negation, code identifiers, versions, names, numbers and units. Empty/no usable terms produce explicit empty lexical results, not an unbounded scan. Construct tsquery via safe parameterized native functions/operators and bounded validated lexemes; no raw user tsquery concatenation.
 3. Run actual PostgreSQL/HTTP where supported and retain paired raw ranks, first-primary and any-fact hit@1/5/10, all-facets@5/10, candidate coverage, nonempty result count, exact-term hits, hard-negative admission, no-answer raw hits and p50/p95/p99. Report sparse qrel judgment coverage; do not invent recall/nDCG or abstention rates. Include Art/Literature/Kubernetes and languages. Use dense-only and lexical-only comparisons to identify incremental evidence absent from dense top-k.
@@ -108,3 +111,9 @@ Version new policy separately, document native ranking and limits. Disable new p
 Matched post-cleanup context has 31/657 missing facet observations already absent from top10. Native AND explanation is preserved; source-fidelity inspection distinguishes missing source-supported evidence from incorrect extraction. Benchmark the lexical policy before hybrid fusion; no lexical promotion occurred.
 
 Evidence: [completed bounded source-fidelity assessment](../evidence/quality-2026-11-25/report.md); metrics.json → source_fidelity. This handoff does not implement or qualify this owner task.
+
+## Native OR ranked-pool experiment — 2026-11-29
+
+[Actual matched report](../evidence/context-selection-2026-11-29/complementary-retrieval-report.md) · [Sanitized metrics](../evidence/context-selection-2026-11-29/complementary-retrieval-metrics.json).
+
+Actual PostgreSQL native `simple`/`ts_rank_cd` rankings were captured read-only over the verified frozen 634 chunk bodies and 306 OPEN queries, with 32-term/50-rank caps and zero model calls or database writes. AND remains empty for 306/306; bounded OR is nonempty for 306/306 but contributes known facts absent Dense10 on only four answerable variants, below the unchanged five-case criterion. It recovers none of the nine Dense50-missing facts and its candidate ceiling is 158/261 versus Dense50's 255/261. OR is NO-GO; no new lexical policy, stemming capability, hybrid readiness or answerability claim follows. The full-AND baseline and historical artifacts remain unchanged; additional mixed/meaningful-term policies and Live qualification are not fabricated as complete.

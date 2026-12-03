@@ -1,0 +1,76 @@
+{
+  "actual_generations_read_back": 6,
+  "collector_writes": 0,
+  "estimated_cost_usd": "0.0711931",
+  "missing_or_extra_observations": 0,
+  "provider_calls": 0,
+  "records": [
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-5ec629ea36a989baf736095702d194f9",
+      "estimated_cost_usd": "0.0089881",
+      "native_usage_projection_exact": true,
+      "observation_id": "5bd63c61f2054aeb",
+      "provider_response_hash": "97fa10278632803b1c5a19ff3ffc98aa473a05efb9c2a9f285327268661a9da9",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "37d7d06d6008fa525e3fe036433dc5d1d4d194164d2263a1dc88ca4e0c73886b",
+      "trace_id": "e85c8095f2668b84a3061bf4f6b559ad"
+    },
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-4187314442e1e6eb73d4be171feac2ae",
+      "estimated_cost_usd": "0.0151701",
+      "native_usage_projection_exact": true,
+      "observation_id": "c076214523e74a97",
+      "provider_response_hash": "f1070ed07f7a3a5306087b0a3c8696be15c012f52e8d3d1483179a3f4b47c94e",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "37d7d06d6008fa525e3fe036433dc5d1d4d194164d2263a1dc88ca4e0c73886b",
+      "trace_id": "ba90181aa8240d6f77edae9ed53442a5"
+    },
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-b8a6f42b3603cd356e3f3531c54bb0a9",
+      "estimated_cost_usd": "0.0135036",
+      "native_usage_projection_exact": true,
+      "observation_id": "a57d3862a94e4593",
+      "provider_response_hash": "868fd3e0e058cef138d3864fc938f8c1e0c2c970766b40c05c43f89b81c32aaf",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "0aa4429ecee75e7d33a1a5012e3e7e5b632005da50320fe663eb04c86c35b006",
+      "trace_id": "dff887c5ec1dae6338e161f048cd75be"
+    },
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-1ac3e5ed55e916944e05e880274e6f4d",
+      "estimated_cost_usd": "0.0145926",
+      "native_usage_projection_exact": true,
+      "observation_id": "2220089072474a82",
+      "provider_response_hash": "89f17561d858ac43c6411ae668771e53142d0a7af270374c673c130930893c66",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "0aa4429ecee75e7d33a1a5012e3e7e5b632005da50320fe663eb04c86c35b006",
+      "trace_id": "3b07dd2d98be70bc9f215fdf433dec5c"
+    },
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-0337511463455a60aba750a3baa87bfe",
+      "estimated_cost_usd": "0.0070686",
+      "native_usage_projection_exact": true,
+      "observation_id": "1b91be2ee2ad4731",
+      "provider_response_hash": "07c8fada085c8e62cc41d8e6e28659c4b66c99fc4c07421f03a96c0a9f6c5612",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "0aa4429ecee75e7d33a1a5012e3e7e5b632005da50320fe663eb04c86c35b006",
+      "trace_id": "c1525a8a9f7d7045d19b9d02ca89bb98"
+    },
+    {
+      "all_metadata_fields_matched": 40,
+      "case_id": "open-answer-1aa6d90e04b9b7b388fb89b24bc5b4ec",
+      "estimated_cost_usd": "0.0118701",
+      "native_usage_projection_exact": true,
+      "observation_id": "e6c8c4503e9a4da8",
+      "provider_response_hash": "205bcc584ba8fc7b1240473dae7c1ca0648c2d50c963d9b141fa9c337bd92d51",
+      "raw_input_output_exported": false,
+      "trace_capture_file_sha256": "502d69f35906a16973ff4f91774c0a150e8d9d5d42debe6213d0596b8c8317e2",
+      "trace_id": "661a32707266040580883de5b5c614dc"
+    }
+  ],
+  "status": "PASS"
+}

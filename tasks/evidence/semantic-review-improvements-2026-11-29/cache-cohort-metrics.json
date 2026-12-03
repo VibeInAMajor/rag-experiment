@@ -1,0 +1,108 @@
+{
+  "cache_key_hash_equality_does_not_prove_byte_identical_server_rendered_prefix": true,
+  "expiration_routing_eviction_and_provider_tokenization_not_inferred": true,
+  "groups": {
+    "judge_context": {
+      "calls": 32,
+      "estimated_prefix_tokens_for_neither": {
+        "1113": 2,
+        "1118": 2,
+        "1122": 2,
+        "1123": 2,
+        "1126": 1,
+        "1146": 2,
+        "1148": 4,
+        "1150": 2,
+        "1156": 2,
+        "1161": 1
+      },
+      "layouts": {
+        "scoped-reference/v1": 32
+      },
+      "maximum_neither_admission_settlement_envelope_under_30m_seconds": 1087.9236986637115,
+      "maximum_same_key_admission_settlement_envelope_seconds": 1644.3996798992157,
+      "neither_read_nor_write": 20,
+      "policies": {
+        "explicit-30m/v3": 32
+      },
+      "provider_reported_read_tokens": [
+        1070,
+        1072,
+        1077,
+        1086,
+        1092,
+        1098
+      ],
+      "provider_reported_write_tokens": [
+        1070,
+        1072,
+        1077,
+        1086,
+        1092,
+        1098
+      ],
+      "repeated_key_groups": 14,
+      "reported_eligible": 32,
+      "same_key_pairs": {
+        "current_reports_neither": 8,
+        "current_reports_read": 6,
+        "previous_reports_provider_cache_participation": 6,
+        "same_policy_key_and_admission_settlement_envelope_under_30m": 14
+      },
+      "unique_cache_keys": 18,
+      "unique_scope_hashes": 1
+    },
+    "judge_evidence": {
+      "calls": 73,
+      "estimated_prefix_tokens_for_neither": {},
+      "layouts": {
+        "scoped-reference/v1": 73
+      },
+      "maximum_neither_admission_settlement_envelope_under_30m_seconds": null,
+      "maximum_same_key_admission_settlement_envelope_seconds": 39566.741005182266,
+      "neither_read_nor_write": 0,
+      "policies": {
+        "explicit-30m/v3": 73
+      },
+      "provider_reported_read_tokens": [
+        1240,
+        1250,
+        1273,
+        1275,
+        1343,
+        1359
+      ],
+      "provider_reported_write_tokens": [
+        1240,
+        1250,
+        1273,
+        1275,
+        1343,
+        1359
+      ],
+      "repeated_key_groups": 6,
+      "reported_eligible": 73,
+      "same_key_pairs": {
+        "current_reports_read": 63,
+        "current_reports_write_only": 1,
+        "different_policy_or_envelope_not_under_30m": 3,
+        "previous_participated_current_has_no_read": 1,
+        "previous_reports_provider_cache_participation": 64,
+        "same_policy_key_and_admission_settlement_envelope_under_30m": 64
+      },
+      "unique_cache_keys": 6,
+      "unique_scope_hashes": 1
+    }
+  },
+  "inventory_sha256": "9cc615262543d0f5dff9740eaa2143747fe479cdc61d661033657ddaa963ff9d",
+  "ledger_snapshot_sha256": "56f07817e42e875681298795e2ce5be81cf5fe929f4721faa424048355cb72a9",
+  "ledger_writes": 0,
+  "provider_calls": 0,
+  "provider_prefix_tokens_are_not_estimated_prefix_tokens": true,
+  "reservation_time_is_not_provider_send_time": true,
+  "schema": "authenticated-cache-cohort-diagnostic/v1",
+  "scope": "AUTHENTICATED_TARGET_SUCCESSFUL_CALLS_ONLY",
+  "status": "OBSERVED_PROVIDER_ADMISSION_REMAINS_UNKNOWN",
+  "successful_calls": 105,
+  "unknown_timeout_cache_usage_excluded": 2
+}

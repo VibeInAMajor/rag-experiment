@@ -1,0 +1,48 @@
+{
+  "diagnostic_file_sha256": "bb41cf91c3f28197278cc4ce578b808bf108c5cdd1c6c4db85c936d7d777df47",
+  "ledger_writes": 0,
+  "method_limits": [
+    "Reservation is before execution and settlement after execution; the full envelope is a conservative upper bound, not an actual send timestamp.",
+    "Overlapping producer envelopes do not establish that a previous write was visible before another actual send.",
+    "Read/write counters are provider-reported cache-category counts, not exact server-rendered prefix lengths.",
+    "Neither cache routing, admission threshold, tokenization, expiration nor eviction is inferred."
+  ],
+  "mode_recount": {
+    "judge_context": {
+      "calls": 32,
+      "estimated_neither_prefix_range": [
+        1113,
+        1161
+      ],
+      "keys": 18,
+      "maximum_pair_envelope_seconds": 1644.3996798992157,
+      "neither_calls": 20,
+      "overlapping_reservation_settlement_pairs": 8,
+      "pairs": {
+        "bounded_same_policy_key_pairs": 14,
+        "current_neither": 8,
+        "current_read": 6
+      }
+    },
+    "judge_evidence": {
+      "calls": 73,
+      "estimated_neither_prefix_range": null,
+      "keys": 6,
+      "maximum_pair_envelope_seconds": 39566.741005182266,
+      "neither_calls": 0,
+      "overlapping_reservation_settlement_pairs": 30,
+      "pairs": {
+        "bounded_same_policy_key_pairs": 64,
+        "current_read": 63,
+        "current_write_only": 1
+      }
+    }
+  },
+  "provider_requests": 0,
+  "schema_version": "cache-cohort-independent-review/v1",
+  "selected_native_rows_unchanged": true,
+  "source_semantic_gold_certified": false,
+  "status": "PASS_RECOUNT_AND_CONSERVATIVE_METHOD_SCOPE",
+  "successful_native_producers": 105,
+  "usage_unknown_timeouts_excluded": 2
+}

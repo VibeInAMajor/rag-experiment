@@ -31,7 +31,8 @@ from agent_runtime.operations import (
     run_identity,
 )
 from agent_runtime.operations_journal import OperationsJournal, operations_directory, publish_operations_catalog
-from agent_runtime.runtime import AgentApplication, ProviderObservation, local_error
+from agent_runtime.rejected_outputs import RejectedOutputStore
+from agent_runtime.runtime import AgentApplication, ProviderObservation, RuntimeFailure, local_error
 
 _DIAGNOSTICS_ENV = "MAF_OPERATIONS_DIAGNOSTICS"
 
@@ -51,13 +52,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--cache-layout", choices=("auto", "static", "disabled", "scoped-reference"), default="auto")
     parser.add_argument("--cache-scope", help="Opaque isolation scope for explicitly reusable public or synthetic data")
     parser.add_argument(
+        "--rejected-output-dir", type=Path, help="Opt in to private bounded rejected-response retention"
+    )
+    parser.add_argument(
+        "--replay-rejected-output", type=Path, help="Revalidate a retained response offline with stdin request"
+    )
+    parser.add_argument(
         "--allow-cache-data-reuse",
         action="store_true",
         help="Permit scoped public/synthetic prefix retention for 30 minutes",
     )
     args = parser.parse_args(argv)
     if args.operations_catalog or args.operations_catalog_to is not None:
-        if args.allow_external or args.smoke or args.use_operations_selection or args.record_operations:
+        if (
+            args.allow_external
+            or args.smoke
+            or args.use_operations_selection
+            or args.record_operations
+            or args.rejected_output_dir is not None
+            or args.replay_rejected_output is not None
+        ):
             parser.error("--operations-catalog must be used on its own")
         try:
             catalog = operations_catalog(load_profiles(os.environ))
@@ -69,6 +83,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.operations_catalog:
             sys.stdout.buffer.write(payload)
         return 0
+    if args.replay_rejected_output is not None:
+        if (
+            args.allow_external
+            or args.smoke
+            or args.use_operations_selection
+            or args.record_operations
+            or args.rejected_output_dir is not None
+        ):
+            parser.error("Offline replay cannot be combined with invocation or capture options")
+        try:
+            application = AgentApplication(create_runtime, load_profiles(os.environ))
+            replay = application.replay_rejected_output(_read_request(), artifact=args.replay_rejected_output)
+        except (OSError, ValueError, RecursionError, RuntimeFailure):
+            replay = {
+                "schema_version": 1,
+                "kind": "rejected-output-replay",
+                "validation": "unavailable",
+                "error_code": "REPLAY_BINDING_OR_ARTIFACT_INVALID",
+                "physical_requests": 0,
+                "admitted_as_judgment": False,
+            }
+        except Exception:
+            replay = {
+                "schema_version": 1,
+                "kind": "rejected-output-replay",
+                "validation": "unavailable",
+                "error_code": "REPLAY_VALIDATION_UNAVAILABLE",
+                "physical_requests": 0,
+                "admitted_as_judgment": False,
+            }
+        sys.stdout.buffer.write(json.dumps(replay, separators=(",", ":")).encode() + b"\n")
+        return 1 if replay["validation"] == "unavailable" else 0
     if args.smoke and (args.use_operations_selection or args.record_operations):
         parser.error("The marker smoke is independent of Semantic Judge operations")
     request = None
@@ -77,6 +123,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     observation = ProviderObservation()
     selection = None
     profile_id = None
+    rejected_outputs = None
     try:
         try:
             profiles = None
@@ -93,6 +140,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 if profiles is None:
                     profiles = load_profiles(os.environ)
+                if args.rejected_output_dir is not None:
+                    rejected_outputs = RejectedOutputStore(args.rejected_output_dir)
                 policy = RunPolicy(
                     allow_external=args.allow_external,
                     data_classification="synthetic" if args.smoke else args.data_classification,
@@ -135,9 +184,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                         )
                 application = AgentApplication(create_runtime, profiles)
                 result = asyncio.run(
-                    application.invoke(request, policy=policy, environ=os.environ, observation=observation)
+                    application.invoke(
+                        request,
+                        policy=policy,
+                        environ=os.environ,
+                        observation=observation,
+                        rejected_outputs=rejected_outputs,
+                    )
                 )
-    except ValueError:
+    except (ValueError, OSError):
         result = local_error(ErrorCode.CONFIGURATION_ERROR, request)
     except KeyboardInterrupt:
         result = local_error(ErrorCode.CANCELLED, request)
@@ -157,6 +212,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = result.model_copy(
             update={"outcome": "error", "output": None, "error": InvocationError(code=ErrorCode.INVALID_OUTPUT)}
         )
+    if rejected_outputs is not None and rejected_outputs.receipt is not None:
+        sys.stderr.write("maf-rejected-output " + json.dumps(rejected_outputs.receipt, separators=(",", ":")) + "\n")
 
     sys.stdout.buffer.write(
         serialize_invocation_result(result, schema_version=args.result_schema_version).encode("utf-8") + b"\n"

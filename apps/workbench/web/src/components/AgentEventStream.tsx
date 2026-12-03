@@ -24,6 +24,7 @@ import {
   title,
 } from "../domain/agentOperationsDisplay";
 import type { useAgentOperations } from "../hooks/useAgentOperations";
+import { AgentCallDiagnostics } from "./AgentCallDiagnostics";
 function EventTime({ timestamp }: { timestamp: string }) {
   return (
     <time dateTime={timestamp} title={date(timestamp)}>
@@ -80,7 +81,7 @@ function EventFacts({ event }: { event: AgentEvent }) {
       call?.wire_request_bytes == null ? null : number(call.wire_request_bytes),
     ],
     [
-      "Estimated static prefix tokens",
+      "Estimated reusable prefix tokens",
       call?.estimated_cache_prefix_tokens == null
         ? null
         : number(call.estimated_cache_prefix_tokens),
@@ -138,6 +139,7 @@ function EventFacts({ event }: { event: AgentEvent }) {
       ) : (
         <p className="agents-caption">Unavailable for this event.</p>
       )}
+      <AgentCallDiagnostics call={call} />
     </div>
   );
 }

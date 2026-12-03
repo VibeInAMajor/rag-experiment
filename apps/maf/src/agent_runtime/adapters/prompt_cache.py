@@ -12,6 +12,7 @@ from agent_runtime.contracts import CacheObservation, decode_json
 type CacheLayoutRevision = Literal["no-breakpoint/v1", "static-developer/v1", "scoped-reference/v1"]
 
 _STATIC_DEVELOPER: Final = "static-developer/v1"
+_POLICY_REVISION: Final = "explicit-30m/v3"
 _MIN_CACHE_TOKENS = 1_024
 _DEFAULT_POLICY = CachePolicy()
 # Offline o200k_base estimates for exact repository-owned rubric revisions. A changed rubric needs a new measurement.
@@ -42,17 +43,25 @@ class StaticPromptCache:
 def cache_policy_descriptor() -> dict[str, str | int]:
     """Freeze adapter-owned cache controls independently of runtime or caller identities."""
     return {
-        "policy_revision": "explicit-30m/v2",
+        "policy_revision": _POLICY_REVISION,
         "mode": "explicit",
         "ttl_seconds": 1800,
         "minimum_visible_prefix_tokens": _MIN_CACHE_TOKENS,
         "estimate_method": "o200k_base/offline/v1",
+        "prefix_estimate_basis": "schema-and-visible-messages/v1",
         "scope_policy": "public-static-or-explicit-authorized-reference/v1",
     }
 
 
 def _digest(value: object) -> str:
     return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def _estimate_prefix(*, instructions: str, response_format: dict[str, object], user_prefix: str = "") -> int | None:
+    # The provider renders the fixed Structured Outputs schema in the prefix.
+    # Its exact framing is provider-owned, so this remains a non-billing estimate.
+    schema = json.dumps(response_format, ensure_ascii=False, separators=(",", ":"))
+    return estimate_visible_tokens("\n".join((schema, instructions, user_prefix)))
 
 
 def _reusable_input_prefix(input_json: str) -> tuple[str, str] | None:
@@ -113,7 +122,11 @@ def select_prompt_cache(
             eligibility = "scope_required"
         else:
             prefix = _reusable_input_prefix(input_json)
-            tokens = estimate_visible_tokens(instructions + prefix[0]) if prefix is not None else None
+            tokens = (
+                _estimate_prefix(instructions=instructions, response_format=response_format, user_prefix=prefix[0])
+                if prefix is not None
+                else None
+            )
             if prefix is None:
                 eligibility = "prefix_too_short"
             elif tokens is None:
@@ -125,6 +138,7 @@ def select_prompt_cache(
                 key = _digest(
                     (
                         "scoped-reference/v1",
+                        _POLICY_REVISION,
                         scope_hash,
                         profile.provider,
                         profile.profile_id,
@@ -143,7 +157,15 @@ def select_prompt_cache(
                 )
                 eligibility = "eligible"
     else:
-        eligibility = "eligible" if static.key is not None else "static_prefix_too_short"
+        if static.key is not None:
+            eligibility = "eligible"
+        elif (
+            static.estimated_prefix_tokens is None
+            and sha256(instructions.encode()).hexdigest() in _MEASURED_PREFIX_TOKENS
+        ):
+            eligibility = "tokenizer_unavailable"
+        else:
+            eligibility = "static_prefix_too_short"
     fingerprint = _digest(
         (
             cache_policy_descriptor(),
@@ -161,6 +183,7 @@ def select_prompt_cache(
     )
     observation = CacheObservation.model_validate(
         {
+            "policy_revision": _POLICY_REVISION,
             "policy_fingerprint": fingerprint,
             "requested_layout": policy.layout,
             "layout_revision": selected.revision,
@@ -188,7 +211,11 @@ def select_static_prompt_cache(
 ) -> StaticPromptCache:
     """Use only an approved, measured static rubric and bind its route to the exact model and schema."""
     prompt_digest = sha256(instructions.encode()).hexdigest()
-    estimate = _MEASURED_PREFIX_TOKENS.get(prompt_digest)
+    estimate = (
+        _estimate_prefix(instructions=instructions, response_format=response_format)
+        if prompt_digest in _MEASURED_PREFIX_TOKENS
+        else None
+    )
     if (
         estimate is None
         or estimate < _MIN_CACHE_TOKENS
@@ -199,6 +226,7 @@ def select_static_prompt_cache(
         return StaticPromptCache(estimated_prefix_tokens=estimate)
     identity = (
         _STATIC_DEVELOPER,
+        _POLICY_REVISION,
         "public-static-rubric",
         profile.provider,
         profile.profile_id,

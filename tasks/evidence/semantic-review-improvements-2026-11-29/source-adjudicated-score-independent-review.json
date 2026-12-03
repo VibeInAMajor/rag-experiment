@@ -1,0 +1,31 @@
+{
+  "existing_owner_review_chains_revalidated": 202,
+  "independent_source_position_recount": {
+    "judged": 303,
+    "positions": 303,
+    "strict_direct": 59,
+    "strict_useful": 120,
+    "unknown": 0
+  },
+  "ledger_writes": 0,
+  "primary_point_precision_remains_none": true,
+  "provider_calls": 0,
+  "public_artifact_canonical_sha256": "6f5387c2a3e1734fbb068aa476cad93b9f5dd7fec04687e3f808e6d7ade741f3",
+  "public_artifact_file_sha256": "1b12bf0f3811fc4d731e104ec51105dbf08c998ec8a68856ce588927df76e2cf",
+  "public_payload_contains_raw_source_or_credentials": false,
+  "raw_model_or_primary_labels_changed": false,
+  "source_candidate_bases": {
+    "EXISTING_AUTHORIZED_SOURCE_ADJUDICATION_ONLY": 4,
+    "EXISTING_CONFIRMED_SOURCE_REVIEW": 69
+  },
+  "source_review_authentication_is_mandatory_caller_precondition": true,
+  "status": "PUBLIC_READY_SEPARATE_SOURCE_ADJUDICATED_DIAGNOSTIC",
+  "unchanged_primary_position_recount": {
+    "judged": 291,
+    "positions": 303,
+    "strict_direct": 59,
+    "strict_useful": 108,
+    "unknown": 12
+  },
+  "whole_candidate_grades_not_token_labels": true
+}

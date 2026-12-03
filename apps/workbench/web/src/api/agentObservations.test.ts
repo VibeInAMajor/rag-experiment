@@ -85,6 +85,67 @@ const accounting = {
 };
 
 describe("versioned agent resource observations", () => {
+  it("decodes backend savings without combining filtered event data or losing signed precision", () => {
+    const payload = observedDetail();
+    payload.run.physical_requests = 2;
+    payload.run.cache_savings = {
+      estimated_without_cache_usd: "0.00003220",
+      estimated_net_savings_usd: "-0.00000055",
+      coverage: { known_calls: 1, total_calls: 2 },
+    };
+    const run = decodeAgentRunDetail(payload, payload.run.run_id).run;
+    expect(run.cache_savings).toEqual(payload.run.cache_savings);
+    delete payload.run.cache_savings;
+    expect(
+      decodeAgentRunDetail(payload, payload.run.run_id).run.cache_savings,
+    ).toBeUndefined();
+  });
+
+  it("keeps a bounded aggregate unavailable without rejecting its observed coverage", () => {
+    const payload = observedDetail();
+    payload.run.physical_requests = 2;
+    payload.run.cache_savings = {
+      estimated_without_cache_usd: null,
+      estimated_net_savings_usd: null,
+      coverage: { known_calls: 2, total_calls: 2 },
+      unavailable_reason: "aggregate_limit",
+    };
+    expect(
+      decodeAgentRunDetail(payload, payload.run.run_id).run.cache_savings,
+    ).toEqual(payload.run.cache_savings);
+  });
+
+  it.each([
+    {
+      estimated_without_cache_usd: "1",
+      estimated_net_savings_usd: "-1",
+      coverage: { known_calls: 0, total_calls: 1 },
+    },
+    {
+      estimated_without_cache_usd: "1",
+      estimated_net_savings_usd: "oops",
+      coverage: { known_calls: 1, total_calls: 1 },
+    },
+    {
+      estimated_without_cache_usd: null,
+      estimated_net_savings_usd: "0",
+      coverage: { known_calls: 1, total_calls: 1 },
+    },
+    {
+      estimated_without_cache_usd: "1",
+      estimated_net_savings_usd: "0",
+      coverage: { known_calls: 1, total_calls: 2 },
+    },
+  ])("refuses contradictory or malformed aggregate savings", (savings) => {
+    const payload = observedDetail();
+    payload.run.physical_requests = 1;
+    expect(() =>
+      decodeAgentRunDetail(
+        { ...payload, run: { ...payload.run, cache_savings: savings } },
+        payload.run.run_id,
+      ),
+    ).toThrow();
+  });
   it("preserves signed savings, measured cache eligibility and nullable quota independently", () => {
     const payload = observedDetail({
       cache,

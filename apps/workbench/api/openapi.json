@@ -2474,7 +2474,10 @@
           },
           "policy_revision": {
             "type": "string",
-            "const": "explicit-30m/v2",
+            "enum": [
+              "explicit-30m/v2",
+              "explicit-30m/v3"
+            ],
             "title": "Policy Revision",
             "default": "explicit-30m/v2"
           },
@@ -2588,6 +2591,59 @@
         ],
         "title": "AgentCacheObservation",
         "description": "Versioned request cache policy and measured eligibility, separate from actual usage."
+      },
+      "AgentCacheSavings": {
+        "properties": {
+          "estimated_without_cache_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Without Cache Usd"
+          },
+          "estimated_net_savings_usd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Net Savings Usd"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/AgentCoverage"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "missing_observations",
+                  "aggregate_limit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coverage"
+        ],
+        "title": "AgentCacheSavings",
+        "description": "Observed exact-category savings; missing calls never count as zero savings."
       },
       "AgentCall": {
         "properties": {
@@ -2783,6 +2839,24 @@
                 "type": "null"
               }
             ]
+          },
+          "accounting_rejection": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "model_mismatch",
+                  "incomplete_usage",
+                  "unmeasurable_savings",
+                  "inconsistent_savings",
+                  "tariff_mismatch"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounting Rejection"
           },
           "reserve_usd": {
             "anyOf": [
@@ -4528,6 +4602,16 @@
               }
             ],
             "title": "Pending Reserve Usd"
+          },
+          "cache_savings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentCacheSavings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,

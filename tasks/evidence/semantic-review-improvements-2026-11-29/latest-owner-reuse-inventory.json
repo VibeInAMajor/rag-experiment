@@ -1,0 +1,93 @@
+{
+  "baseline_context_reuse": {
+    "all": {
+      "admitted_producer_runtime_revisions": {
+        "0.4.0": 13,
+        "0.4.3": 39,
+        "0.4.5": 12
+      },
+      "logical_slots": 612,
+      "logical_states": {
+        "blocked": 15,
+        "judged": 73,
+        "missing": 512,
+        "operational_error": 12
+      },
+      "unique_admitted_native_producers": 64,
+      "unique_payload_slots": 558,
+      "unique_payload_slots_by_assessment_state": {
+        "blocked": 15,
+        "judged": 64,
+        "missing": 468,
+        "operational_error": 11
+      }
+    },
+    "outside_target": {
+      "admitted_producer_runtime_revisions": {
+        "0.4.0": 13,
+        "0.4.3": 9,
+        "0.4.5": 12
+      },
+      "logical_slots": 576,
+      "logical_states": {
+        "blocked": 15,
+        "judged": 39,
+        "missing": 512,
+        "operational_error": 10
+      },
+      "unique_admitted_native_producers": 34,
+      "unique_payload_slots": 526,
+      "unique_payload_slots_by_assessment_state": {
+        "blocked": 15,
+        "judged": 34,
+        "missing": 468,
+        "operational_error": 9
+      }
+    }
+  },
+  "basis": "LATEST_COMPLETED_CANONICAL_OWNER_REPORT_AT_593_ROW_CUTOFF_NOT_LIVE_LEDGER",
+  "candidate_pool_states_outside_target": {
+    "blocked": 6,
+    "judged": 123,
+    "missing": 1031,
+    "operational_error": 8
+  },
+  "candidate_pool_states_total": {
+    "blocked": 10,
+    "judged": 192,
+    "missing": 1031,
+    "operational_error": 8
+  },
+  "canonical_target_context_primary_producers": 30,
+  "cost_forecast_scope": "DESCRIPTIVE_SIX_FAMILY_MEAN_NOT_A_PROVIDER_RESERVE_OR_GUARANTEE_CONTEXT_REMEDIATION_AND_GENERATION_EXCLUDED",
+  "credential_read": false,
+  "current_main_owner_runtime": "0.4.5",
+  "explicit_retry_successes_retained_for_accounting_only_in_full_owner": 2,
+  "frozen_target_typed_context_results": 32,
+  "full_open_release_qualification": false,
+  "historical_target_mode_mean_costs_usd": {
+    "context": "0.026862103125",
+    "evidence": "0.0060215205479452"
+  },
+  "illustrative_missing_evidence_cost_usd": "6.208187684931506849315068493",
+  "illustrative_missing_unique_context_cost_usd": "12.5714642625",
+  "ledger_rows_written": 0,
+  "minimum_unattempted_candidate_slots_at_this_cutoff": 1031,
+  "previous_1168_outside_occurrences_must_not_be_treated_as_all_unattempted": true,
+  "primary_admission_changed": false,
+  "provider_requests": 0,
+  "remaining_full_audit_fits_twenty_dollars": "NOT_ESTABLISHED",
+  "reuse_policy": [
+    "Retain each producer's actual request/material/runtime/qualification identity.",
+    "Native typed success is not sufficient when source/model grade is disputed.",
+    "No old receipt is relabeled as a new 0.4.5 invocation or cache hit.",
+    "Blocked source decisions and operational errors need reviewed disposition, not automatic repurchase.",
+    "Supplemental 16k logical results overlap native baseline producers and cannot be summed as new calls.",
+    "Concurrent post-cutoff financial rows remain owned separately; this inventory does not claim they are missing."
+  ],
+  "schema_version": "current-owner-reuse-inventory/v1",
+  "snapshot_ledger_sha256": "880b3245bfc7ca196862309e0787c16d3cbfc4c3d2b1b02e061a7d9fab2a0765",
+  "snapshot_raw_file_sha256": "656867f202eb1d72b371b23316c8694a18507f58d505f0fe172edb78322cf0ef",
+  "source_confirmed_candidate_labels_outside_target": 123,
+  "source_confirmed_candidate_labels_total": 192
+}

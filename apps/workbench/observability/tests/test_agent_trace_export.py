@@ -17,6 +17,7 @@ from apps.workbench.observability.agent_trace_export import (
     AgentTraceExportFailure,
     LangfuseTraceSink,
     project_agent_trace,
+    project_closed_agent_trace,
 )
 from apps.workbench.observability.agent_trace_worker import AgentTraceWorker
 
@@ -155,6 +156,7 @@ def test_new_observations_export_only_finite_validated_metadata(tmp_path: Path) 
     item, canonical = _projected(
         tmp_path,
         _completed_events(
+            estimated_cost_usd="0.00000275",
             cache={
                 "schema_version": 1,
                 "policy_revision": "explicit-30m/v2",
@@ -455,13 +457,14 @@ class _RecordingSink:
             raise RuntimeError("private-collector-failure")
 
 
-def _worker(root: Path, sink: _RecordingSink, *, batch_size: int = 64) -> AgentTraceWorker:
+def _worker(root: Path, sink: _RecordingSink, *, batch_size: int = 64, incremental: bool = False) -> AgentTraceWorker:
     return AgentTraceWorker(
         journal=AgentJournal(str(root)),
         cursor_path=root / "trace-cursor.json",
         sink=sink,
         destination_id="test-collector",
         batch_size=batch_size,
+        incremental=incremental,
     )
 
 
@@ -540,6 +543,215 @@ def test_incomplete_journal_tail_defers_export_and_recovers_when_run_finishes(tm
     _write_run(tmp_path, _completed_events())
     assert path.exists()
     assert worker.poll().exported_spans > 0
+
+
+def test_incremental_closed_calls_export_before_completion_and_append_only_the_real_root(tmp_path: Path) -> None:
+    """Live usage becomes visible without inventing a finished run or repeating paid generations."""
+    active = _completed_events()[:-1]
+    item, canonical = _projected(tmp_path, active)
+    expected_active = project_closed_agent_trace(item, canonical)
+    sink = _RecordingSink()
+    worker = _worker(tmp_path, sink, incremental=True, batch_size=1)
+    assert worker.poll().exported_spans == 1
+    assert sink.batches[0] == expected_active
+    assert _observations(expected_active, "agent") == []
+    assert len(_observations(expected_active, "generation")) == 1
+    assert worker.poll().exported_spans == 0
+    item, canonical = _projected(tmp_path, _completed_events())
+    expected = project_closed_agent_trace(item, canonical)
+    restarted = _worker(tmp_path, sink, incremental=True, batch_size=1)
+    assert restarted.poll().exported_spans == 1
+    assert restarted.poll().exported_spans == 0
+    exported = [span for batch in sink.batches for span in batch]
+    assert exported == expected
+    assert expected[:-1] == expected_active
+    assert expected[-1] == project_agent_trace(item, canonical)[0]
+    assert len({span["spanId"] for span in exported}) == len(exported)
+    assert expected[0]["parentSpanId"] == expected[-1]["spanId"]
+
+
+def test_incremental_partial_tail_recovers_without_exporting_pending_calls(tmp_path: Path) -> None:
+    """Only committed complete observations leave the journal while a writer appends a record."""
+    active = _completed_events()[:-1]
+    pending = _event(
+        4,
+        "call_pending",
+        call={"call_id": "pending", "case_id": "pending", "mode": "judge_evidence", "reserve_usd": "0.4"},
+    )
+    _write_run(tmp_path, [*active, pending], tail='{"sequence":5,"private-source":"')
+    sink = _RecordingSink()
+    worker = _worker(tmp_path, sink, incremental=True)
+    assert worker.poll().exported_spans == 1
+    assert len(_observations(sink.batches[0], "generation")) == 1
+    assert "private-source" not in json.dumps(sink.batches)
+    _write_run(tmp_path, [*active, pending, _event(5, "run_finished", status="interrupted")])
+    assert worker.poll().exported_spans == 1
+    assert len(_observations(sink.batches[-1], "agent")) == 1
+    assert worker.poll().exported_spans == 0
+
+
+def test_incremental_failed_physical_call_and_reuse_preserve_accounting_boundaries(tmp_path: Path) -> None:
+    """A paid failure remains one generation; pre-egress refusal and cache replay remain free events."""
+    events = _completed_events()[:-1]
+    events[-1].update(status="failed", reason="INVALID_OUTPUT")
+    events.extend(
+        [
+            _event(
+                4,
+                "call_completed",
+                status="blocked",
+                reason="EGRESS_DISABLED",
+                call={"call_id": "blocked", "case_id": "blocked", "mode": "judge_evidence", "requests": 0},
+            ),
+            _event(5, "checkpoint_reused", case_id="reused", reason="CHECKPOINT_REUSED"),
+        ]
+    )
+    _write_run(tmp_path, events)
+    sink = _RecordingSink()
+    assert _worker(tmp_path, sink, incremental=True).poll().exported_spans == 3
+    (generation,) = _observations(sink.batches[0], "generation")
+    assert generation["status"] == {"code": 2}
+    assert _attributes(generation)["langfuse.observation.metadata.estimated_cost_usd"] == "0.0001425"
+    assert len(_observations(sink.batches[0], "event")) == 2
+    assert _observations(sink.batches[0], "agent") == []
+
+
+@pytest.mark.parametrize("change", ["call", "skipped_event", "truncate"])
+def test_incremental_acknowledged_journal_prefix_cannot_change(tmp_path: Path, change: str) -> None:
+    """Even skipped queued/start events are covered by the immutable committed-prefix digest."""
+    active = _completed_events()[:-1]
+    _write_run(tmp_path, active)
+    sink = _RecordingSink()
+    worker = _worker(tmp_path, sink, incremental=True)
+    assert worker.poll().exported_spans == 1
+    if change == "call":
+        active[-1]["call"]["elapsed_ms"] = 751
+    elif change == "skipped_event":
+        active[1]["stage"] = "provider"
+    else:
+        active.pop()
+    _write_run(tmp_path, active)
+    result = _worker(tmp_path, sink, incremental=True).poll()
+    assert result.quarantined_runs == 1 and result.exported_spans == 0
+    assert len(sink.batches) == 1
+
+
+def test_incremental_acknowledged_span_projection_cannot_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Projection code changes cannot silently mutate already delivered accounting under stable IDs."""
+    _write_run(tmp_path, _completed_events()[:-1])
+    sink = _RecordingSink()
+    worker = _worker(tmp_path, sink, incremental=True)
+    assert worker.poll().exported_spans == 1
+
+    def changed(item: AgentRunItem, events: tuple[AgentEvent, ...]) -> list[dict[str, object]]:
+        spans = project_closed_agent_trace(item, events)
+        spans[0]["name"] = "changed"
+        return spans
+
+    monkeypatch.setattr(agent_trace_worker, "project_closed_agent_trace", changed)
+    result = worker.poll()
+    assert result.quarantined_runs == 1 and result.exported_spans == 0
+    assert len(sink.batches) == 1
+
+
+def test_incremental_prefix_rejection_reports_a_finite_reason_without_private_history(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Operators can distinguish immutable-history rejection without exposing journal identifiers or values."""
+    events = _completed_events()[:-1]
+    _write_run(tmp_path, events)
+    sink = _RecordingSink()
+    worker = _worker(tmp_path, sink, incremental=True)
+    assert worker.poll().exported_spans == 1
+    events[0]["run"]["profile_id"] = "private-profile-sentinel"
+    _write_run(tmp_path, events)
+    with caplog.at_level("INFO", logger="workbench.api"):
+        assert worker.poll().quarantined_runs == 1
+    (record,) = [json.loads(item.message) for item in caplog.records if "agent_trace_run" in item.message]
+    assert record["reason"] == "TRACE_JOURNAL_PREFIX_CHANGED" and record["status"] == "quarantined"
+    assert len(record["run_hash"]) == 64
+    assert "private-profile-sentinel" not in caplog.text and _RUN_ID not in caplog.text
+
+
+def test_incremental_first_ambiguous_send_retains_projection_policy_through_completion(tmp_path: Path) -> None:
+    """An uncertain collector response cannot switch from the closed-event stream to root-first replay."""
+    _write_run(tmp_path, _completed_events()[:-1])
+    sink = _RecordingSink(fail=True)
+    assert _worker(tmp_path, sink, incremental=True, batch_size=1).poll().failed_runs == 1
+    cursor = json.loads((tmp_path / "trace-cursor.json").read_bytes())
+    (record,) = cursor["runs"].values()
+    assert record["projection"] == "closed-events/v1" and record["offset"] == 0
+    _write_run(tmp_path, _completed_events())
+    sink.fail = False
+    worker = _worker(tmp_path, sink, incremental=True, batch_size=1)
+    assert worker.poll().exported_spans == 1
+    assert sink.batches[1] == sink.batches[0]
+    assert worker.poll().exported_spans == 1
+    assert len(_observations(sink.batches[-1], "agent")) == 1
+    assert worker.poll().exported_spans == 0
+
+
+@pytest.mark.parametrize("code", ["TRACE_PARTIAL_ACCEPTANCE", "TRACE_COLLECTOR_REJECTED", "INVALID_TRACE_RESPONSE"])
+def test_incremental_permanent_ack_failure_stays_blocked_after_append_and_restart(tmp_path: Path, code: str) -> None:
+    """Partial or permanent rejection retains its old offset and does not authorize a hidden retry."""
+
+    class Rejected(_RecordingSink):
+        def send(self, spans: list[dict[str, object]]) -> None:
+            super().send(spans)
+            raise AgentTraceExportFailure(code)
+
+    _write_run(tmp_path, _completed_events()[:-1])
+    sink = Rejected()
+    assert _worker(tmp_path, sink, incremental=True).poll().quarantined_runs == 1
+    _write_run(tmp_path, _completed_events())
+    result = _worker(tmp_path, sink, incremental=True).poll()
+    assert result.quarantined_runs == 1 and result.exported_spans == 0
+    assert len(sink.batches) == 1
+
+
+def test_incremental_opt_in_preserves_legacy_terminal_cursor_and_closed_payload(tmp_path: Path) -> None:
+    """Enabling active export never resets or replays a previously acknowledged historical run."""
+    _write_run(tmp_path, _completed_events())
+    sink = _RecordingSink()
+    assert _worker(tmp_path, sink).poll().exported_spans > 0
+    cursor = (tmp_path / "trace-cursor.json").read_bytes()
+    assert _worker(tmp_path, sink, incremental=True).poll().exported_spans == 0
+    assert (tmp_path / "trace-cursor.json").read_bytes() == cursor
+    assert len(sink.batches) == 1
+
+
+def test_disabling_incremental_defers_active_run_but_finishes_its_original_stream(tmp_path: Path) -> None:
+    """Rollback pauses active delivery and still prevents duplicate children at later real completion."""
+    _write_run(tmp_path, _completed_events()[:-1])
+    sink = _RecordingSink()
+    assert _worker(tmp_path, sink, incremental=True).poll().exported_spans == 1
+    paused = _worker(tmp_path, sink).poll()
+    assert paused.deferred_runs == 1 and paused.exported_spans == 0
+    _write_run(tmp_path, _completed_events())
+    assert _worker(tmp_path, sink).poll().exported_spans == 1
+    assert len(_observations(sink.batches[-1], "agent")) == 1
+    assert len([span for batch in sink.batches for span in _observations(batch, "generation")]) == 1
+
+
+def test_invalid_incremental_configuration_fails_before_opening_collector(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The explicit active-run switch cannot be inferred from an arbitrary configuration value."""
+
+    def unexpected(**_kwargs: Any) -> Any:
+        pytest.fail("Invalid incremental configuration initialized collector I/O")
+
+    monkeypatch.setattr(agent_trace_worker, "LangfuseTraceSink", unexpected)
+    with pytest.raises(ValueError):
+        agent_trace_worker._configured_worker(
+            {
+                "WORKBENCH_AGENT_OPERATIONS_DIR": "unused",
+                "WORKBENCH_AGENT_TRACE_URL": "http://127.0.0.1:3001",
+                "LANGFUSE_PUBLIC_KEY": "public",
+                "LANGFUSE_SECRET_KEY": "secret",
+                "WORKBENCH_AGENT_TRACE_INCREMENTAL": "yes",
+            }
+        )
 
 
 def test_changed_acknowledged_history_is_quarantined_without_reexport(tmp_path: Path) -> None:

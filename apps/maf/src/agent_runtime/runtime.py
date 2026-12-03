@@ -2,9 +2,12 @@
 
 import asyncio
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from hashlib import sha256
 from importlib.metadata import version
+from pathlib import Path
 from time import perf_counter
 from typing import Literal, Protocol
 
@@ -37,8 +40,10 @@ from agent_runtime.contracts import (
     Usage,
     decode_json,
 )
+from agent_runtime.rejected_outputs import RejectedOutputStore, read_rejected_output, request_binding
 
 _RUNTIME_REVISION = version("rag-maf-agent-runtime")
+_JSON_ESCAPE = re.compile(r'\\(?:u([0-9a-fA-F]{4})|["\\/bfnrt])')
 _SCHEMA_ERRORS = frozenset(
     {
         "bool_type",
@@ -91,6 +96,15 @@ class ProviderObservation:
     cache: CacheObservation | None = None
     input_measurement: InputMeasurement | None = None
     quota: QuotaObservation | None = None
+    on_provider_error: Callable[[int, bytes | None, str | None], None] | None = None
+
+    def record_provider_error(self, status: int, body: bytes | None, unavailable: str | None = None) -> None:
+        """Notify only the explicit private diagnostic owner; never alter provider failure."""
+        if self.on_provider_error is not None:
+            try:
+                self.on_provider_error(status, body, unavailable)
+            except Exception:
+                pass
 
     def record_stage(self, stage: ObservedStage) -> None:
         """Report a stage only at its observed execution boundary."""
@@ -159,6 +173,7 @@ class AgentApplication:
         policy: RunPolicy,
         environ: Mapping[str, str],
         observation: ProviderObservation | None = None,
+        rejected_outputs: RejectedOutputStore | None = None,
     ) -> InvocationResult:
         start = perf_counter()
         agent = None
@@ -173,6 +188,14 @@ class AgentApplication:
                 raise RuntimeFailure(ErrorCode.UNKNOWN_PROFILE)
             validated_input, input_json = _admit_input(request, agent=agent, profile=profile, policy=policy)
             api_key = _resolve_key(environ, profile=profile, input_json=input_json)
+            observation.on_provider_error = _provider_error_capture(
+                rejected_outputs,
+                request=request,
+                agent=agent,
+                profile=profile,
+                policy=policy,
+                credential=api_key,
+            )
             observation.cache_policy = CachePolicy(
                 layout=policy.cache_layout,
                 scope=policy.cache_scope,
@@ -187,9 +210,33 @@ class AgentApplication:
                     api_key=api_key,
                     observation=observation,
                 )
-            output = _validate_output(
-                raw_output, agent=agent, validated_input=validated_input, profile=profile, observation=observation
-            )
+            try:
+                output = _validate_output(
+                    raw_output, agent=agent, validated_input=validated_input, profile=profile, observation=observation
+                )
+            except RuntimeFailure as exc:
+                if (
+                    exc.code == ErrorCode.INVALID_OUTPUT
+                    and rejected_outputs is not None
+                    and policy.data_classification in {"public", "synthetic"}
+                ):
+                    try:
+                        if _contains_credential(raw_output, credential=api_key):
+                            rejected_outputs.receipt = {"status": "privacy_blocked"}
+                        else:
+                            rejected_outputs.capture(
+                                binding=request_binding(request, agent=agent, profile=profile),
+                                raw_output=raw_output,
+                                classification=policy.data_classification,
+                                runtime_revision=_RUNTIME_REVISION,
+                                validator_revision=_validation_revision(),
+                                diagnostic=observation.diagnostic_metadata(succeeded=False),
+                                max_response_bytes=profile.max_response_bytes,
+                            )
+                    except Exception:
+                        # Optional diagnostic retention must preserve the original validation error and charge.
+                        rejected_outputs.receipt = {"status": "unavailable"}
+                raise
         except RuntimeFailure as exc:
             error = exc.code
         except TimeoutError:
@@ -198,6 +245,8 @@ class AgentApplication:
             error = ErrorCode.CANCELLED
         except Exception:
             error = ErrorCode.PROVIDER_FAILURE
+        finally:
+            observation.on_provider_error = None
 
         cost, cost_kind = (
             estimate_usage_cost(profile, observation.model, observation.usage) if profile else (None, None)
@@ -233,6 +282,114 @@ class AgentApplication:
             error=InvocationError(code=error) if error else None,
             metadata=metadata,
         )
+
+    def replay_rejected_output(self, request: InvocationRequest, *, artifact: Path) -> dict[str, JsonValue]:
+        """Revalidate an explicitly retained response offline without admitting a fresh judgment."""
+        agent = _select_agent(request)
+        profile = self._profiles.get(request.profile_id)
+        if profile is None:
+            raise ValueError("Unknown replay profile")
+        validated_input = agent.input_schema.model_validate(request.input)
+        raw_output, provenance = read_rejected_output(
+            artifact,
+            binding=request_binding(request, agent=agent, profile=profile),
+            max_response_bytes=profile.max_response_bytes,
+        )
+        observation = ProviderObservation()
+        error_code = None
+        validation = "accepted"
+        try:
+            _validate_output(
+                raw_output, agent=agent, validated_input=validated_input, profile=profile, observation=observation
+            )
+        except RuntimeFailure as exc:
+            error_code = exc.code.value
+            validation = "rejected"
+        except Exception:
+            error_code = "REPLAY_VALIDATION_UNAVAILABLE"
+            validation = "unavailable"
+        return {
+            "schema_version": 1,
+            "kind": "rejected-output-replay",
+            **provenance,
+            "runtime_revision": _RUNTIME_REVISION,
+            "validator_sha256": _validation_revision(),
+            "validation": validation,
+            "error_code": error_code,
+            "diagnostic": {
+                key: value for key, value in observation.diagnostic_metadata(succeeded=error_code is None).items()
+            },
+            "physical_requests": 0,
+            "admitted_as_judgment": False,
+        }
+
+
+def _validation_revision() -> str:
+    directory = Path(__file__).parent
+    paths = [directory / "runtime.py", directory / "contracts.py", *sorted((directory / "agents").rglob("*.py"))]
+    digest = sha256()
+    for path in paths:
+        digest.update(path.relative_to(directory).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _contains_credential(output: str, *, credential: str) -> bool:
+    # Rejections include malformed JSON; privacy filtering cannot depend on successful parsing.
+    escapes = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+    for _ in range(8):
+        if credential in output:
+            return True
+        decoded = _JSON_ESCAPE.sub(
+            lambda match: chr(int(match[1], 16)) if match[1] is not None else escapes[match[0][1]], output
+        )
+        if decoded == output:
+            return False
+        output = decoded
+    # Further nested escaping cannot be certified without unbounded decoding work.
+    return credential in output or _JSON_ESCAPE.search(output) is not None
+
+
+def _provider_error_capture(
+    store: RejectedOutputStore | None,
+    *,
+    request: InvocationRequest,
+    agent: AgentDefinition,
+    profile: ModelProfile,
+    policy: RunPolicy,
+    credential: str,
+) -> Callable[[int, bytes | None, str | None], None] | None:
+    classification = policy.data_classification
+    if store is None or classification is None or classification not in {"public", "synthetic"}:
+        return None
+
+    def capture(status: int, body: bytes | None, unavailable: str | None) -> None:
+        try:
+            text = None
+            if body is not None:
+                try:
+                    text = body.decode("utf-8")
+                except UnicodeError:
+                    unavailable = "non_utf8_body"
+                if text is not None and _contains_credential(text, credential=credential):
+                    store.receipt = {"status": "privacy_blocked"}
+                    return
+            store.capture_provider_error(
+                binding=request_binding(request, agent=agent, profile=profile),
+                classification=classification,
+                runtime_revision=_RUNTIME_REVISION,
+                validator_revision=_validation_revision(),
+                http_status=status,
+                raw_body=text,
+                body_unavailable=unavailable,
+                max_response_bytes=profile.max_response_bytes,
+            )
+        except Exception:
+            store.receipt = {"status": "unavailable"}
+
+    return capture
 
 
 def local_error(code: ErrorCode, request: InvocationRequest | None = None) -> InvocationResult:

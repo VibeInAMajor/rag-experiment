@@ -1,7 +1,7 @@
 # Project Map — RAG Experiment
 
 **Created:** 2026-11-20  
-**Updated:** 2026-11-28
+**Updated:** 2026-11-29
 **Status:** Repository-verified navigation document; not a runtime architecture specification.  
 **Evidence:** GitHub recursive tree `5e7086364f62d4f15b7370e55767a8f84ed4dc14` (12,946 files; complete tree), plus relevant source and README files, inspected on 2026-11-20.
 
@@ -18,6 +18,10 @@
 **Configuration update:** [CONFIG-001](../tasks/completed/TASK-CONFIG-001-document-splitting-and-default-language.md) owns strict external document-processing settings and their mapping to the existing splitter/native-counter seams. See the [operator reference](docs/architecture/document-processing-configuration.md). Implementation, offline/native-counter and local live/restart gates passed; 854 backend tests passed with zero skips. Prior metrics remain historical, with the [overwritten stability artifact limitation](docs/architecture/document-processing-configuration.md#test-artifact-isolation-and-historical-limitation) explicitly recorded.
 
 ## 1. Repository shape (verified)
+
+**Improvement handoff (2026-11-29):** the [current implementation and acceptance matrix](../tasks/evidence/semantic-review-improvements-2026-11-29/report.md) records tested code, actual cache/collector evidence, additive readmission, frozen continuation, controlled retrieval experiments and remaining gates. Query-clause analysis, native rank fusion, indexed neighbors, marginal ranking and observed context assembly now have distinct owners under `retrieval/`. The compact citation wire improves OPEN serialized-budget coverage while retaining whole source text/full provenance; other alternatives remain inactive NO-GO results. Independent R2 execution and generated-answer validation are separate measured gates.
+
+**Current improvement audit (2026-11-29):** [MAF-002](../tasks/maf/TASK-MAF-002-semantic-judge-agent.md) preserves the independently qualified 0.4.3/cache-v3 producer for its frozen continuation, distinct from subsequent runtime development. [DATASET-002](../tasks/quality/TASK-RAG-DATASET-002-source-grounded-ranking-judgments.md) owns validated result reuse, zero-call replay and the shared aggregate budget. Two useful assessments demonstrate actual cache creation/read reuse and positive net recorded savings; subsequent batches retain exact original receipts. [EVIDENCE-002](../tasks/quality/TASK-RAG-EVIDENCE-002-bounded-context-and-required-facet-coverage.md) owns controlled selection/wire experiments and strict source binding. [OPS-001](../tasks/TASK-RAG-OPS-001-tracing-evaluation-and-search-quality-gates.md) extends existing stage tracing and cache/composition/quota observations with canonical signed savings/coverage; Workbench retains compact equal-height Activity/Spend. The existing local-v2 R2/ANSWER holdout has been authenticated; completed execution and quality qualification require their own evidence.
 
 **Standalone agent runtime (2026-11-27):** `apps/maf/` owns the independent Microsoft Agent Framework package, versioned JSON CLI and direct OpenAI Responses adapter. The synthetic smoke and the v6 Semantic Judge calibration passed with `gpt-6.1-sol` through `semantic-review`. The judge registers four typed modes and validates exact evidence locally. The evaluation caller owns source preparation, dataset scoring and artifacts. [Standalone runbook](../apps/maf/README.md) · [Semantic Judge contract](../apps/maf/SEMANTIC_JUDGE.md) · [Qualification record](../tasks/maf/TASK-MAF-002-semantic-judge-agent.md)
 
