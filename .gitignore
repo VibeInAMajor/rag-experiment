@@ -430,3 +430,5 @@ tasks/evidence/content-2026-12-03/*
 !tasks/evidence/content-2026-12-03/report.md
 !tasks/evidence/content-2026-12-03/live-proof.json
 !tasks/evidence/content-2026-12-03/live-proof-before-final-review.json
+!tasks/evidence/content-2026-12-03/local-rollout.json
+!tasks/evidence/content-2026-12-03/local-rollout.md

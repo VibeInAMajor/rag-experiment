@@ -70,6 +70,8 @@ Existing request fingerprints and same-byte replacement behavior are preserved. 
 
 ## Operator rollout and retention
 
+For persistent local startup through `start.ps1`, store `WORKBENCH_ASSET_ROOT=<absolute private directory>` in the existing ignored `apps/workbench/postgres/.env`. Its allowlisted loader passes both the app DSN and asset root to the API worker; admin credentials remain opt-in. Use `./start.ps1 -RestartApi` after changing the root. An environment variable set only in an interactive shell does not persist across future launcher sessions.
+
 Use the existing separate migration administrator, then configure the app role and private root explicitly:
 
 ```powershell

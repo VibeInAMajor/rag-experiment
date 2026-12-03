@@ -6,7 +6,7 @@ if (-not (Test-Path -LiteralPath $dbEnvironmentPath)) {
     throw 'Generate the local database environment before loading it.'
 }
 
-$dbAllowedKeys = @('WORKBENCH_DB_DSN')
+$dbAllowedKeys = @('WORKBENCH_DB_DSN', 'WORKBENCH_ASSET_ROOT')
 if ($IncludeAdmin) {
     $dbAllowedKeys += @('WORKBENCH_DB_ADMIN_PASSWORD', 'WORKBENCH_DB_APP_PASSWORD', 'WORKBENCH_DB_ADMIN_DSN')
 }
