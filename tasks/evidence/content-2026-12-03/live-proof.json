@@ -1,0 +1,109 @@
+{
+  "contract": "content-evidence-proof-v1",
+  "baseline": "07705b1",
+  "phases": [
+    {
+      "phase": "before_restart",
+      "records": [
+        {
+          "source_id": "7ffc9773cc574bf9a17e03f988695123",
+          "version_id": "9ee7b80bce9e4720af8934542eb1d22b",
+          "representations": 1,
+          "sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-binary",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "316a787d774ecfa51f498bc1c468ef54c9ba0ef76adf88939d837abb0343692c",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-mermaid",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "9de4e234e20553e86a0db247c988b4924acc7114869a8cab9723591a734a677c",
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "phase": "after_api_process_and_database_restart",
+      "records": [
+        {
+          "source_id": "7ffc9773cc574bf9a17e03f988695123",
+          "version_id": "9ee7b80bce9e4720af8934542eb1d22b",
+          "representations": 1,
+          "sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988",
+          "http_status": 200
+        },
+        {
+          "source_id": "7ffc9773cc574bf9a17e03f988695123",
+          "version_id": "0ea22f1d3a36459c9a6446ffbaa005a4",
+          "representations": 1,
+          "sha256": "f4013b6b3df59943144fa6be729f8515a819e32604b48e3bab8f800ebb83c9b8",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-binary",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "316a787d774ecfa51f498bc1c468ef54c9ba0ef76adf88939d837abb0343692c",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-mermaid",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "9de4e234e20553e86a0db247c988b4924acc7114869a8cab9723591a734a677c",
+          "http_status": 200
+        }
+      ]
+    }
+  ],
+  "status": "PASS",
+  "implementation_sha256": {
+    "apps/workbench/api/application.py": "0659dd6b605ba1ace3c61be1531773bf7c68849b52296d660663b7b74c349494",
+    "apps/workbench/api/content_http.py": "714dc2eb83ae1a252c62aaf70207d282a5082c4d321efa5beb93abb019b74ab1",
+    "apps/workbench/content/__init__.py": "9e78902446562d341d06b9174591d8a07ceb0e80428b0cca37e3766e4bcfd036",
+    "apps/workbench/content/asset_store.py": "c9465fd93554a4d4723ebe028e5bec4de6359a64e9f491c6a44544ec5cb37ede",
+    "apps/workbench/content/content_models.py": "f025fa9a6f42517abb61e723ae51153d4e1ffa8a5a41fcd35afe6f6d576e32da",
+    "apps/workbench/content/evidence.py": "6c20edc74a8b0db7fc79a7008ca14ca4702563259e8f76497839a3bc1d144658",
+    "apps/workbench/content/preparation.py": "73ea9f2bdceb48d37541f088bb4b7a8b2789b51af63731e9e2decaf17735df9e",
+    "apps/workbench/content/retention.py": "961f589a8a1e93540927f0049ee6dd637361d4839cfac8fff02809b44f5fefe0",
+    "apps/workbench/ingestion/ingestion.py": "ef1248011a768f571312c5d599245428a1c0d6186d24198e38e1033b4e86a107",
+    "apps/workbench/postgres/migrations/0006_document_content.up.sql": "7a5e614512d59dd2e4e83153b2f0da7d9ed32d3dfa25ca1cd4abe2055a9b620a",
+    "apps/workbench/postgres/postgres_content.py": "acd43e039bd0f2be9ae07b153db41c9aaea7e418fe7b35d98d65afd8133b7d01",
+    "apps/workbench/postgres/postgres_ingestion.py": "b2a094d790288a7dceea2ed670b798e85d1942ccb5e9d1379f9aad9dd6832629"
+  },
+  "schema_revision": "0006",
+  "migration_checksum": "9c5bbc24c0e292d9f6eaa3fcae6ec045deb5f948db3285400fbdc5ab427ba8fc",
+  "postgres_image": "pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966",
+  "existing_document": "docs-website/ENGINEERING.md",
+  "staged_sql_producer_recovery": true,
+  "fail_closed_cases": [
+    {
+      "case": "foreign_workspace",
+      "http_status": 404,
+      "error_code": "WORKSPACE_NOT_FOUND"
+    },
+    {
+      "case": "version_mismatch",
+      "http_status": 409,
+      "error_code": "EVIDENCE_VERSION_MISMATCH"
+    },
+    {
+      "case": "altered_blob",
+      "http_status": 503,
+      "error_code": "ASSET_INTEGRITY_ERROR"
+    },
+    {
+      "case": "missing_blob",
+      "http_status": 409,
+      "error_code": "EVIDENCE_INCOMPLETE"
+    }
+  ],
+  "version_isolation": true,
+  "owned_container_removed": true
+}

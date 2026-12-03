@@ -27,6 +27,9 @@ from apps.workbench.chunking.chunking_profiles import (
     resolve_profile,
 )
 from apps.workbench.configuration.document_processing import DocumentProcessingSettings
+from apps.workbench.content.asset_store import AssetStorePort
+from apps.workbench.content.content_models import ContentError, ContentScope, PreparedContent
+from apps.workbench.content.preparation import prepare_content
 from apps.workbench.contracts.schemas import UploadLocation
 from apps.workbench.embedding.model_token_counter import LocalQwenTokenCounter
 from apps.workbench.ingestion.upload_policy import pdf_upload_candidate, upload_file_byte_limit
@@ -179,6 +182,7 @@ class _Publication:
     version: SourceVersion
     chunks: tuple[Chunk, ...]
     decision: ChunkingDecision[ChunkingProfile | PythonChunkingProfile | PdfChunkingProfile]
+    content: PreparedContent | None = None
 
 
 def _request_fingerprint(upload: UploadInput, source_sha256: str) -> str:
@@ -372,6 +376,9 @@ def _mapped_error(error: Exception, *, job_id: str | None = None) -> IngestionEr
         return IngestionError(_parse_failure_code(error), job_id=job_id)
     if isinstance(error, ChunkingError):
         return IngestionError(_chunk_failure_code(error), job_id=job_id)
+    if isinstance(error, ContentError):
+        code = "DEPENDENCY_UNAVAILABLE" if error.status_code == 503 else "INVALID_DOCUMENT"
+        return IngestionError(code, job_id=job_id)
     for kind, code in (
         (WorkspaceNotFound, "WORKSPACE_NOT_FOUND"),
         (DocumentNotFound, "DOCUMENT_NOT_FOUND"),
@@ -408,6 +415,7 @@ class IngestionService:
         profile: ChunkingProfile | None = None,
         processing: DocumentProcessingSettings | None = None,
         model_counter: ExactModelCounter | None = None,
+        asset_store: AssetStorePort | None = None,
     ) -> None:
         if profile is not None and processing is not None:
             raise ValueError("Choose one processing configuration")
@@ -425,6 +433,7 @@ class IngestionService:
             else "configured_structural_boundaries"
         )
         self._counter = model_counter
+        self._asset_store = asset_store
         self._counter_lock = Lock()
         self._workers = asyncio.Semaphore(2)
 
@@ -478,7 +487,7 @@ class IngestionService:
             if counter is not None
             else None
         )
-        return _prepare_publication(
+        publication = _prepare_publication(
             upload=upload,
             parsed=parsed,
             job=job,
@@ -488,6 +497,24 @@ class IngestionService:
             configuration=self.processing_manifest(),
             model_admission=admission,
             model_counter=counter,
+        )
+        if self._asset_store is None:
+            return publication
+        content = prepare_content(
+            parsed=parsed,
+            original=upload.content,
+            scope=ContentScope(
+                workspace_id=job.workspace_id, source_id=job.source_id, version_id=job.reserved_version_id
+            ),
+            chunks=publication.chunks,
+            asset_store=self._asset_store,
+        )
+        return _Publication(
+            source=publication.source,
+            version=publication.version,
+            chunks=publication.chunks,
+            decision=publication.decision,
+            content=content,
         )
 
     def _ready_processing(self) -> bool:
@@ -575,6 +602,7 @@ class IngestionService:
                     version=publication.version,
                     chunks=list(publication.chunks),
                     stages=progress.stages,
+                    content=publication.content,
                 )
                 span.set_counts(chunk_count=job.chunk_count)
                 span.set_identity(index_generation=job.corpus_revision)

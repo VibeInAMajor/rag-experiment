@@ -324,6 +324,21 @@ Final [recorded results](../../../tasks/evidence/chunking-2026-11-22/) show **25
 
 Same-formatted-input examples measure 500 tiktoken tokens versus **501 English / 745 Russian / 667 Ukrainian Qwen tokens**. The actual Qwen-budget refusal tests confirm that 500-tiktoken splitting does not guarantee a 500-Qwen budget. Diagnostic routes exist only in the subprocess; no public ingestion/database publication or served-model parity is claimed.
 
+## Immutable original evidence
+
+CONTENT-001 adds an opt-in byte store and immutable content metadata under migration `0006`. It reuses the existing upload job and source/version/chunk publication transaction. Ordinary startup remains unchanged when `WORKBENCH_ASSET_ROOT` is unset. To enable evidence for future uploads, explicitly migrate the existing database, configure an absolute private local directory through `WORKBENCH_ASSET_ROOT`, and restart the API. This directory must remain outside `web/public` and `web/dist`; preserve and back it up together with the database. The API never migrates, seeds, deletes old assets or reconstructs originals from old retrieval snippets at startup.
+
+Discovery advertises the optional `features.original_evidence: true` only when both the configured byte store and workspace-scoped metadata schema are ready. This capability does not mean every historic chunk has an original. Existing `original_content_available` and PDF/OCR/visual qualification fields retain their previous meaning. Original registration/reveal below remains a separate host-local convenience.
+
+Two read routes use the existing loopback Host/Origin checks and server-resolved development workspace, followed by PostgreSQL FORCE RLS:
+
+- `GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/chunks/{chunk_id}/evidence` returns exact element, representation, evidence and public asset metadata. It returns at most 256 linked entries with a 2 MiB metadata budget, preserving inference/verification states and original versus derived offsets. Internal blob references, paths and encryption locators are omitted.
+- `GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/evidence/{evidence_id}/content` returns verified bytes with an inert `application/octet-stream` attachment, `nosniff`, `no-store` and a SHA256 ETag. Single `Range: bytes=start-end` and `bytes=start-` reads are supported; the complete bounded asset is verified before slicing. Assets are limited to 8 MiB. Suffix/multipart/out-of-bounds ranges are rejected with the safe 422 envelope.
+
+Superseding a document never redirects its earlier evidence IDs: a caller can read the exact retained historical version. Missing/foreign or unlinked historic evidence returns `404 EVIDENCE_NOT_AVAILABLE`; a known evidence ID requested with a different source version returns `409 EVIDENCE_VERSION_MISMATCH`; incomplete evidence returns `409 EVIDENCE_INCOMPLETE`; malformed content contracts/ranges return `422 CONTENT_CONTRACT_VIOLATION`; unavailable/altered storage returns `503 ASSET_STORE_UNAVAILABLE` or `ASSET_INTEGRITY_ERROR`. No successful citation is returned for a missing or changed blob. Responses use the existing correlated `ErrorResponse` envelope without filesystem or payload diagnostics.
+
+SQL and bytes have separate commit boundaries: uploads verify and commit immutable blobs before the existing SQL publication transaction. Failed SQL can leave detectable unreferenced blobs; cleanup requires the operator's explicit reference check and grace interval and defaults to dry-run. A SQL-referenced staged blob can be repaired idempotently during evidence resolution. Disable `WORKBENCH_ASSET_ROOT` and restart to roll back the capability without deleting metadata, bytes or customer versions. This is the current single-workspace local development boundary, not production account authentication or multimodal retrieval qualification.
+
 ## Registered local originals
 
 Live result Source values can become filename text links for real active versions registered beneath `WORKBENCH_LOCAL_SOURCE_ROOT`. Demo/synthetic sources stay ordinary text. There is no extra action menu or file picker. Native selection is independent of search availability and never changes the retrieval profile or result scores.

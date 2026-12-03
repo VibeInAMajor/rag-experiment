@@ -141,6 +141,7 @@ class Features(ContractModel):
     document_details: bool = False
     jobs: bool = False
     agent_operations: Literal[True] | None = None
+    original_evidence: Literal[True] | None = None
 
 
 class DatabaseDependencyStatus(ContractModel):

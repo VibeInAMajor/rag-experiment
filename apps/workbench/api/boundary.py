@@ -73,6 +73,13 @@ def _reveal_path(scope: Scope) -> bool:
     )
 
 
+def _evidence_content_path(scope: Scope) -> bool:
+    return (
+        re.fullmatch(r"/api/v1/workspaces/[^/]+/sources/[^/]+/versions/[^/]+/evidence/[^/]+/content", scope["path"])
+        is not None
+    )
+
+
 def _upload_path(scope: Scope) -> bool:
     return re.fullmatch(r"/api/v1/workspaces/[^/]+/documents", scope["path"]) is not None
 
@@ -111,7 +118,12 @@ def _correlated_headers(
         outgoing.extend(
             [
                 (b"access-control-allow-origin", allowed_origin.encode("ascii")),
-                (b"access-control-expose-headers", b"X-Request-ID"),
+                (
+                    b"access-control-expose-headers",
+                    b"X-Request-ID, Content-Range, ETag, Accept-Ranges, Content-Disposition"
+                    if _evidence_content_path(scope)
+                    else b"X-Request-ID",
+                ),
                 (b"vary", b"Origin"),
             ]
         )
@@ -254,6 +266,8 @@ class RequestBoundary:
             if _local_settings_path(scope)
             else "Accept, Content-Type, Idempotency-Key"
             if _upload_path(scope)
+            else "Accept, Content-Type, Range"
+            if _evidence_content_path(scope)
             else "Accept, Content-Type"
         )
         return response
@@ -347,6 +361,8 @@ class RequestBoundary:
                 else {"GET"}
             )
             permitted_headers = {"accept", "content-type"}
+            if _evidence_content_path(scope):
+                permitted_headers.add("range")
             if _upload_path(scope):
                 permitted_headers.add("idempotency-key")
             if _local_settings_path(scope):

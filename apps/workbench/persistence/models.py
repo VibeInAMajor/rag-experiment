@@ -12,6 +12,7 @@ from pydantic import ConfigDict, Field, JsonValue, field_validator, model_valida
 from apps.workbench.contracts.schemas import ContractModel, Identifier, UploadLocation
 
 if TYPE_CHECKING:
+    from apps.workbench.content.content_models import ContentScope, PreparedContent, ResolvedEvidence
     from apps.workbench.embedding.embedding import EmbeddingProfile
     from apps.workbench.retrieval.profile_registry import ProfileDefinition, ProfileRollout
 
@@ -335,6 +336,26 @@ class ActiveChunkPage(ContractModel):
 
 
 class PersistencePort(Protocol):
+    async def content_ready(self, context: WorkspaceContext) -> bool:
+        """Qualify the additive immutable content metadata schema without changing it."""
+        ...
+
+    async def get_evidence(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str, evidence_id: str
+    ) -> ResolvedEvidence:
+        """Resolve exact version-owned evidence, including retained superseded versions."""
+        ...
+
+    async def list_chunk_evidence(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str, chunk_id: str
+    ) -> list[ResolvedEvidence]:
+        """Read at most 256 immutable evidence links for an exact version-owned chunk."""
+        ...
+
+    async def asset_referenced(self, context: WorkspaceContext, *, scope: ContentScope, storage_ref: str) -> bool:
+        """Check a scoped asset journal before collecting any orphaned bytes."""
+        ...
+
     async def get_profile_rollouts(self, context: WorkspaceContext) -> tuple[ProfileRollout, ...]:
         """Read audited workspace profile selections without touching the retrieval corpus."""
         ...
@@ -387,6 +408,7 @@ class PersistencePort(Protocol):
         version: SourceVersion,
         chunks: list[Chunk],
         stages: list[IngestionTiming],
+        content: PreparedContent | None = None,
     ) -> IngestionJob:
         """Atomically publish a guarded source version and its completed job, or record unchanged content."""
         ...
@@ -465,7 +487,13 @@ class PersistencePort(Protocol):
         ...
 
     async def publish_source(
-        self, context: WorkspaceContext, *, source: Source, version: SourceVersion, chunks: list[Chunk]
+        self,
+        context: WorkspaceContext,
+        *,
+        source: Source,
+        version: SourceVersion,
+        chunks: list[Chunk],
+        content: PreparedContent | None = None,
     ) -> None:
         """Publish a complete source version atomically."""
         ...

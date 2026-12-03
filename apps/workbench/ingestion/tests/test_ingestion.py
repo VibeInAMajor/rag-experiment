@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from apps.workbench.chunking import chunking_adapters as adapters
 from apps.workbench.chunking.chunking_profiles import ChunkingError, ChunkingErrorCode, structural_token_profile
 from apps.workbench.configuration.document_processing import DocumentProcessingSettings, load_document_processing
+from apps.workbench.content.content_models import PreparedContent
 from apps.workbench.contracts.schemas import UploadLocation
 from apps.workbench.embedding.embedding import EmbeddingProfile
 from apps.workbench.embedding.embedding_ingestion import embedding_candidate_input
@@ -60,6 +61,7 @@ class _Repository(_DatabaseProbe):
         self.jobs: dict[str, IngestionJob] = {}
         self.keys: dict[str, tuple[str, str]] = {}
         self.active: dict[str, tuple[Source, SourceVersion, list[Chunk]]] = {}
+        self.content_graphs: dict[str, PreparedContent] = {}
         self.versions: dict[str, SourceVersion] = {}
         self.transitions: list[str] = []
         self.complete_calls = 0
@@ -136,6 +138,7 @@ class _Repository(_DatabaseProbe):
         version: SourceVersion,
         chunks: list[Chunk],
         stages: list[IngestionTiming],
+        content: PreparedContent | None = None,
     ) -> IngestionJob:
         assert context.workspace_id == _CONTEXT.workspace_id and owner_token
         started = perf_counter()
@@ -156,6 +159,8 @@ class _Repository(_DatabaseProbe):
             effective_chunks = existing[2]
             outcome = "unchanged"
         else:
+            if content is not None:
+                self.content_graphs[version.version_id] = content
             self.active[source.source_id] = (source, version, chunks)
             self.versions[version.version_id] = version
             effective_version, effective_chunks = version, chunks

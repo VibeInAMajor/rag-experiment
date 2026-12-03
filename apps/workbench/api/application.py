@@ -8,6 +8,7 @@ import json
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from time import monotonic
 from typing import Any
 from uuid import uuid4
@@ -20,10 +21,13 @@ from starlette.responses import JSONResponse
 from apps.workbench.api.agents_http import register_agent_routes
 from apps.workbench.api.boundary import RequestBoundary, _ClientDisconnected, error_response, request_meta
 from apps.workbench.api.configuration_http import register_configuration_routes
+from apps.workbench.api.content_http import EvidenceRoutes, register_evidence_routes
 from apps.workbench.api.database_dependency import DatabaseDependency, create_database_dependency
 from apps.workbench.api.ingestion_http import IngestionRoutes, register_ingestion_routes
 from apps.workbench.api.projection import project_search
 from apps.workbench.configuration.config import ApiSettings
+from apps.workbench.content.asset_store import AssetStorePort, LocalAssetStore
+from apps.workbench.content.evidence import EvidenceService
 from apps.workbench.contracts.schemas import (
     CapabilitiesResponse,
     Dependencies,
@@ -253,6 +257,7 @@ class _Routes:
         local_sources: LocalSources,
         ingestion: IngestionService | None,
         registry: ProfileRegistry,
+        evidence: EvidenceService,
     ) -> None:
         self.app = app
         self.configuration = configuration
@@ -262,6 +267,7 @@ class _Routes:
         self.local_sources = local_sources
         self.ingestion = ingestion
         self.registry = registry
+        self.evidence = evidence
         self.cursors = _Cursors()
         self.active_searches = 0
         self.profile_searches: dict[tuple[str, str], int] = {}
@@ -345,6 +351,7 @@ class _Routes:
         )
         ingestion_available = False
         details_available = False
+        evidence_available = False
         if self.app.state.lifecycle == ServiceState.RUNNING and self.database.persistence is not None:
             try:
                 async with asyncio.timeout(_READINESS_TIMEOUT_SECONDS):
@@ -353,6 +360,7 @@ class _Routes:
                     ingestion_available = (
                         details_available and self.ingestion is not None and await self.ingestion.ready(context)
                     )
+                    evidence_available = await self.evidence.ready(context)
             except Exception:
                 pass
         pdf_available = ingestion_available and any(
@@ -372,6 +380,7 @@ class _Routes:
                 document_details=details_available,
                 jobs=details_available,
                 agent_operations=True if self.configuration.agent_operations_directory is not None else None,
+                original_evidence=True if evidence_available else None,
             ),
             dependencies=Dependencies(database=dependency),
             pdf_ingestion=PdfIngestionCapabilities(
@@ -580,7 +589,10 @@ class _Application(FastAPI):
         for path in specification["paths"].values():
             for operation in path.values():
                 if isinstance(operation, dict):
-                    operation.get("responses", {}).pop("422", None)
+                    responses = operation.get("responses", {})
+                    validation = responses.get("422", {}).get("content", {}).get("application/json", {})
+                    if validation.get("schema", {}).get("$ref") == "#/components/schemas/HTTPValidationError":
+                        responses.pop("422", None)
         schemas = specification.get("components", {}).get("schemas", {})
         schemas.pop("HTTPValidationError", None)
         schemas.pop("ValidationError", None)
@@ -625,6 +637,7 @@ def create_app(
     registry: ProfileRegistry | None = None,
     dense: DenseService | None = None,
     trace_recorder: TraceRecorder | None = None,
+    asset_store: AssetStorePort | None = None,
 ) -> FastAPI:
     """Bind the qualified lexical service to the existing persistent corpus."""
     configuration = ApiSettings.from_env() if settings is None else settings
@@ -634,8 +647,12 @@ def create_app(
         configuration.database_dsn, persistence=persistence, snapshot_mode=configuration.corpus_snapshot_mode
     )
     service = lexical
+    assets = asset_store
+    if assets is None and configuration.asset_root is not None:
+        assets = LocalAssetStore(root=Path(configuration.asset_root))
+    evidence = EvidenceService(repository=database.persistence, asset_store=assets)
     ingestion = (
-        IngestionService(database.persistence, processing=configuration.document_processing)
+        IngestionService(database.persistence, processing=configuration.document_processing, asset_store=assets)
         if database.persistence is not None
         else None
     )
@@ -658,6 +675,7 @@ def create_app(
     app.state.lifecycle = ServiceState.STARTING
     app.state.trace_recorder = recorder
     app.state.trace_sink = None
+    app.state.evidence_service = evidence
     app.add_middleware(RequestBoundary, settings=configuration, recorder=recorder)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _validation_error)
@@ -675,6 +693,7 @@ def create_app(
         local_sources=local_sources,
         ingestion=ingestion,
         registry=approved_registry,
+        evidence=evidence,
     )
     app.add_api_route("/api/v1/health/live", routes._live, response_model=LiveResponse, name="live")
     app.add_api_route("/api/v1/health/ready", routes._ready, response_model=ReadyResponse, name="ready")
@@ -726,5 +745,11 @@ def create_app(
         ),
     )
     register_configuration_routes(app, settings=configuration)
+    register_evidence_routes(
+        app,
+        EvidenceRoutes(
+            service=evidence, context=_context, failure=_failure, ensure_running=lambda: _ensure_running(app)
+        ),
+    )
     register_agent_routes(app, settings=configuration)
     return app

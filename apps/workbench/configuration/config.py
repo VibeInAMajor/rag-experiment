@@ -28,6 +28,7 @@ class ApiSettings(BaseModel):
     corpus_snapshot_mode: Literal["persisted", "legacy"] = "persisted"
     profile_registry: ProfileRegistry = Field(default_factory=default_profile_registry)
     local_source_root: str | None = None
+    asset_root: str | None = Field(default=None, repr=False)
     ingestion_timeout_seconds: float = Field(default=30.0, gt=0, le=30)
     pdf_ingestion_timeout_seconds: float = Field(default=210.0, gt=0, le=210)
     document_processing: DocumentProcessingSettings = Field(default_factory=DocumentProcessingSettings)
@@ -57,7 +58,7 @@ class ApiSettings(BaseModel):
             raise ValueError("Configuration storage requires an absolute local file")
         return str(Path(value).resolve())
 
-    @field_validator("local_source_root", "agent_operations_directory")
+    @field_validator("local_source_root", "agent_operations_directory", "asset_root")
     @classmethod
     def _validate_local_source_root(cls, value: str | None) -> str | None:
         if value is None:
@@ -70,6 +71,16 @@ class ApiSettings(BaseModel):
             or any(ord(character) < 32 for character in value)
         ):
             raise ValueError("An explicit absolute local directory is required")
+        return value
+
+    @field_validator("asset_root")
+    @classmethod
+    def _validate_asset_root(cls, value: str | None) -> str | None:
+        if value is not None:
+            root = Path(value).resolve()
+            web = Path(__file__).resolve().parents[1] / "web"
+            if any(root.is_relative_to(web / name) for name in ("public", "dist")):
+                raise ValueError("Evidence storage must remain outside public web assets")
         return value
 
     @field_validator("database_dsn")
@@ -152,6 +163,9 @@ class ApiSettings(BaseModel):
         local_root = environment.get("WORKBENCH_LOCAL_SOURCE_ROOT")
         if local_root is not None:
             values["local_source_root"] = local_root
+        asset_root = environment.get("WORKBENCH_ASSET_ROOT")
+        if asset_root is not None:
+            values["asset_root"] = asset_root
         operations_directory = environment.get("WORKBENCH_AGENT_OPERATIONS_DIR")
         if operations_directory is not None:
             values["agent_operations_directory"] = operations_directory

@@ -558,6 +558,7 @@ def test_framework_and_provider_imports_stay_inside_explicit_adapters() -> None:
         "postgres/postgres_embeddings.py": {"psycopg", "pgvector"},
         "postgres/postgres_indexes.py": {"psycopg"},
         "postgres/postgres_ingestion.py": {"psycopg", "psycopg_pool"},
+        "postgres/postgres_content.py": {"psycopg"},
         "postgres/postgres_profiles.py": {"psycopg"},
         "retrieval/lexical.py": {"haystack"},
         "retrieval/dense.py": {"haystack"},

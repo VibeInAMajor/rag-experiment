@@ -1,8 +1,8 @@
 # TASK-RAG-CONTENT-001 — Structured elements, multiple representations, and immutable original evidence
 
 **Created:** 2026-11-23  
-**Updated:** 2026-11-26  
-**Status:** PROPOSED — architecture and storage blueprint; not implemented  
+**Updated:** 2026-12-03  
+**Status:** COMPLETE — implementation and qualified local proof on branch `ui`; rollout remains opt-in  
 **Priority:** P0 — prerequisite for trustworthy multimodal ingestion  
 **Dependencies:** completed TASK-RAG-PARSE-001, TASK-RAG-CHUNK-001, TASK-RAG-002, TASK-DB-001; coordinate with active TASK-RAG-CHUNK-003  
 **Repository snapshot inspected:** 522c2cb38aff746e65a8f04ea48d88d3695fc5a9  
@@ -22,6 +22,8 @@ The required product model is: Document -> Structured Elements -> Multiple Repre
 
 ### C0. Source and parser-family status reconciliation
 
+**Current reinspection, 2026-12-03:** the original inventory below describes the pre-implementation snapshot. The current extension lives in `apps/workbench/content/`, `postgres/postgres_content.py` and `api/content_http.py`; migration `0006_document_content` follows the existing index/profile/embedding revisions `0003`–`0005`. PDF text-layer ingestion and source-mapped Markdown cleanup already exist and are reused. The exact current contracts and rollout are documented in [immutable originals](../docs-website/docs/architecture/original-evidence.md).
+
 **Source reinspection 2026-11-23 / ownership correction:** [PARSE-001](completed/TASK-RAG-PARSE-001-format-detection-and-parser-registry.md) and TXT/Markdown/Python ingestion are implemented. [parsing.py](../apps/workbench/parsing/parsing.py) already defines immutable **transient** `ParsedElement`/`ParsedDocument`; [parser_registry.py](../apps/workbench/parsing/parser_registry.py) owns `ElementKind` and format classification. [local_sources.py](../apps/workbench/sources/local_sources.py) provides a narrowly guarded registered host-local original file hint/reveal, but not a general durable `DocumentAsset` byte store. No `ContentRepresentation`/blob-backed EvidenceResolver schema is implemented. CONTENT-001 must **map from** the existing parser output, not create another parser system.
 
 | Actual source | Inspected current fact | Reuse / gap |
@@ -36,7 +38,7 @@ The required product model is: Document -> Structured Elements -> Multiple Repre
 | [ingestion.py](../apps/workbench/ingestion/ingestion.py), [ingestion_http.py](../apps/workbench/api/ingestion_http.py), [chunking.py](../apps/workbench/chunking/chunking.py) | Existing bounded upload, jobs, chunking and scoped publishing. | Reuse; new representation projections feed this path, not a second upload backend. |
 | [content-aware architecture](../docs-website/docs/architecture/content-aware-chunking-strategy.md) | Structural parsing and token-budgeted chunk policies; multiple representations and original binary evidence not yet a full persisted contract. | Add an explicit architecture section and cross-task links. |
 
-Inspected repository contains no application-owned DocumentAsset/ContentRepresentation persistence schema, no authorized original asset retrieval API and no model-neutral evidence link registry. These are gaps, not observed production failures. This task MUST re-check the working tree before coding because active PDF work can progress independently.
+The original inspected snapshot contained no application-owned DocumentAsset/ContentRepresentation persistence schema, authorized original asset retrieval API or model-neutral evidence link registry. These historical gaps motivated this task; they were rechecked against the current tree before implementation.
 
 ## D. Goal
 
@@ -103,6 +105,18 @@ MUST NOT modify haystack/ upstream, existing 0001/0002 migrations, current lexic
 
 ## J. Implementation Requirements
 
+### Current implementation decisions — 2026-12-03
+
+Reinspection uses baseline `07705b1`, which preserves the pre-existing working tree. Applied migrations now extend through `0005`; this task adds `0006` without changing earlier SQL. PDF text-layer parsing and source-mapped Markdown projection already exist. Their original and extracted-projection coordinates must remain distinct. Existing `ParsedDocument`, `PreparedChunk`, upload reservation and the single PostgreSQL publication transaction remain the owners; there is no new parser or search store. A `document` container element represents a whole-source occurrence when one existing chunk spans several parsed elements.
+
+Blob publication is deliberately finalized and integrity-checked before SQL publication. This refines H's proposed SQL-before-finalization ordering to satisfy M's requirement that an asset-write failure cannot activate a partially available version. The SQL transaction atomically commits the content graph, chunks and active version. A failed SQL commit can leave an unreferenced committed blob; grace-delayed, reference-checked cleanup detects it. Resolution also supports repair of explicitly staged records for interrupted producers. Neither ordering provides distributed atomicity. Existing v1 `original_content_available` remains false; the new opt-in evidence capability and version-scoped routes describe availability independently. Historic snippets are never backfilled into originals.
+
+The user's initial delta/index request was explicitly withdrawn; indexing changes and delta qualification are outside this task.
+
+The full regression run exposed two embedding-test assertions that equated `migrate(...).revision` with historical head `0005`. They now use the authoritative `HEAD_REVISION`; the explicit pre-upgrade `0004` setup, historical checksum checks, lexical preservation and empty semantic-coverage assertions remain in place. No retrieval or qualification gate changes.
+
+Adapter consistency review reuses the existing `chunking._validate_source` handoff validator and adds graph-specific checks before staging. Markdown structure retains both original and derived offsets. PDF structure preserves table cells/counts, headings, nullable caption and observed visual geometry; visual regions receive no semantic claims or extra searchable chunks. The existing parser permits a one-point PDF coordinate tolerance, so `ContentBox` preserves that same declared PDF frame tolerance; pixel geometry remains strict. Aggregate element bounds accommodate the already accepted PDF block/visual counts. The downstream CONTENT-004/005 contracts were rechecked: exact source assets and version locators remain their handoff, while Mermaid parsing, semantic verification and retrieval-time evidence bundles stay separate.
+
 ### J1 — inspect, draw schema and prove no duplication
 Review all C paths and existing migration checksums. Inventory all current source/version/chunk ownership and PDF structure fields; document the extension points and incompatible assumptions. Add the four typed models as strict, frozen/validated data. Define element kind and representation trust-state enums; no SDK/Docling/Pydantic model from an external provider should leak into the domain port.
 
@@ -135,17 +149,17 @@ Use existing Hatch workbench-api:check, workbench-api:test and workbench-api:typ
 
 ## M. Acceptance Criteria
 
-- [ ] All four typed contracts pass schema and forbidden cross-scope reference tests.
-- [ ] 0001 and 0002 histories remain byte-identical; additive migration upgrades an existing populated schema without data loss.
-- [ ] At least one exact original binary and one exact Mermaid source fixture can be stored and retrieved byte-for-byte with matching hash after restart.
-- [ ] One element can hold at least three distinguishable representations, including a model_inferred one that is NOT promoted to verified evidence.
-- [ ] Existing indexed Chunk maps to exact element/source/version/representation; retrieval ranking remains unchanged.
-- [ ] Failed upload/asset write never makes a partially linked new active version visible; orphan states are detectable and recoverable.
-- [ ] Cross-workspace and stale version attempts return safe failures with zero unauthorized asset bytes.
-- [ ] New features are advertised only after passing storage/auth readiness; no new embedding/GPU service required.
-- [ ] All relevant API, migration, source and restart regression gates have actual recorded outputs.
+- [x] All four typed contracts pass schema and forbidden cross-scope reference tests.
+- [x] 0001 and 0002 histories remain byte-identical; additive migration upgrades an existing populated schema without data loss.
+- [x] At least one exact original binary and one exact Mermaid source fixture can be stored and retrieved byte-for-byte with matching hash after restart.
+- [x] One element can hold at least three distinguishable representations, including a model_inferred one that is NOT promoted to verified evidence.
+- [x] Existing indexed Chunk maps to exact element/source/version/representation; retrieval ranking remains unchanged.
+- [x] Failed upload/asset write never makes a partially linked new active version visible; orphan states are detectable and recoverable.
+- [x] Cross-workspace and stale version attempts return safe failures with zero unauthorized asset bytes.
+- [x] New features are advertised only after passing storage/auth readiness; no new embedding/GPU service required.
+- [x] All relevant API, migration, source and restart regression gates have actual recorded outputs.
 
-- [ ] Typed schema and source/derived offset lineage tested, including nulls, conflicting/inferred fields and duplicate occurrence identity.
+- [x] Typed schema and source/derived offset lineage tested, including nulls, conflicting/inferred fields and duplicate occurrence identity.
 
 ## N. Documentation / Migration / Compatibility / Rollback
 
@@ -153,12 +167,16 @@ New schema revision only; existing source/version/chunk identities and postgres-
 
 ## O. Mandatory Completion Checklist
 
-- [ ] Reinspect current repository and active PDF work before implementation; update C/I if materially changed.
-- [ ] Reuse current parser, upload jobs, active-version publication, Chunk and WorkspaceContext paths.
-- [ ] Confirm asset, representation, evidence and error contracts with downstream task owners.
-- [ ] Schema, byte store, recovery and authorization tests executed and evidenced.
-- [ ] No false atomicity or fabricated citation/trust claims.
-- [ ] Evidence lookup with exact original bytes succeeds after restart.
-- [ ] Old source, UI, lexical and migration tests pass.
-- [ ] Docs/rollout/rollback and unsupported capability states documented.
-- [ ] Update status to COMPLETE only with proof for every applicable M criterion.
+- [x] Reinspect current repository and active PDF work before implementation; update C/I if materially changed.
+- [x] Reuse current parser, upload jobs, active-version publication, Chunk and WorkspaceContext paths.
+- [x] Confirm asset, representation, evidence and error contracts with downstream task owners.
+- [x] Schema, byte store, recovery and authorization tests executed and evidenced.
+- [x] No false atomicity or fabricated citation/trust claims.
+- [x] Evidence lookup with exact original bytes succeeds after restart.
+- [x] Old source, UI, lexical and migration tests pass.
+- [x] Docs/rollout/rollback and unsupported capability states documented.
+- [x] Update status to COMPLETE only with proof for every applicable M criterion.
+
+### Final qualification — 2026-12-03
+
+[Qualification report](evidence/content-2026-12-03/report.md) and [bound live evidence](evidence/content-2026-12-03/live-proof.json) record all M gates. Final full Workbench backend: **1786 passed, 4 opt-in GPU/benchmark skips**. Frontend: **451 passed**, typecheck/format/build passed. Ruff and mypy passed for all **209** Workbench Python files. Exact existing-document, binary and Mermaid originals survive a separate API-process and physical PostgreSQL-container restart. A producer that exits after SQL commit with staged bytes is repaired by the new reader. Real HTTP foreign/version/tamper/missing failures contain no unauthorized bytes. Migration checksums and proof implementation hashes were verified against the final source. The live operator corpus and main services were untouched. Full documentation website/browser smoke were not run; this task adds no UI interaction. Local-development auth and Windows directory-fsync limits remain explicit.

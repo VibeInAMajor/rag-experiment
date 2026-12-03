@@ -1,0 +1,69 @@
+{
+  "contract": "content-evidence-proof-v1",
+  "baseline": "07705b1",
+  "phases": [
+    {
+      "phase": "before_restart",
+      "records": [
+        {
+          "source_id": "c8815efce2f64d189cd3ef8f57cd6a30",
+          "version_id": "a1e77ab59ac341e09eb7790676622ee1",
+          "representations": 1,
+          "sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-binary",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "316a787d774ecfa51f498bc1c468ef54c9ba0ef76adf88939d837abb0343692c",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-mermaid",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "9de4e234e20553e86a0db247c988b4924acc7114869a8cab9723591a734a677c",
+          "http_status": 200
+        }
+      ]
+    },
+    {
+      "phase": "after_api_process_and_database_restart",
+      "records": [
+        {
+          "source_id": "c8815efce2f64d189cd3ef8f57cd6a30",
+          "version_id": "a1e77ab59ac341e09eb7790676622ee1",
+          "representations": 1,
+          "sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988",
+          "http_status": 200
+        },
+        {
+          "source_id": "c8815efce2f64d189cd3ef8f57cd6a30",
+          "version_id": "ed7bf7a442d34c97b7c8af8ee37db286",
+          "representations": 1,
+          "sha256": "f4013b6b3df59943144fa6be729f8515a819e32604b48e3bab8f800ebb83c9b8",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-binary",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "316a787d774ecfa51f498bc1c468ef54c9ba0ef76adf88939d837abb0343692c",
+          "http_status": 200
+        },
+        {
+          "source_id": "fixture-mermaid",
+          "version_id": "original",
+          "representations": 3,
+          "sha256": "9de4e234e20553e86a0db247c988b4924acc7114869a8cab9723591a734a677c",
+          "http_status": 200
+        }
+      ]
+    }
+  ],
+  "status": "PASS",
+  "existing_document": "docs-website/ENGINEERING.md",
+  "version_isolation": true,
+  "owned_container_removed": true
+}

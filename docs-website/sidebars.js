@@ -74,6 +74,11 @@ export default {
       id: 'architecture/content-aware-chunking-strategy',
       label: 'Parser and Chunking Boundary',
     },
+    {
+      type: 'doc',
+      id: 'architecture/original-evidence',
+      label: 'Structured Content and Original Evidence',
+    },
       {
         type: 'doc',
         id: 'architecture/local-source-reveal',

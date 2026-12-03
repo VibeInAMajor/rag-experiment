@@ -600,6 +600,16 @@
             },
             "description": "Unsupported Media Type"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -1697,6 +1707,302 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/chunks/{chunk_id}/evidence": {
+      "get": {
+        "summary": "Chunk Evidence",
+        "description": "Describe exact linked evidence without a client-controlled storage location.",
+        "operationId": "chunk_evidence_api_v1_workspaces__workspace_id__sources__source_id__versions__version_id__chunks__chunk_id__evidence_get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "chunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Chunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkEvidenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method Not Allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/evidence/{evidence_id}/content": {
+      "get": {
+        "summary": "Evidence Content",
+        "description": "Download verified bytes as an inert attachment, with optional single bounded byte range.",
+        "operationId": "evidence_content_api_v1_workspaces__workspace_id__sources__source_id__versions__version_id__evidence__evidence_id__content_get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evidence Id"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^bytes=[0-9]{1,8}-[0-9]{0,8}$"
+            },
+            "description": "One bounded byte range; the full asset is verified before slicing."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method Not Allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "206": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": "Partial Content"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
           }
         }
       }
@@ -5318,6 +5624,67 @@
         ],
         "title": "CapabilitiesResponse"
       },
+      "ChunkEvidenceResponse": {
+        "properties": {
+          "contract_revision": {
+            "type": "string",
+            "const": "rag-api-v1.0",
+            "title": "Contract Revision",
+            "default": "rag-api-v1.0"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Request Id"
+          },
+          "trace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Trace Id"
+          },
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Workspace Id"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Source Id"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Version Id"
+          },
+          "chunk_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Chunk Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "trace_id",
+          "workspace_id",
+          "source_id",
+          "version_id",
+          "chunk_id",
+          "items"
+        ],
+        "title": "ChunkEvidenceResponse"
+      },
       "ConfigurationDocumentResponse": {
         "properties": {
           "contract_revision": {
@@ -5612,6 +5979,319 @@
           "yaml"
         ],
         "title": "ConfigurationYamlRequest"
+      },
+      "ContentBox": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "coordinate_frame": {
+            "type": "string",
+            "enum": [
+              "top-left-unrotated-mediabox-points",
+              "top-left-pixels"
+            ],
+            "title": "Coordinate Frame"
+          },
+          "page_width": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Page Width"
+          },
+          "page_height": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Page Height"
+          },
+          "left": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Left"
+          },
+          "top": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Top"
+          },
+          "right": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Right"
+          },
+          "bottom": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Bottom"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page",
+          "coordinate_frame",
+          "page_width",
+          "page_height",
+          "left",
+          "top",
+          "right",
+          "bottom"
+        ],
+        "title": "ContentBox",
+        "description": "Observed geometry in a declared page coordinate system."
+      },
+      "ContentRepresentation": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Workspace Id"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Source Id"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Version Id"
+          },
+          "representation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Representation Id"
+          },
+          "element_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Element Id"
+          },
+          "representation_kind": {
+            "type": "string",
+            "enum": [
+              "original_source",
+              "OCR_text",
+              "extracted_structure",
+              "structured_graph",
+              "deterministic_summary",
+              "model_description",
+              "retrieval_projection"
+            ],
+            "title": "Representation Kind"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "utf-8",
+              "binary"
+            ],
+            "title": "Encoding",
+            "default": "utf-8"
+          },
+          "content_type": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Content Type",
+            "default": "text/plain"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "provenance_kind": {
+            "type": "string",
+            "enum": [
+              "direct_source",
+              "deterministic_parse",
+              "model_inferred",
+              "human_verified"
+            ],
+            "title": "Provenance Kind"
+          },
+          "processor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Processor Id"
+          },
+          "processor_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Processor Revision"
+          },
+          "input_evidence_hashes": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Input Evidence Hashes",
+            "default": []
+          },
+          "schema_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema Id"
+          },
+          "schema_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema Revision"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/RepresentationField"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Fields",
+            "default": []
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unverified",
+              "failed"
+            ],
+            "title": "Status",
+            "default": "ready"
+          },
+          "source_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLocator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projection_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLocator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraction_method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Method"
+          },
+          "model_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Revision"
+          },
+          "prompt_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Revision"
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "unverified",
+              "reviewed"
+            ],
+            "title": "Verification State",
+            "default": "observed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "source_id",
+          "version_id",
+          "representation_id",
+          "element_id",
+          "representation_kind",
+          "provenance_kind",
+          "processor_id",
+          "processor_revision"
+        ],
+        "title": "ContentRepresentation",
+        "description": "One rendition of an occurrence, separate from original evidence bytes."
       },
       "DatabaseDependencyStatus": {
         "properties": {
@@ -5933,6 +6613,170 @@
         ],
         "title": "DocumentDetail"
       },
+      "DocumentElement": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Workspace Id"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Source Id"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Version Id"
+          },
+          "element_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Element Id"
+          },
+          "parent_element_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Element Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ElementKind"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "page",
+                  "table",
+                  "figure",
+                  "diagram",
+                  "chart",
+                  "code",
+                  "mermaid",
+                  "graph"
+                ]
+              }
+            ],
+            "title": "Kind"
+          },
+          "sequence": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Sequence"
+          },
+          "origin_type": {
+            "type": "string",
+            "enum": [
+              "direct_source",
+              "deterministic_parse",
+              "model_inferred",
+              "human_verified"
+            ],
+            "title": "Origin Type",
+            "default": "deterministic_parse"
+          },
+          "source_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLocator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_range": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Range"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "unverified",
+              "reviewed"
+            ],
+            "title": "Verification State",
+            "default": "observed"
+          },
+          "processing_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Processing Revision"
+          },
+          "warnings": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Warnings",
+            "default": []
+          },
+          "related_element_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "title": "Related Element Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "source_id",
+          "version_id",
+          "element_id",
+          "kind",
+          "sequence",
+          "processing_revision"
+        ],
+        "title": "DocumentElement",
+        "description": "One occurrence; parser kinds retain the central registry vocabulary.\n\nPage/table/visual/graph kinds describe stored content, without qualifying a parser."
+      },
       "DocumentItem": {
         "properties": {
           "source_id": {
@@ -6086,6 +6930,18 @@
         ],
         "title": "DocumentPage"
       },
+      "ElementKind": {
+        "type": "string",
+        "enum": [
+          "paragraph",
+          "heading",
+          "protected_raw",
+          "python_source",
+          "pdf_layout"
+        ],
+        "title": "ElementKind",
+        "description": "Structures actually emitted by the initial qualified adapters."
+      },
       "ErrorField": {
         "properties": {
           "field": {
@@ -6135,6 +6991,185 @@
           "error"
         ],
         "title": "ErrorResponse"
+      },
+      "EvidenceAssetDescriptor": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Asset Id"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Sha256"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "byte_length": {
+            "type": "integer",
+            "maximum": 8388608.0,
+            "minimum": 1.0,
+            "title": "Byte Length"
+          },
+          "derivation_parent_asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivation Parent Asset Id"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "content_sha256",
+          "media_type",
+          "byte_length"
+        ],
+        "title": "EvidenceAssetDescriptor",
+        "description": "Only public byte identity and observed geometry; no storage or encryption locators."
+      },
+      "EvidenceItem": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceReference"
+          },
+          "element": {
+            "$ref": "#/components/schemas/DocumentElement"
+          },
+          "representation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentRepresentation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceAssetDescriptor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence",
+          "element"
+        ],
+        "title": "EvidenceItem"
+      },
+      "EvidenceReference": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Workspace Id"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Source Id"
+          },
+          "version_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Version Id"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Evidence Id"
+          },
+          "element_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Element Id"
+          },
+          "representation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representation Id"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLocator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processing_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Processing Revision"
+          },
+          "integrity_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Integrity Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "source_id",
+          "version_id",
+          "evidence_id",
+          "element_id",
+          "processing_revision",
+          "integrity_hash"
+        ],
+        "title": "EvidenceReference",
+        "description": "Exact version-bound evidence, never redirected to the currently active version."
       },
       "ExecutionProfile": {
         "properties": {
@@ -6290,6 +7325,18 @@
               }
             ],
             "title": "Agent Operations"
+          },
+          "original_evidence": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Evidence"
           }
         },
         "additionalProperties": false,
@@ -6908,6 +7955,97 @@
         ],
         "title": "ReadyResponse"
       },
+      "RepresentationField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Name"
+          },
+          "field_type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean",
+              "string_list"
+            ],
+            "title": "Field Type"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "nullable": {
+            "type": "boolean",
+            "title": "Nullable",
+            "default": true
+          },
+          "provenance_kind": {
+            "type": "string",
+            "enum": [
+              "direct_source",
+              "deterministic_parse",
+              "model_inferred",
+              "human_verified"
+            ],
+            "title": "Provenance Kind"
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "unverified",
+              "reviewed"
+            ],
+            "title": "Verification State"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Evidence Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "field_type",
+          "value",
+          "provenance_kind",
+          "verification_state"
+        ],
+        "title": "RepresentationField",
+        "description": "A typed nullable extraction field with its own evidence and trust state."
+      },
       "RevealSourceRequest": {
         "properties": {},
         "additionalProperties": false,
@@ -7219,6 +8357,47 @@
           "stopped"
         ],
         "title": "ServiceState"
+      },
+      "SourceLocator": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "byte",
+              "codepoint",
+              "line"
+            ],
+            "title": "Unit"
+          },
+          "coordinate_space": {
+            "type": "string",
+            "enum": [
+              "original",
+              "derived_projection"
+            ],
+            "title": "Coordinate Space"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "coordinate_space",
+          "start",
+          "end"
+        ],
+        "title": "SourceLocator",
+        "description": "Half-open bounds with explicit units and original/projection coordinates."
       },
       "StageTiming": {
         "properties": {

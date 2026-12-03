@@ -14,7 +14,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, Connection
 from sqlalchemy.pool import NullPool
 
-HEAD_REVISION = "0005"
+HEAD_REVISION = "0006"
 EXPECTED_REVISION = HEAD_REVISION
 MIGRATION_TOOL_VERSION = "alembic-1.20.1"
 _EXTENSION_VERSION = "0.8.2"
@@ -22,12 +22,20 @@ _DIRECTORY = Path(__file__).resolve().parent / "migrations"
 _LOCK_KEY = 719342176213
 _TABLES = ("workspaces", "sources", "source_versions", "chunks", "embedding_profiles")
 _SCOPED_TABLES = ("workspaces", "sources", "source_versions", "chunks")
+_CONTENT_TABLES = (
+    "document_assets",
+    "document_elements",
+    "content_representations",
+    "evidence_references",
+    "chunk_evidence_links",
+)
 _REVISIONS = (
     ("0001", "0001_initial"),
     ("0002", "0002_ingestion_jobs"),
     ("0003", "0003_index_generations"),
     ("0004", "0004_profile_registry"),
     ("0005", "0005_embedding_jobs"),
+    ("0006", "0006_document_content"),
 )
 
 
@@ -124,6 +132,8 @@ def _status(connection: Connection) -> MigrationStatus:
             "chunk_embeddings",
             "embedding_generations",
         )
+    if revision >= "0006":
+        required_tables += _CONTENT_TABLES
     tables_exist = all(
         connection.execute(text("SELECT to_regclass(:table)"), {"table": f"workbench.{table}"}).scalar_one_or_none()
         is not None
@@ -134,6 +144,7 @@ def _status(connection: Connection) -> MigrationStatus:
         indexes=revision >= "0003",
         profiles=revision >= "0004",
         embeddings=revision >= "0005",
+        content=revision >= "0006",
     )
     return MigrationStatus(
         revision=revision,
@@ -152,6 +163,7 @@ def _scoping_enabled(
     indexes: bool = False,
     profiles: bool = False,
     embeddings: bool = False,
+    content: bool = False,
 ) -> bool:
     tables = _SCOPED_TABLES + (("ingestion_jobs",) if ingestion else ())
     if indexes:
@@ -166,6 +178,8 @@ def _scoping_enabled(
             "chunk_embeddings",
             "embedding_generations",
         )
+    if content:
+        tables += _CONTENT_TABLES
     rows = connection.execute(
         text(
             "SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity, pg_get_userbyid(c.relowner) "
@@ -210,7 +224,24 @@ def _scoping_enabled(
                 "('immutable_embedding_profile','immutable_embedding_vector','immutable_embedding_generation','schedule_version_embeddings','schedule_chunk_embeddings')"
             )
         ).scalar_one()
-        return count == 5
+        if count != 5:
+            return False
+    if content:
+        count = connection.execute(
+            text(
+                "SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+                "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='workbench' "
+                "AND c.relname=ANY(:tables) AND t.tgname='immutable_content_record' AND t.tgenabled IN ('O','A')"
+            ),
+            {"tables": list(_CONTENT_TABLES)},
+        ).scalar_one()
+        source_guard: int = connection.execute(
+            text(
+                "SELECT count(*) FROM pg_trigger WHERE tgrelid='workbench.source_versions'::regclass "
+                "AND tgname='immutable_evidence_source_version' AND tgenabled IN ('O','A')"
+            )
+        ).scalar_one()
+        return count == len(_CONTENT_TABLES) and source_guard == 1
     return True
 
 
@@ -262,6 +293,12 @@ def _grant_application(connection: Connection) -> None:
         "workbench.alembic_version TO workbench_app"
     )
     connection.exec_driver_sql("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    if connection.execute(text("SELECT to_regclass('workbench.document_assets')")).scalar_one_or_none() is not None:
+        connection.exec_driver_sql(
+            "GRANT SELECT,INSERT ON workbench.document_assets,workbench.document_elements,"
+            "workbench.content_representations,workbench.evidence_references,workbench.chunk_evidence_links "
+            "TO workbench_app"
+        )
     if connection.execute(text("SELECT to_regclass('workbench.embedding_jobs')")).scalar_one_or_none() is not None:
         connection.exec_driver_sql(
             "GRANT SELECT,INSERT,UPDATE ON "

@@ -1,0 +1,16 @@
+---
+upgrade:
+  - |
+    Apply the additive Workbench database migration ``0006`` using the existing
+    migration administrator before enabling original evidence. Configure and back
+    up the private byte root together with PostgreSQL. The feature remains disabled
+    without that root; historical chunks are not backfilled. Rollback disables the
+    root configuration and preserves stored evidence. Explicit orphan maintenance
+    defaults to inspection and always retains referenced originals.
+features:
+  - |
+    Workbench can retain exact uploaded originals in an explicitly configured
+    private ``WORKBENCH_ASSET_ROOT``. Version-scoped evidence routes verify the
+    original SHA256 and preserve historical evidence after a document replacement.
+    Structured elements support separate observed, searchable and unverified
+    inferred representations without changing existing search responses.

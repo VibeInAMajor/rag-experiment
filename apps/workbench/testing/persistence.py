@@ -74,6 +74,10 @@ class _DatabaseProbe(PersistencePort):
     get_ingestion_job = _unexpected
     get_source_detail = _unexpected
     list_active_chunks = _unexpected
+    content_ready = _unexpected
+    get_evidence = _unexpected
+    list_chunk_evidence = _unexpected
+    asset_referenced = _unexpected
 
 
 class _QualifiedLexical(LexicalServicePort):

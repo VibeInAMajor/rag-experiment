@@ -48,7 +48,7 @@ def _profile(*, revision: str = "embedding-r1") -> EmbeddingProfile:
 @pytest_asyncio.fixture(loop_scope="function")
 async def embedding_repository(disposable_database: DisposableDatabase) -> AsyncIterator[PostgresPersistence]:
     """Only fixture-owned databases receive the additive migration and test sources."""
-    assert db_migrations.migrate(disposable_database.admin_dsn).revision == "0005"
+    assert db_migrations.migrate(disposable_database.admin_dsn).revision == db_migrations.HEAD_REVISION
     repository = PostgresPersistence(disposable_database.app_dsn)
     await repository.start()
     try:
@@ -413,7 +413,7 @@ async def test_database_rls_hides_all_semantic_tables_from_another_scope(
 async def test_profile_schema_upgrade_keeps_lexical_records_and_historical_checksums(
     disposable_database: DisposableDatabase,
 ) -> None:
-    """The prior schema remains lexical-ready; applying 0005 adds empty semantic state without rewrites."""
+    """The prior schema remains lexical-ready; upgrading adds empty semantic state without rewrites."""
     database = disposable_database
     with db_migrations._connection(database.admin_dsn, transaction=True) as connection:
         db_migrations._ensure_role(connection)
@@ -429,7 +429,7 @@ async def test_profile_schema_upgrade_keeps_lexical_records_and_historical_check
         await repository.create_workspace(_CONTEXT, Workspace(workspace_id="development", name="Before embedding"))
         await _publish(repository, "version-one")
         assert (await repository.readiness(_CONTEXT)).schema_revision == "0004"
-        assert db_migrations.migrate(database.admin_dsn).revision == "0005"
+        assert db_migrations.migrate(database.admin_dsn).revision == db_migrations.HEAD_REVISION
         assert (await repository.readiness(_CONTEXT)).chunk_count == 2
         assert (await repository.embedding_coverage(_CONTEXT, _profile())).ready_embeddings == 0
     finally:

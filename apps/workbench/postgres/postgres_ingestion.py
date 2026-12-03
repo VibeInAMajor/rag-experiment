@@ -16,6 +16,7 @@ from psycopg import AsyncConnection, Error, errors
 from psycopg.types.json import Jsonb
 from psycopg_pool import PoolClosed, PoolTimeout
 
+from apps.workbench.content.content_models import PreparedContent
 from apps.workbench.persistence.models import (
     ActiveChunkPage,
     Chunk,
@@ -453,6 +454,7 @@ async def complete_ingestion_with_publication(
     version: SourceVersion,
     chunks: list[Chunk],
     stages: list[IngestionTiming],
+    content: PreparedContent | None = None,
 ) -> IngestionJob:
     """Reuse the existing publisher inside the same transaction as the guarded terminal job."""
     started = monotonic()
@@ -530,7 +532,9 @@ async def complete_ingestion_with_publication(
             ):
                 raise CorpusLimitExceeded("Publication exceeds the lexical corpus limits.")
             source = source.model_copy(update={"metadata": {**source_metadata, **source.metadata}})
-            await repository._publish(connection, context=context, source=source, version=version, chunks=chunks)
+            await repository._publish(
+                connection, context=context, source=source, version=version, chunks=chunks, content=content
+            )
             effective_version, chunk_count = version.version_id, len(chunks)
             outcome = "created" if row["operation"] == "create" else "updated"
         corpus = await repository._corpus_summary(connection, context)

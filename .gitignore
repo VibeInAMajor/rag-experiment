@@ -425,3 +425,8 @@ tasks/evidence/dataset-semantic-review/2026-11-29-source-and-token-coverage/*
 tasks/evidence/dataset-semantic-review/2026-11-30-continuation-readiness/*
 !tasks/evidence/dataset-semantic-review/2026-11-30-continuation-readiness/report.md
 !tasks/evidence/dataset-semantic-review/2026-11-30-continuation-readiness/metrics.json
+!tasks/evidence/content-2026-12-03/
+tasks/evidence/content-2026-12-03/*
+!tasks/evidence/content-2026-12-03/report.md
+!tasks/evidence/content-2026-12-03/live-proof.json
+!tasks/evidence/content-2026-12-03/live-proof-before-final-review.json

@@ -17,6 +17,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool, PoolClosed, PoolTimeout
 from pydantic import ValidationError
 
+from apps.workbench.content.content_models import ContentScope, PreparedContent, ResolvedEvidence
 from apps.workbench.embedding.embedding import EmbeddingProfile
 from apps.workbench.observability.tracing import trace_stage
 from apps.workbench.persistence.models import (
@@ -580,12 +581,20 @@ class PostgresPersistence(PostgresEmbeddingMixin):
             raise InvalidEmbedding("Embedding is incompatible with the registered profile.")
 
     async def publish_source(
-        self, context: WorkspaceContext, *, source: Source, version: SourceVersion, chunks: list[Chunk]
+        self,
+        context: WorkspaceContext,
+        *,
+        source: Source,
+        version: SourceVersion,
+        chunks: list[Chunk],
+        content: PreparedContent | None = None,
     ) -> None:
         """Insert all replacement chunks and atomically switch the active version."""
         async with self._transaction(context, operation="publish_source") as connection:
             await self._require_workspace(connection, context)
-            await self._publish(connection, context=context, source=source, version=version, chunks=chunks)
+            await self._publish(
+                connection, context=context, source=source, version=version, chunks=chunks, content=content
+            )
 
     async def _publish(
         self,
@@ -595,6 +604,7 @@ class PostgresPersistence(PostgresEmbeddingMixin):
         source: Source,
         version: SourceVersion,
         chunks: list[Chunk],
+        content: PreparedContent | None = None,
     ) -> None:
         await connection.execute(
             "SELECT workspace_id FROM workbench.workspaces WHERE workspace_id=%s FOR UPDATE", (context.workspace_id,)
@@ -659,6 +669,10 @@ class PostgresPersistence(PostgresEmbeddingMixin):
                     chunk.dimensions,
                 ),
             )
+        if content is not None:
+            from apps.workbench.postgres.postgres_content import publish_content
+
+            await publish_content(connection, context, version=version, chunks=chunks, content=content)
         await connection.execute(
             "UPDATE workbench.source_versions SET status='superseded',updated_at=now() "
             "WHERE workspace_id=%s AND source_id=%s AND status='active'",
@@ -673,6 +687,34 @@ class PostgresPersistence(PostgresEmbeddingMixin):
             from apps.workbench.postgres.postgres_indexes import commit_source_generation
 
             await commit_source_generation(connection, context, source_id=source.source_id)
+
+    async def content_ready(self, context: WorkspaceContext) -> bool:
+        """Qualify metadata isolation and immutability independently from blob availability."""
+        from apps.workbench.postgres.postgres_content import content_ready
+
+        return await content_ready(self, context)
+
+    async def get_evidence(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str, evidence_id: str
+    ) -> ResolvedEvidence:
+        """Resolve exact version-bound metadata without redirecting old evidence."""
+        from apps.workbench.postgres.postgres_content import get_evidence
+
+        return await get_evidence(self, context, source_id=source_id, version_id=version_id, evidence_id=evidence_id)
+
+    async def list_chunk_evidence(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str, chunk_id: str
+    ) -> list[ResolvedEvidence]:
+        """Read only links belonging to the requested source, version and chunk."""
+        from apps.workbench.postgres.postgres_content import list_chunk_evidence
+
+        return await list_chunk_evidence(self, context, source_id=source_id, version_id=version_id, chunk_id=chunk_id)
+
+    async def asset_referenced(self, context: WorkspaceContext, *, scope: ContentScope, storage_ref: str) -> bool:
+        """Check the immutable journal before any operator-authorized orphan cleanup."""
+        from apps.workbench.postgres.postgres_content import asset_referenced
+
+        return await asset_referenced(self, context, scope=scope, storage_ref=storage_ref)
 
     async def ingestion_ready(self, context: WorkspaceContext) -> bool:
         """Qualify additive ingestion independently from the compatible lexical-only schema."""
@@ -734,6 +776,7 @@ class PostgresPersistence(PostgresEmbeddingMixin):
         version: SourceVersion,
         chunks: list[Chunk],
         stages: list[IngestionTiming],
+        content: PreparedContent | None = None,
     ) -> IngestionJob:
         """Publish a guarded version and COMPLETE atomically, preserving unchanged active content."""
         from apps.workbench.postgres.postgres_ingestion import complete_ingestion_with_publication
@@ -747,6 +790,7 @@ class PostgresPersistence(PostgresEmbeddingMixin):
             version=version,
             chunks=chunks,
             stages=stages,
+            content=content,
         )
 
     async def fail_ingestion(
