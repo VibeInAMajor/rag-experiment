@@ -1,0 +1,38 @@
+{
+  "contract": "delta-runtime-proof-v1",
+  "recorded_at": "2026-12-03T20:58:09.609223+00:00",
+  "status": "OFFLINE_FIXTURE_SHAPE",
+  "mode": "fixtures",
+  "poll_interval_seconds": 0.2,
+  "answer_generation": "NOT_TESTED",
+  "kernel_gpu_time_avoided": "NOT_MEASURED",
+  "schema_revision": "0006",
+  "recipient_code_sha256": {
+    "scripts/workbench_delta_probe.py": "8b5d54c1a452a21fad46d47603a9743f01e63d8d486779e8f45d5e4fdc8507e9",
+    "apps/workbench/ingestion/delta_indexing.py": "0bf3fed406aea476ffa0b35e65ffa14f1b15a787f36d7c7b838926d8d67ddda8",
+    "apps/workbench/embedding/embedding_ingestion.py": "e3821ed464486b29e279891227d98ddeae262f7e5c3f7c1b21537b9502c34bd6",
+    "apps/workbench/embedding/embedding_jobs.py": "bf0fc0706df606f9c390507f1c84ea41913eb10f209db38f21c9c6074f2defcf",
+    "apps/workbench/postgres/postgres_embeddings.py": "00f406b687cbc4057ce6ea0ad2ac326889c9e4238b1f48b2968150d278764623",
+    "apps/workbench/embedding/embedding_capacity.py": "136d4755bf4dc44ce81e97a916f5b3b5a2808bcaeb567faa565869d308929ac2",
+    "apps/workbench/embedding/embedding_adapters.py": "77b5019931e64229297094b015b4aef11ef91259c885a14354e05f0db02bdb14"
+  },
+  "fixtures": {
+    "markdown": {
+      "baseline_chunks": 100,
+      "edited_chunks": 100,
+      "unchanged_content_occurrences": 99
+    },
+    "python": {
+      "baseline_chunks": 100,
+      "edited_chunks": 100,
+      "unchanged_content_occurrences": 99
+    },
+    "pdf_dto": {
+      "baseline_chunks": 100,
+      "edited_chunks": 100,
+      "unchanged_content_occurrences": 99,
+      "producer": "explicit_fake_approved_DTO_not_PDF_parser_execution"
+    }
+  },
+  "provider_calls": 0
+}

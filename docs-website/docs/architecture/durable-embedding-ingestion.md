@@ -13,6 +13,8 @@ Implementation and live acceptance are tracked in completed [EMBED-002](../../..
 
 ## Storage, source identity and recovery
 
+For source/version-scoped execution, explicit delta plans, physical cache validation and cache-read rollback, see [incremental embedding reuse](incremental-embedding-reuse.md).
+
 Additive migration `0005` introduces immutable model-profile definitions, embedding jobs, tenant-local vector cache, chunk mappings and complete semantic generations. Migrations `0001`–`0004` remain unchanged. Existing HTTP ingestion keeps its null-embedding publication guard: GPU inference is not inserted into a lexical source transaction.
 
 The job key binds workspace, source version and immutable model profile. Leases have an owner token, expiry, bounded attempts, a stable chunk cursor and a safe failure category. The worker reads a bounded page, releases the read transaction, prepares exact model inputs and performs provider work. A short write transaction then rechecks lease ownership, active source/version and chunk content before saving vectors and advancing the cursor. Lost ownership or superseded versions cannot attach paid late results to a new active generation.

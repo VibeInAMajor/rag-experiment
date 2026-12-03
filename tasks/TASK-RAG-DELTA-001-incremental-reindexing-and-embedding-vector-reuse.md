@@ -1,8 +1,8 @@
 # TASK-RAG-DELTA-001 — Version-aware chunk deltas and safe embedding reuse
 
 **Created:** 2026-11-23  
-**Updated:** 2026-11-26  
-**Status:** PROPOSED — implementation blueprint, no runtime claim  
+**Updated:** 2026-12-03\
+**Status:** COMPLETE — implementation and local delta publication qualified\
 **Priority:** P1  
 **Dependencies:** EMBED-002, INDEX-001, PROFILE-001; CONTENT-001 for evidence  
 **Source reviewed:** cb7fe844084133b7e09a623e0e39767af1e0d9f1  
@@ -19,9 +19,19 @@ The current publisher handles whole-source unchanged detection using source and 
 ## C. Current Repository State
 
 [parsing.py](../apps/workbench/parsing/parsing.py) and [parser_registry.py](../apps/workbench/parsing/parser_registry.py) own verified file classification; [chunking.py](../apps/workbench/chunking/chunking.py), [ingestion.py](../apps/workbench/ingestion/ingestion.py) and [postgres_ingestion.py](../apps/workbench/postgres/postgres_ingestion.py) implement bounded parsing, jobs and PostgreSQL publication. [models.py](../apps/workbench/persistence/models.py) and [postgres.py](../apps/workbench/postgres/postgres.py) own workspace-scoped source versions and lexical/vector storage. [application.py](../apps/workbench/api/application.py), [schemas.py](../apps/workbench/contracts/schemas.py) own API/capabilities. [pdf_worker.py](../apps/workbench/parsing/pdf/pdf_worker.py), [pdf_models.py](../apps/workbench/parsing/pdf/pdf_models.py), [pdf_chunking_adapter.py](../apps/workbench/chunking/pdf/pdf_chunking_adapter.py) already implement substantial offline Docling text/table processing; do not duplicate them.
-[postgres_ingestion.py](../apps/workbench/postgres/postgres_ingestion.py) returns unchanged on matching active content_hash and processing_profile_fingerprint. [chunking.py](../apps/workbench/chunking/chunking.py) prepares structured chunks; [ingestion.py](../apps/workbench/ingestion/ingestion.py) persists processing identity. No cross-version per-chunk model-input vector reuse registry exists.
+[postgres_ingestion.py](../apps/workbench/postgres/postgres_ingestion.py) returns unchanged on matching active content_hash and processing_profile_fingerprint. [chunking.py](../apps/workbench/chunking/chunking.py) prepares structured chunks; [ingestion.py](../apps/workbench/ingestion/ingestion.py) persists processing identity. Completed EMBED-002 supplies the durable exact-input vector cache; this task adds bounded structural diagnostics, scoped execution, physical validation and measured qualification over that owner.
 
-**Verification limit:** this is a source-backed task, not proof that the proposed feature exists. Re-inspect current code at implementation start.
+**Verification:** source audit and actual recipient PostgreSQL/TEI/HTTP/browser evidence are linked in [the completion report](evidence/delta-2026-12-03/report.md). Fixture, parser, model and public API boundaries are recorded separately.
+
+### Current reinspection and contract reconciliation — 2026-12-03
+
+Baseline `c7b96d3`, branch `ui`, was clean. The original statement that no cross-version reuse registry exists is resolved: completed EMBED-002 already supplies migration `0005`'s immutable workspace/profile/processing/input-key vector cache, physically backed occurrence mappings, leases and complete semantic-generation gates. CONTENT-001 and the version-history UI are implemented through migration `0006`. This task extends the existing owners with an explicit pure source/chunk delta plan, scoped execution, measurements and qualification; it does not add a second cache or source store. Applied migrations remain untouched.
+
+Publication wording is reconciled against the canonical EMBED-002/INDEX-001 contracts before implementation. Existing lexical publication activates the accepted source version immediately. A semantic generation qualifies only after complete current coverage; the previous immutable semantic generation and vectors remain retained, but cannot be served under the new active-version identity. Counterexample: serving a prior-version Dense result after lexical version B is accepted violates this task's zero-stale-active-version gate. Therefore "leave old active on failure" means preserve the previous valid semantic data and fail the new semantic readiness closed, not silently serve old citations or roll back an already accepted lexical upload. Model failure retains lexical availability with explicit Dense NOT_READY. No additional publication manifest, migration or authority boundary is introduced.
+
+The donor commit and its source/license were read locally at the pinned revision. Its multiset occurrence matching, explicit physical-existence requirement and current-provenance rule are mapped to the existing PostgreSQL vector rows and new occurrence mappings. Qdrant point identities and donor source/test implementations are not copied. Independently authored recipient tests exercise the corresponding scenarios. Heading invalidation tests explicitly enable heading context; when heading context is disabled, unchanged exact model inputs may safely reuse vectors.
+
+Source-event qualification respects the existing authority boundary: NEW/UNCHANGED/CHANGED/DELETED/RENAME/METADATA_ACL/PROFILE_CHANGE are explicit observations in the pure planner. This task adds no delete or ACL-write API. Active-retrieval cleanup is exercised through real superseding source publication and stale-job/result fences, while immutable source, original and vector history remains retained. An authorized absence classification is tested independently; it never grants destructive cleanup permission.
 
 ## D. Goal
 
@@ -37,7 +47,7 @@ No global cross-workspace cache by default, no semantic VLM guess that texts are
 
 ## G. Architecture / Boundaries
 
-Versioned source/chunks -> DeltaPlanner -> compare compatible (workspace+input_hash+model/profile) -> vector reuse or EmbeddingPort miss -> new generation activation through existing Postgres writer and index revision. Same original EvidenceReference remains linked by version, not by text alone.
+Versioned source/chunks -> existing paged embedding worker -> tenant/profile/exact-input physical cache lookup -> vector reuse or EmbeddingPort miss -> complete semantic generation through the existing PostgreSQL writer and index revision. An optional bounded DeltaPlanner and direct observed-predecessor reader classify structural changes for diagnostics and qualification alongside that execution path. The worker does not reconstruct/tokenize a whole old source merely to authorize an already exact cache key. This preserves EMBED-002's bounded pages and cold fallback when historical affixes are unavailable. Original EvidenceReference remains linked by version, not by text alone.
 
 ## H. Contracts / Interfaces / Data Model
 
@@ -128,29 +138,29 @@ Run the existing Hatch app-specific check/test/types scripts on disposable test 
 
 ### L.1. Reuse-specific test migration and verification
 
-- [ ] 100-chunk one edit: >=95 compatible unchanged vectors reused; code AST method insertion, duplicate passage add/remove, changed heading/prefix, model digest change (0 incompatible reuse), source ACL change, tenant B identical source (no reuse).
-- [ ] Source update interrupted before version activation and after vector batch, late result, restart with partial embedding cache, unknown physical availability, deleted source cleanup and read during reindex.
-- [ ] Golden source/chunk version and provider invocation counter proof; compare inherited/rebuilt output to full reindex and check RLS and exact citations.
+- [x] 100-chunk one edit: >=95 compatible unchanged vectors reused; code AST method insertion, duplicate passage add/remove, changed heading/prefix, model digest change (0 incompatible reuse), source ACL change, tenant B identical source (no reuse).
+- [x] Source update interrupted before version activation and after vector batch, late result, restart with partial embedding cache, unknown physical availability, deleted source cleanup and read during reindex.
+- [x] Golden source/chunk version and provider invocation counter proof; compare inherited/rebuilt output to full reindex and check RLS and exact citations.
 
 **Proof requirements:** record donor behavior source commit, recipient code and exact executed test commands. Donor unit tests **do not** demonstrate recipient functionality; recipient CI evidence must exercise the actual PostgreSQL/TEI/client paths. Capture a fixture-vs-runtime result matrix, error correlation and no-secrets logs.
 
 ## M. Acceptance Criteria
 
-- [ ] Only exact compatible model input fingerprints allow reuse
-- [ ] One small edit reuses >=95 unchanged vectors under stable structure
-- [ ] Any model/tokenizer/instruction change invalidates affected vectors
-- [ ] Duplicate source occurrences retain independent citations
-- [ ] No foreign tenant vector reuse
-- [ ] New index generation publishes only after full required vector coverage
-- [ ] Actual saved tokens/inference time measured
-- [ ] All source/SQL/embedding regression tests pass
+- [x] Only exact compatible model input fingerprints allow reuse
+- [x] One small edit reuses >=95 unchanged vectors under stable structure
+- [x] Any model/tokenizer/instruction change invalidates affected vectors
+- [x] Duplicate source occurrences retain independent citations
+- [x] No foreign tenant vector reuse
+- [x] New index generation publishes only after full required vector coverage
+- [x] Actual saved tokens/inference time measured
+- [x] All source/SQL/embedding regression tests pass
 
-- [ ] Donor plan_chunk_delta duplicate-occurrence and physical-existence semantics explicitly mapped to PostgreSQL, not copied Qdrant APIs
-- [ ] Donor test_chunk_level_repository_delta and test_rag_chunk_delta_runtime scenarios reproduced independently in recipient tests
-- [ ] Reused vectors cannot inherit stale source/page/ACL/tenant metadata; new occurrence citations remain correct
-- [ ] A missing/invalid vector or incompatible model/processing profile always requires new inference rather than optimistic reuse
+- [x] Donor plan_chunk_delta duplicate-occurrence and physical-existence semantics explicitly mapped to PostgreSQL, not copied Qdrant APIs
+- [x] Donor test_chunk_level_repository_delta and test_rag_chunk_delta_runtime scenarios reproduced independently in recipient tests
+- [x] Reused vectors cannot inherit stale source/page/ACL/tenant metadata; new occurrence citations remain correct
+- [x] A missing/invalid vector or incompatible model/processing profile always requires new inference rather than optimistic reuse
 
-- [ ] Version replay reports drift controls, actual correction windows and stale counts, zero stale active-version results after publication, with no fake answer/SLA claim.
+- [x] Version replay reports drift controls, actual correction windows and stale counts, zero stale active-version results after publication, with no fake answer/SLA claim.
 
 ## N. Documentation / Migration / Compatibility / Rollback
 
@@ -158,15 +168,36 @@ Delta reuse is a gated optimization. Disable it to perform full versioned reembe
 
 ## O. Mandatory Completion Checklist
 
-- [ ] Recheck source/architecture ownership before coding.
-- [ ] Reuse existing parser/chunker/source publisher and provider-neutral ports.
-- [ ] Contracts, auth, bounds, versions and failure states tested.
-- [ ] Measured evaluation/gold data and negative cases recorded.
-- [ ] No silent fallback, wrong score or partial ready claim.
-- [ ] Retry, rollback, source/asset preservation tested.
-- [ ] Hatch/SQL/browser regression suites executed and outputs linked.
-- [ ] Operator documentation and capability gates updated truthfully.
-- [ ] Modified file paths, resulting commit and safe evidence linked.
-- [ ] Task remains PROPOSED until all acceptance gates pass.
+- [x] Recheck source/architecture ownership before coding.
+- [x] Reuse existing parser/chunker/source publisher and provider-neutral ports.
+- [x] Contracts, auth, bounds, versions and failure states tested.
+- [x] Measured evaluation/gold data and negative cases recorded.
+- [x] No silent fallback, wrong score or partial ready claim.
+- [x] Retry, rollback, source/asset preservation tested.
+- [x] Hatch/SQL/browser regression suites executed and outputs linked.
+- [x] Operator documentation and capability gates updated truthfully.
+- [x] Modified file paths, resulting commit and safe evidence linked.
+- [x] Task stayed PROPOSED until the final qualification and live document checks passed.
 
 **A–O scope change rule:** if a new migration, provider or authorization boundary is needed, revise the task before implementing.
+
+## P. Completion and measured acceptance — 2026-12-03
+
+The [runtime report](evidence/delta-2026-12-03/report.md) and [recipient code-hash manifest](evidence/delta-2026-12-03/isolated-runtime.json) qualify the completed implementation on branch `ui` from baseline `c7b96d3`. The delivery message records the resulting Git commit; the code manifest avoids a self-referential commit hash inside this artifact.
+
+| Gate | Actual recipient evidence |
+| --- | --- |
+| Exact compatibility, duplicates, bounded source observations and AST method insertion/line shifts | [23 planner tests](../apps/workbench/ingestion/tests/test_delta_indexing.py); [SQL/worker regression summary](evidence/delta-2026-12-03/backend-summary.json) |
+| One edit among 100 chunks | Real Markdown and Python parsers; PDF/table DTO with explicit fake producer: each **99 reused / 1 generated input**, actual SQL and TEI |
+| Duplicate addition/removal | **101 reused / zero generated**, then **100 reused / zero generated**, independent IDs/spans |
+| Profile/tokenizer/instruction/prefix and tenant isolation | Actual scoped SQL negative controls; tenant B generates all 100 edited-version inputs; no requests dispatched under a falsely attested model identity |
+| Full reindex comparison | All 100 edited-version formatted inputs paired with a cold independent tenant run; 5520 actual provider tokens / 13 requests versus delta 56 tokens / one request; worker wall 8.047 s versus 2.015 s |
+| Partial work, restart, missing/invalid physical values and late results | Real owned PostgreSQL restart **308/400 NOT_READY → 400/400 READY**; actual SQL failure/race/repair tests; immutable previous generations and originals retained |
+| Drift and correction windows | Frozen factual-edit Recall@5 **1.0 → 1.0**; first correct 2.484 s, sustained 2.937 s, zero stale results; paraphrase control **2/3**, explicitly retained as a quality limitation |
+| Existing local document | ENGINEERING comment update: **14 reused / 1 generated**, 83 actual indexing tokens, 3028 avoided native-token workload; **generation 127 → 128, 710/710 READY**; all 48 other source versions unchanged |
+| New index and original evidence available | Actual lexical HTTP and internal exact-vector diagnostic return new version at rank 1; [browser downloads](evidence/delta-2026-12-03/browser.json) match both original hashes, differ by only the inserted comment and show current/previous versions at 1440/390 px |
+| Regression and quality checks | Full backend **1845 passed / 4 explicit skips** before final SQL optimization; final affected SQL/Dense suite **49 passed**, planner **23 passed**, harness/stage **15 passed**; Ruff/mypy pass, including all 215 app files |
+
+The changed document is still parsed/chunked as a complete source version; only embedding misses incur inference. The ordinary API remains lexical, while the complete internal semantic generation is independently qualified. Dense HTTP activation, GPU kernel-time savings, PDF extraction/VLM qualification and a universal paraphrase quality guarantee are not claimed. Pure deletion/ACL observations and retained history follow the authority reconciliation above. No migration or new authorization boundary was introduced.
+
+Operator recovery, source-scoped commands and `--no-vector-reuse` are documented in [incremental embedding reuse](../docs-website/docs/architecture/incremental-embedding-reuse.md). Final browser proof and safe measurements are committed with the task; original source bytes, vectors, credentials and raw run logs are excluded.

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+  "new_source_version": "902c4317a5d343d7b0b7a8a56be6ff47",
+  "previous_source_version": "851d20670141408991ff2a0a2a04670e",
+  "downloads": [
+    {
+      "version_id": "902c4317a5d343d7b0b7a8a56be6ff47",
+      "current": true,
+      "sha256": "d6e790c9a6a281d7264345adc20260f145abf5141e0b3cb6ba77965fa7b7e718",
+      "download_filename": "ENGINEERING.md",
+      "hash_verified": true
+    },
+    {
+      "version_id": "851d20670141408991ff2a0a2a04670e",
+      "current": false,
+      "sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+      "download_filename": "ENGINEERING.md",
+      "hash_verified": true
+    }
+  ],
+  "only_one_comment_diff": true,
+  "indexed_comment_visible": true,
+  "current_previous_badges_verified": true,
+  "legacy_original_unavailable": true,
+  "registry_unchanged": true,
+  "mutation_requests": 0,
+  "viewports": [
+    1440,
+    390
+  ],
+  "horizontal_overflow": false,
+  "page_errors": [],
+  "reused_smoke": "apps/workbench/web/scripts/document-versions-smoke.js",
+  "command": "npx --yes --package @playwright/cli playwright-cli -s=document-versions run-code --filename=output/playwright/delta-document-smoke.js"
+}

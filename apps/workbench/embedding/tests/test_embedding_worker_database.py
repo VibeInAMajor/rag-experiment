@@ -42,6 +42,14 @@ async def test_actual_worker_commits_coverage_and_reuses_only_compatible_changed
     assert final.ready and final.index_generation != first.index_generation
     assert worker.statistics()["generated_inputs"] == 3
     assert worker.statistics()["reused_chunks"] == 1
+    statistics = worker.statistics()
+    assert (
+        statistics["provider_invocations"] == statistics["validated_provider_requests"] == len(provider.requests) == 2
+    )
+    assert statistics["requested_input_tokens"] == statistics["generated_input_tokens"] == 9
+    assert statistics["baseline_input_tokens"] == 12
+    assert statistics["reused_input_tokens"] == statistics["avoided_input_tokens"] == 3
+    assert statistics["duplicate_input_chunks"] == statistics["failed_provider_requests"] == 0
     hits = await repository.exact_embedding_search(_CONTEXT, profile, (1.0,) + (0.0,) * 31)
     assert len(hits) == 2 and {hit.version_id for hit in hits} == {"next-version"}
 

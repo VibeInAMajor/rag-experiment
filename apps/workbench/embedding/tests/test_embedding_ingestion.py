@@ -24,6 +24,7 @@ from apps.workbench.embedding.embedding_jobs import (
     EmbeddingJob,
     EmbeddingOwnershipLost,
     EmbeddingPersistencePort,
+    EmbeddingWorkStatistics,
 )
 from apps.workbench.observability.tracing import TraceRecorder, trace_scope
 from apps.workbench.persistence.models import WorkspaceContext
@@ -96,8 +97,8 @@ def _candidate(chunk_id: str, text: str = "same reusable text") -> EmbeddingCand
     )
 
 
-def _job() -> EmbeddingJob:
-    profile = _profile()
+def _job(profile: EmbeddingProfile | None = None) -> EmbeddingJob:
+    profile = _profile() if profile is None else profile
     return EmbeddingJob(
         workspace_id="development",
         job_id="job",
@@ -112,9 +113,9 @@ def _job() -> EmbeddingJob:
     )
 
 
-def _store() -> Any:
+def _store(profile: EmbeddingProfile | None = None) -> Any:
     store = create_autospec(EmbeddingPersistencePort, instance=True)
-    store.lease_embedding_job.return_value = _job()
+    store.lease_embedding_job.return_value = _job(profile)
     store.lookup_embedding_cache.return_value = {}
 
     def commit(
@@ -230,7 +231,7 @@ async def test_compatible_cache_avoids_provider_dispatch() -> None:
 async def test_batch_token_bound_commits_only_a_contiguous_prefix() -> None:
     """A smaller profile batch cap must not skip unprocessed chunk IDs in the durable cursor."""
     profile = _profile(max_tokens=4, max_batch_tokens=4)
-    store, provider = _store(), _Provider(profile)
+    store, provider = _store(profile), _Provider(profile)
     store.embedding_job_chunks.return_value = (_candidate("a", "first text"), _candidate("b", "second text"))
     assert await _worker(store, provider).process_one(WorkspaceContext(workspace_id="development"))
     fields = store.commit_embedding_batch.call_args.kwargs
@@ -343,3 +344,177 @@ async def test_job_trace_survives_worker_restart_without_grouping_unrelated_jobs
         assert "private-job" not in json.dumps([event.to_dict() for event in events])
     finally:
         recorder.close()
+
+
+@pytest.mark.asyncio
+async def test_reuse_metrics_separate_cached_occurrences_from_within_batch_duplicates() -> None:
+    """An exact-token counterfactual never reports duplicate deduplication as a durable cache hit."""
+    store, provider = _store(), _Provider(_profile())
+    cached = _candidate("cached")
+    text, processing_digest = embedding_candidate_input(cached, provider.profile)
+    store.lookup_embedding_cache.return_value = {
+        (processing_digest, hashlib.sha256(text.encode()).hexdigest()): (1.0,) + (0.0,) * 31
+    }
+    store.embedding_job_chunks.return_value = (
+        cached,
+        _candidate("cached-duplicate"),
+        _candidate("new", "new changed input"),
+        _candidate("new-duplicate", "new changed input"),
+    )
+    worker = _worker(store, provider)
+    await worker.process_one(WorkspaceContext(workspace_id="development"))
+    stats = EmbeddingWorkStatistics.model_validate(worker.statistics())
+    assert stats.processed_chunks == 4
+    assert stats.reused_chunks == 2 and stats.duplicate_input_chunks == 1
+    assert stats.baseline_input_tokens == 16
+    assert stats.reused_input_tokens == 8 and stats.duplicate_input_tokens == 4
+    assert stats.avoided_input_tokens == 12
+    assert stats.provider_invocations == stats.validated_provider_requests == stats.generated_inputs == 1
+    assert stats.generated_input_tokens == stats.requested_input_tokens == stats.provider_reported_tokens == 4
+    assert stats.tokenizer_counted_proxy_tokens == stats.unknown_usage_requests == 0
+    assert stats.provider_duration_ms == 1.0
+
+
+@pytest.mark.asyncio
+async def test_cache_only_page_has_saved_tokens_and_zero_provider_inference_evidence() -> None:
+    """One cached vector avoids dispatch without inventing a duration or a provider usage receipt."""
+    store, provider = _store(), _Provider(_profile())
+    candidate = _candidate("cached")
+    text, processing_digest = embedding_candidate_input(candidate, provider.profile)
+    store.lookup_embedding_cache.return_value = {
+        (processing_digest, hashlib.sha256(text.encode()).hexdigest()): (1.0,) + (0.0,) * 31
+    }
+    store.embedding_job_chunks.return_value = (candidate,)
+    worker = _worker(store, provider)
+    await worker.process_one(WorkspaceContext(workspace_id="development"))
+    stats = worker.statistics()
+    assert stats["baseline_input_tokens"] == stats["reused_input_tokens"] == stats["avoided_input_tokens"] == 4
+    assert stats["provider_invocations"] == stats["generated_input_tokens"] == stats["provider_reported_tokens"] == 0
+    assert stats["provider_duration_ms"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_failed_or_stale_work_does_not_claim_committed_reuse_savings() -> None:
+    """Provider work survives accounting even when its result cannot advance the fenced source cursor."""
+    for stale in (False, True):
+        store, provider = _store(), _Provider(_profile())
+        store.embedding_job_chunks.return_value = (_candidate("first"), _candidate("duplicate"))
+        if stale:
+            store.commit_embedding_batch.side_effect = EmbeddingOwnershipLost()
+        else:
+            provider.error = EmbeddingErrorCode.MODEL_UNAVAILABLE
+        worker = _worker(store, provider)
+        await worker.process_one(WorkspaceContext(workspace_id="development"))
+        stats = worker.statistics()
+        assert stats["provider_invocations"] == 1 and stats["requested_input_tokens"] == 4
+        assert stats["failed_provider_requests"] == (0 if stale else 1)
+        assert stats["unknown_usage_requests"] == (0 if stale else 1)
+        assert stats["generated_input_tokens"] == (4 if stale else 0)
+        assert stats["processed_chunks"] == stats["reused_chunks"] == stats["duplicate_input_chunks"] == 0
+        assert stats["baseline_input_tokens"] == stats["avoided_input_tokens"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("provenance", ["tokenizer_counted_proxy", "unknown"])
+async def test_usage_accounting_never_promotes_a_tokenizer_proxy_to_provider_reported(
+    provenance: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The worker preserves the producer's usage provenance instead of charging guessed provider tokens."""
+    store, provider = _store(), _Provider(_profile())
+    store.embedding_job_chunks.return_value = (_candidate("first"),)
+    embed = provider.embed
+
+    async def response(request: EmbeddingRequest) -> EmbeddingBatch:
+        output = await embed(request)
+        return output.model_copy(
+            update={
+                "usage_provenance": provenance,
+                "usage_tokens": 4 if provenance == "tokenizer_counted_proxy" else None,
+            }
+        )
+
+    monkeypatch.setattr(provider, "embed", response)
+    worker = _worker(store, provider)
+    await worker.process_one(WorkspaceContext(workspace_id="development"))
+    stats = worker.statistics()
+    assert stats["provider_reported_tokens"] == 0
+    assert stats["tokenizer_counted_proxy_tokens"] == (4 if provenance == "tokenizer_counted_proxy" else 0)
+    assert stats["unknown_usage_requests"] == (1 if provenance == "unknown" else 0)
+
+
+@pytest.mark.asyncio
+async def test_source_scoped_worker_claims_only_the_requested_version() -> None:
+    """A bounded operator run cannot silently drain unrelated pending corpus work."""
+    store, provider = _store(), _Provider(_profile())
+    store.embedding_job_chunks.return_value = (_candidate("first"),)
+    worker = _worker(store, provider)
+    await worker.process_one(WorkspaceContext(workspace_id="development"), source_id="source", version_id="version")
+    assert store.lease_embedding_job.call_args.kwargs == {
+        "lease_seconds": 120,
+        "source_id": "source",
+        "version_id": "version",
+    }
+    with pytest.raises(EmbeddingError, match=EmbeddingErrorCode.IDENTITY_MISMATCH):
+        await worker.process_one(WorkspaceContext(workspace_id="development"), source_id="other", version_id="version")
+    assert len(provider.requests) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source_id,version_id", [("source", None), (None, "version"), ("../source", "version")])
+async def test_source_scope_is_complete_and_validated_before_leasing(
+    source_id: str | None, version_id: str | None
+) -> None:
+    """Invalid partial scopes cannot become an unfiltered corpus job claim."""
+    store, provider = _store(), _Provider(_profile())
+    with pytest.raises(ValueError):
+        await _worker(store, provider).process_one(
+            WorkspaceContext(workspace_id="development"), source_id=source_id, version_id=version_id
+        )
+    store.lease_embedding_job.assert_not_called()
+    assert not provider.requests
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("field,value", [("workspace_id", "foreign"), ("profile_fingerprint", "0" * 64)])
+async def test_foreign_or_incompatible_lease_is_refused_before_provider_dispatch(field: str, value: str) -> None:
+    """A misbehaving persistence producer cannot spend inference under a different scope or model."""
+    store, provider = _store(), _Provider(_profile())
+    store.lease_embedding_job.return_value = _job().model_copy(update={field: value})
+    with pytest.raises(EmbeddingError, match=EmbeddingErrorCode.IDENTITY_MISMATCH):
+        await _worker(store, provider).process_one(WorkspaceContext(workspace_id="development"))
+    store.embedding_job_chunks.assert_not_called()
+    assert not provider.requests
+
+
+@pytest.mark.asyncio
+async def test_mismatched_source_occurrence_is_refused_before_provider_dispatch() -> None:
+    """New source mappings cannot be populated using an unrelated version's returned candidate."""
+    store, provider = _store(), _Provider(_profile())
+    store.embedding_job_chunks.return_value = (_candidate("wrong").model_copy(update={"version_id": "other"}),)
+    with pytest.raises(EmbeddingError, match=EmbeddingErrorCode.IDENTITY_MISMATCH):
+        await _worker(store, provider).process_one(WorkspaceContext(workspace_id="development"))
+    store.commit_embedding_batch.assert_not_called()
+    assert not provider.requests
+
+
+@pytest.mark.asyncio
+async def test_disabled_reuse_recomputes_cached_inputs_without_reading_or_deleting_history() -> None:
+    """Operator rollback skips physical-cache reads while keeping bounded batch deduplication and publication."""
+    store, provider = _store(), _Provider(_profile())
+    candidate = _candidate("first")
+    text, processing_digest = embedding_candidate_input(candidate, provider.profile)
+    store.lookup_embedding_cache.return_value = {
+        (processing_digest, hashlib.sha256(text.encode()).hexdigest()): (1.0,) + (0.0,) * 31
+    }
+    store.embedding_job_chunks.return_value = (candidate, _candidate("duplicate"))
+    worker = EmbeddingIngestionService(
+        store, provider, profile=provider.profile, counter=_Counter(), reuse_cached_vectors=False
+    )
+    await worker.process_one(WorkspaceContext(workspace_id="development"))
+    store.lookup_embedding_cache.assert_not_called()
+    assert len(provider.requests) == len(provider.requests[0].items) == 1
+    assert len(store.commit_embedding_batch.call_args.kwargs["records"]) == 2
+    stats = worker.statistics()
+    assert stats["reused_chunks"] == stats["reused_input_tokens"] == 0
+    assert stats["duplicate_input_chunks"] == stats["generated_inputs"] == 1
+    assert stats["requested_input_tokens"] == stats["generated_input_tokens"] == 4

@@ -1,0 +1,505 @@
+{
+  "contract": "delta-runtime-proof-v1",
+  "recorded_at": "2026-12-03T21:05:54.314625+00:00",
+  "status": "PASS",
+  "mode": "main-update",
+  "poll_interval_seconds": 0.2,
+  "answer_generation": "NOT_TESTED",
+  "kernel_gpu_time_avoided": "NOT_MEASURED",
+  "schema_revision": "0006",
+  "recipient_code_sha256": {
+    "scripts/workbench_delta_probe.py": "8b5d54c1a452a21fad46d47603a9743f01e63d8d486779e8f45d5e4fdc8507e9",
+    "apps/workbench/ingestion/delta_indexing.py": "0bf3fed406aea476ffa0b35e65ffa14f1b15a787f36d7c7b838926d8d67ddda8",
+    "apps/workbench/embedding/embedding_ingestion.py": "e3821ed464486b29e279891227d98ddeae262f7e5c3f7c1b21537b9502c34bd6",
+    "apps/workbench/embedding/embedding_jobs.py": "bf0fc0706df606f9c390507f1c84ea41913eb10f209db38f21c9c6074f2defcf",
+    "apps/workbench/postgres/postgres_embeddings.py": "00f406b687cbc4057ce6ea0ad2ac326889c9e4238b1f48b2968150d278764623",
+    "apps/workbench/embedding/embedding_capacity.py": "136d4755bf4dc44ce81e97a916f5b3b5a2808bcaeb567faa565869d308929ac2",
+    "apps/workbench/embedding/embedding_adapters.py": "77b5019931e64229297094b015b4aef11ef91259c885a14354e05f0db02bdb14"
+  },
+  "isolated_qualification": {
+    "sha256": "fce3c3a5ad97545e73c28899d6cdf9229f461b4c84fc834961e2c3e25feef77b",
+    "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+    "markdown_reused": 99,
+    "python_reused": 99,
+    "pdf_dto_reused": 99
+  },
+  "provider_receipts": [
+    {
+      "task_kind": "query",
+      "workspace_id": "development",
+      "started_unix": 1796331965.8893838,
+      "requested_items": 1,
+      "requested_native_tokens": 29,
+      "input_hashes": [
+        "b24c86e85a67ea3780d450ebf39bd56ab11b8523deb256cd6b6b41bc52cc52ac"
+      ],
+      "item_ids": [
+        "query"
+      ],
+      "status": "VALIDATED",
+      "provider_duration_ms": 655.9999999990396,
+      "usage_tokens": 29,
+      "usage_provenance": "provider_reported",
+      "wall_duration_ms": 655.9999999990396,
+      "finished_unix": 1796331966.5411992
+    },
+    {
+      "task_kind": "document",
+      "workspace_id": "development",
+      "started_unix": 1796331967.895104,
+      "requested_items": 1,
+      "requested_native_tokens": 83,
+      "input_hashes": [
+        "3d2477080f7bd82ea58aba7714ed9ffb101d36701c540f73b2e262a1b9803ab0"
+      ],
+      "item_ids": [
+        "97c00720ac7bd7a9e2911d6041082a502d3c879a4924392568f600e0656dc68f"
+      ],
+      "status": "VALIDATED",
+      "provider_duration_ms": 453.0000000013388,
+      "usage_tokens": 83,
+      "usage_provenance": "provider_reported",
+      "wall_duration_ms": 453.0000000013388,
+      "finished_unix": 1796331968.350425
+    }
+  ],
+  "predeclared_delta_preflight": {
+    "unchanged": 14,
+    "modified": 1,
+    "added": 0,
+    "removed": 0,
+    "reused_vectors": 14,
+    "new_vectors": 1,
+    "old_chunk_count": 15,
+    "new_chunk_count": 15,
+    "old_source_sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+    "new_source_sha256": "d6e790c9a6a281d7264345adc20260f145abf5141e0b3cb6ba77965fa7b7e718",
+    "native_counter_revision": "qwen3-embedding-4b:5cf2132abc99cad020ac570b19d031efec650f2b:tokenizers-0.23.3:sha256:3d456a234fcae954923af3a43363d38828146971ce98cbd21fcbe5a97aa7cee7",
+    "provider_calls": 0,
+    "writes": 0,
+    "preparation_owner": "existing IngestionService._prepare / _prepare_publication",
+    "exact_formatted_input_keys_verified_before_upload": true
+  },
+  "baseline_coverage": {
+    "workspace_id": "development",
+    "profile_id": "qwen3-embedding-4b-local",
+    "profile_revision": "qwen3-4b-capacity-32k-r1",
+    "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+    "index_generation": 127,
+    "eligible_active_chunks": 710,
+    "ready_embeddings": 710,
+    "stale_embeddings": 0,
+    "coverage_fraction": 1.0,
+    "ready": true,
+    "checkpoint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354:127"
+  },
+  "original_sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+  "updated_sha256": "d6e790c9a6a281d7264345adc20260f145abf5141e0b3cb6ba77965fa7b7e718",
+  "edit": "one indexed code-comment line inserted inside an existing bash fence",
+  "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+  "old_source_version": "851d20670141408991ff2a0a2a04670e",
+  "new_source_version": "902c4317a5d343d7b0b7a8a56be6ff47",
+  "plan_before_inference": {
+    "unchanged": 14,
+    "modified": 1,
+    "added": 0,
+    "removed": 0,
+    "reused_vectors": 14,
+    "new_vectors": 1,
+    "old_source_version": "851d20670141408991ff2a0a2a04670e",
+    "new_source_version": "902c4317a5d343d7b0b7a8a56be6ff47",
+    "skipped_reason": null,
+    "verified_cache_key_count": 14
+  },
+  "upload": {
+    "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+    "source_version_id": "902c4317a5d343d7b0b7a8a56be6ff47",
+    "job_id": "f81791a9378d4860b50a7c160f8d009f",
+    "request_started_unix": 1796331966.5411992,
+    "upload_response_observed_unix": 1796331967.7154427,
+    "upload_wall_ms": 1172.0000000022992,
+    "server_job_clock": {
+      "created_at": "2026-12-03T21:06:06.576920Z",
+      "updated_at": "2026-12-03T21:06:07.706775Z",
+      "finished_at": "2026-12-03T21:06:07.706775Z",
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "parsing",
+          "duration_ms": 15.808200001629302
+        },
+        {
+          "stage": "chunking",
+          "duration_ms": 860.8582000015303
+        },
+        {
+          "stage": "publication",
+          "duration_ms": 203.00000000133878
+        }
+      ]
+    }
+  },
+  "embedding": {
+    "elapsed_ms": 733.9999999967404,
+    "statistics": {
+      "processed_chunks": 15,
+      "reused_chunks": 14,
+      "generated_inputs": 1,
+      "completed_jobs": 1,
+      "failed_jobs": 0,
+      "duplicate_input_chunks": 0,
+      "baseline_input_tokens": 3111,
+      "reused_input_tokens": 3028,
+      "duplicate_input_tokens": 0,
+      "avoided_input_tokens": 3028,
+      "provider_invocations": 1,
+      "validated_provider_requests": 1,
+      "failed_provider_requests": 0,
+      "cancelled_provider_requests": 0,
+      "requested_input_tokens": 83,
+      "generated_input_tokens": 83,
+      "provider_reported_tokens": 83,
+      "tokenizer_counted_proxy_tokens": 0,
+      "unknown_usage_requests": 0,
+      "provider_duration_ms": 453.0000000013388
+    },
+    "job": {
+      "job_id": "572fcdad-f3e8-4db9-9980-685f0e0032bd",
+      "status": "completed",
+      "cursor": "fdb3777de4e2589d71929414b8d53f8aac644f2789b4d77ff219cda26be104ff",
+      "error_code": null,
+      "attempts": 1
+    },
+    "coverage": {
+      "workspace_id": "development",
+      "profile_id": "qwen3-embedding-4b-local",
+      "profile_revision": "qwen3-4b-capacity-32k-r1",
+      "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+      "index_generation": 128,
+      "eligible_active_chunks": 710,
+      "ready_embeddings": 710,
+      "stale_embeddings": 15,
+      "coverage_fraction": 1.0,
+      "ready": true,
+      "checkpoint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354:128"
+    }
+  },
+  "correction_window": {
+    "clock_origin": "client observed completed synchronous upload response; server publication already finished",
+    "poll_interval_seconds": 0.2,
+    "required_sustained_polls": 3,
+    "relevance_gate": "rank diagnostic; current full-generation availability required",
+    "first_correct_seconds": 1.0629999999982829,
+    "sustained_correct_seconds": null,
+    "first_ready_seconds": 1.0629999999982829,
+    "sustained_ready_seconds": 1.5309999999990396,
+    "not_ready_polls": 4,
+    "query_timeout_polls": 0,
+    "unavailable_polls": 0,
+    "stale_results": 0,
+    "censored": false,
+    "polls": [
+      {
+        "since_acceptance_seconds": 0.14099999999962165,
+        "status": "NOT_READY",
+        "read_elapsed_ms": 32.00000000288128,
+        "actual_poll_gap_seconds": 0.10899999999674037,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": null,
+        "ranked_chunk_ids": []
+      },
+      {
+        "since_acceptance_seconds": 0.375,
+        "status": "NOT_READY",
+        "read_elapsed_ms": 16.00000000325963,
+        "actual_poll_gap_seconds": 0.25,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": null,
+        "ranked_chunk_ids": []
+      },
+      {
+        "since_acceptance_seconds": 0.6089999999967404,
+        "status": "NOT_READY",
+        "read_elapsed_ms": 14.999999999417923,
+        "actual_poll_gap_seconds": 0.23500000000058208,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": null,
+        "ranked_chunk_ids": []
+      },
+      {
+        "since_acceptance_seconds": 0.8129999999982829,
+        "status": "NOT_READY",
+        "read_elapsed_ms": 15.99999999962165,
+        "actual_poll_gap_seconds": 0.20300000000133878,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": null,
+        "ranked_chunk_ids": []
+      },
+      {
+        "since_acceptance_seconds": 1.0629999999982829,
+        "status": "CORRECT",
+        "read_elapsed_ms": 46.999999998661224,
+        "actual_poll_gap_seconds": 0.21900000000096043,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": 1,
+        "ranked_chunk_ids": [
+          "97c00720ac7bd7a9e2911d6041082a502d3c879a4924392568f600e0656dc68f",
+          "be752eb177bf0692af92c2775eca539f0495813035cdd61c34ad13e6b4b04256",
+          "demo-publication-chunk-1",
+          "758fc6e415efaf648905b3abd82b67211bfe3e0702d36f2b5055e96ce07ea698",
+          "c40589dc97fcc3a8c434326cf5a34d8c4170ae66c622315925a83365f5ff4fb8",
+          "c311300f7a59bc12a7826131bdd83f50eba94ea39dd30e2dbc3a52d17541b711",
+          "684265951e08c739200f612e47748ff628e4f1a49c49658a00d3b4e4b221054c",
+          "0cf738fcdf52010f9385e81dd54b9c5816e2adfbd6985a5ff6f8628a51332ae3",
+          "d2fb720747ad3f1639c6d2a226aad591c5addd7ec16f35368025d2dd17ee65ad",
+          "fb1f4351a93c1b83fd3a7be3c135d91913d2dfecc02acfc2b361e4ed74b88198"
+        ]
+      },
+      {
+        "since_acceptance_seconds": 1.2969999999986612,
+        "status": "CORRECT",
+        "read_elapsed_ms": 30.999999999039574,
+        "actual_poll_gap_seconds": 0.25,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": 1,
+        "ranked_chunk_ids": [
+          "97c00720ac7bd7a9e2911d6041082a502d3c879a4924392568f600e0656dc68f",
+          "be752eb177bf0692af92c2775eca539f0495813035cdd61c34ad13e6b4b04256",
+          "demo-publication-chunk-1",
+          "758fc6e415efaf648905b3abd82b67211bfe3e0702d36f2b5055e96ce07ea698",
+          "c40589dc97fcc3a8c434326cf5a34d8c4170ae66c622315925a83365f5ff4fb8",
+          "c311300f7a59bc12a7826131bdd83f50eba94ea39dd30e2dbc3a52d17541b711",
+          "684265951e08c739200f612e47748ff628e4f1a49c49658a00d3b4e4b221054c",
+          "0cf738fcdf52010f9385e81dd54b9c5816e2adfbd6985a5ff6f8628a51332ae3",
+          "d2fb720747ad3f1639c6d2a226aad591c5addd7ec16f35368025d2dd17ee65ad",
+          "fb1f4351a93c1b83fd3a7be3c135d91913d2dfecc02acfc2b361e4ed74b88198"
+        ]
+      },
+      {
+        "since_acceptance_seconds": 1.5309999999990396,
+        "status": "CORRECT",
+        "read_elapsed_ms": 30.999999999039574,
+        "actual_poll_gap_seconds": 0.23400000000037835,
+        "error_class": null,
+        "sqlstate": null,
+        "target_rank_within_10": 1,
+        "ranked_chunk_ids": [
+          "97c00720ac7bd7a9e2911d6041082a502d3c879a4924392568f600e0656dc68f",
+          "be752eb177bf0692af92c2775eca539f0495813035cdd61c34ad13e6b4b04256",
+          "demo-publication-chunk-1",
+          "758fc6e415efaf648905b3abd82b67211bfe3e0702d36f2b5055e96ce07ea698",
+          "c40589dc97fcc3a8c434326cf5a34d8c4170ae66c622315925a83365f5ff4fb8",
+          "c311300f7a59bc12a7826131bdd83f50eba94ea39dd30e2dbc3a52d17541b711",
+          "684265951e08c739200f612e47748ff628e4f1a49c49658a00d3b4e4b221054c",
+          "0cf738fcdf52010f9385e81dd54b9c5816e2adfbd6985a5ff6f8628a51332ae3",
+          "d2fb720747ad3f1639c6d2a226aad591c5addd7ec16f35368025d2dd17ee65ad",
+          "fb1f4351a93c1b83fd3a7be3c135d91913d2dfecc02acfc2b361e4ed74b88198"
+        ]
+      }
+    ],
+    "completed_embedding_work": {
+      "elapsed_ms": 733.9999999967404,
+      "statistics": {
+        "processed_chunks": 15,
+        "reused_chunks": 14,
+        "generated_inputs": 1,
+        "completed_jobs": 1,
+        "failed_jobs": 0,
+        "duplicate_input_chunks": 0,
+        "baseline_input_tokens": 3111,
+        "reused_input_tokens": 3028,
+        "duplicate_input_tokens": 0,
+        "avoided_input_tokens": 3028,
+        "provider_invocations": 1,
+        "validated_provider_requests": 1,
+        "failed_provider_requests": 0,
+        "cancelled_provider_requests": 0,
+        "requested_input_tokens": 83,
+        "generated_input_tokens": 83,
+        "provider_reported_tokens": 83,
+        "tokenizer_counted_proxy_tokens": 0,
+        "unknown_usage_requests": 0,
+        "provider_duration_ms": 453.0000000013388
+      },
+      "job": {
+        "job_id": "572fcdad-f3e8-4db9-9980-685f0e0032bd",
+        "status": "completed",
+        "cursor": "fdb3777de4e2589d71929414b8d53f8aac644f2789b4d77ff219cda26be104ff",
+        "error_code": null,
+        "attempts": 1
+      },
+      "coverage": {
+        "workspace_id": "development",
+        "profile_id": "qwen3-embedding-4b-local",
+        "profile_revision": "qwen3-4b-capacity-32k-r1",
+        "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+        "index_generation": 128,
+        "eligible_active_chunks": 710,
+        "ready_embeddings": 710,
+        "stale_embeddings": 15,
+        "coverage_fraction": 1.0,
+        "ready": true,
+        "checkpoint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354:128"
+      }
+    }
+  },
+  "final_coverage": {
+    "workspace_id": "development",
+    "profile_id": "qwen3-embedding-4b-local",
+    "profile_revision": "qwen3-4b-capacity-32k-r1",
+    "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+    "index_generation": 128,
+    "eligible_active_chunks": 710,
+    "ready_embeddings": 710,
+    "stale_embeddings": 15,
+    "coverage_fraction": 1.0,
+    "ready": true,
+    "checkpoint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354:128"
+  },
+  "admission": {
+    "mode": "measured_production",
+    "capacity_status": "MEASURED",
+    "sustainable_tpm": 622592,
+    "target_tpm": 572784.64,
+    "hard_token_budget": 591462,
+    "attempts_sent": 2,
+    "attempts_successful": 2,
+    "provider_reported_tokens": 112,
+    "tokenizer_counted_proxy_tokens": 0,
+    "unknown_usage_attempts": 0,
+    "rolling_admitted_tokens": 4306,
+    "queue_depth": 0,
+    "max_in_flight": 1,
+    "effective_ramp": 1.0,
+    "requires_recalibration": false,
+    "global_physical_gpu_capacity_claimed": false
+  },
+  "citations": {
+    "chunk_count": 15,
+    "distinct_chunk_ids": 15,
+    "distinct_source_spans": 15,
+    "version_id": "902c4317a5d343d7b0b7a8a56be6ff47",
+    "source_sha256": "d6e790c9a6a281d7264345adc20260f145abf5141e0b3cb6ba77965fa7b7e718",
+    "exact_source_projection_verified": true
+  },
+  "drift": {
+    "diagnostic_only": true,
+    "automatic_reindex_threshold": null,
+    "observations": [
+      {
+        "ordinal": 0,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 1,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 2,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 3,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 4,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 5,
+        "model_input_changed": false,
+        "one_minus_cosine": 2.220446049250313e-16
+      },
+      {
+        "ordinal": 6,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 7,
+        "model_input_changed": false,
+        "one_minus_cosine": 1.1102230246251565e-16
+      },
+      {
+        "ordinal": 8,
+        "model_input_changed": false,
+        "one_minus_cosine": 1.1102230246251565e-16
+      },
+      {
+        "ordinal": 9,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 10,
+        "model_input_changed": true,
+        "one_minus_cosine": 0.07815433017783624
+      },
+      {
+        "ordinal": 11,
+        "model_input_changed": false,
+        "one_minus_cosine": 1.1102230246251565e-16
+      },
+      {
+        "ordinal": 12,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 13,
+        "model_input_changed": false,
+        "one_minus_cosine": 0.0
+      },
+      {
+        "ordinal": 14,
+        "model_input_changed": false,
+        "one_minus_cosine": 1.1102230246251565e-16
+      }
+    ]
+  },
+  "lexical_http": {
+    "http_status": 200,
+    "profile_id": "postgres-fts-baseline",
+    "request_id": "d21674d6d1be48cc895917294968d5ec",
+    "corpus_revision": "corpus-8e613008c51ae209d3c8187f82553548da1797341eff1f331c9de7f3f2a1115a",
+    "query_sha256": "958065747c9660658a7065bee77378fb29589854d969de20fcf6e3d2164dd2b5",
+    "new_version_hits": [
+      {
+        "chunk_id": "97c00720ac7bd7a9e2911d6041082a502d3c879a4924392568f600e0656dc68f",
+        "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+        "source_version_id": "902c4317a5d343d7b0b7a8a56be6ff47",
+        "rank": 1
+      }
+    ]
+  },
+  "original_roundtrips": [
+    {
+      "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+      "version_id": "851d20670141408991ff2a0a2a04670e",
+      "sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+      "http_status": 200
+    },
+    {
+      "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+      "version_id": "902c4317a5d343d7b0b7a8a56be6ff47",
+      "sha256": "d6e790c9a6a281d7264345adc20260f145abf5141e0b3cb6ba77965fa7b7e718",
+      "http_status": 200
+    }
+  ],
+  "other_active_versions_unchanged": true,
+  "source_count": 49,
+  "ordinary_API_profile": "lexical",
+  "semantic_availability": "complete current internal exact-vector generation; not a Dense HTTP activation"
+}

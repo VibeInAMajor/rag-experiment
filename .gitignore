@@ -323,6 +323,7 @@ tasks/evidence/dense-2026-11-24/*
 tasks/quality/holdout/
 .local/workbench-agent-operations*/
 .local/workbench-observability.json
+.local/delta-regression-2026-12-03/
 !tasks/evidence/dataset-2026-11-24/
 tasks/evidence/dataset-2026-11-24/*
 !tasks/evidence/dataset-2026-11-24/report.md
@@ -436,3 +437,16 @@ tasks/evidence/content-2026-12-03/*
 !tasks/evidence/content-2026-12-03/version-ui.md
 !tasks/evidence/content-2026-12-03/version-ui-browser.json
 !tasks/evidence/content-2026-12-03/version-ui-panel.png
+!tasks/evidence/delta-2026-12-03/
+tasks/evidence/delta-2026-12-03/*
+!tasks/evidence/delta-2026-12-03/report.md
+!tasks/evidence/delta-2026-12-03/fixture-shape.json
+!tasks/evidence/delta-2026-12-03/isolated-runtime.json
+!tasks/evidence/delta-2026-12-03/main-baseline-backfill.json
+!tasks/evidence/delta-2026-12-03/main-readiness-before-any-write.json
+!tasks/evidence/delta-2026-12-03/main-live-proof.json
+!tasks/evidence/delta-2026-12-03/main-edit-preflight.json
+!tasks/evidence/delta-2026-12-03/query-performance.json
+!tasks/evidence/delta-2026-12-03/backend-summary.json
+!tasks/evidence/delta-2026-12-03/browser.json
+!tasks/evidence/delta-2026-12-03/document-versions.png

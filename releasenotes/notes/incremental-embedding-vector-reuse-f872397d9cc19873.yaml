@@ -1,0 +1,8 @@
+---
+enhancements:
+  - |
+    Workbench can restrict embedding backfill to an exact source version and
+    report vector reuse and saved input tokens after a document edit. Reused
+    vectors retain each version's own citations, and incomplete or invalid
+    vector coverage remains unavailable to semantic search. Operators can use
+    ``--no-vector-reuse`` to recompute queued inputs without deleting history.

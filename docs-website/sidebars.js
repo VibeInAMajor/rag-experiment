@@ -46,6 +46,11 @@ export default {
     },
     {
       type: 'doc',
+      id: 'architecture/incremental-embedding-reuse',
+      label: 'Incremental Embedding Reuse',
+    },
+    {
+      type: 'doc',
       id: 'architecture/live-dense-search',
       label: 'Live Exact Dense Search',
     },

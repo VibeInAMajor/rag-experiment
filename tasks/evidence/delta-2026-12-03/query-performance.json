@@ -1,0 +1,87 @@
+{
+  "task": "TASK-RAG-DELTA-001",
+  "date": "2026-12-03",
+  "scope": "Deterministic dense random normalized 2560-dimensional vectors in UUID fixture-owned PostgreSQL databases; zero model calls",
+  "actual_model_or_gpu_calls": 0,
+  "main_corpus_mutated": false,
+  "statement_timeout_ms": 3000,
+  "lock_timeout_ms": 3000,
+  "timeout_limits_increased": false,
+  "statistics_analyze_or_planner_guc_required": false,
+  "production_schema_or_permission_changes": false,
+  "root_cause": "Fresh RLS estimates flattened the correlated physical-vector eligibility join: 100 chunks x100 mapping rows caused 10000 physical scans and repeated dense norm evaluations",
+  "before": [
+    {
+      "stage": "baseline100",
+      "elapsed_ms": 2742.756700001337,
+      "execution_ms": 2735.729,
+      "error_type": null
+    },
+    {
+      "stage": "updated_zero_mapping",
+      "elapsed_ms": 3006.719700002577,
+      "execution_ms": null,
+      "error_type": "DatabaseUnavailable"
+    },
+    {
+      "stage": "updated_16_mapping",
+      "elapsed_ms": 3006.791300002078,
+      "execution_ms": null,
+      "error_type": "DatabaseUnavailable"
+    }
+  ],
+  "after": [
+    {
+      "stage": "baseline100",
+      "elapsed_ms": 9.289199999329867,
+      "execution_ms": 2.322,
+      "physical_scan_loops": 100,
+      "physical_rows_per_loop": 1
+    },
+    {
+      "stage": "updated_zero_mapping",
+      "elapsed_ms": 9.570099999109516,
+      "execution_ms": 1.755,
+      "physical_scan_loops": 0,
+      "physical_rows_per_loop": 0
+    },
+    {
+      "stage": "updated_16_mapping",
+      "elapsed_ms": 8.120200000121258,
+      "execution_ms": 1.837,
+      "physical_scan_loops": 16,
+      "physical_rows_per_loop": 1
+    }
+  ],
+  "change": "Two unique-key LATERAL LIMIT1 point lookups select the exact mapping and physical vector before checking dimensions and norm",
+  "shared_usages": [
+    "embedding_coverage",
+    "semantic_generation_publication",
+    "enqueue_missing_or_invalid_repair",
+    "embedding_job_completion"
+  ],
+  "retained_checks": [
+    "Server workspace scope and FORCE RLS",
+    "Exact profile/processing/input physical key and composite foreign keys",
+    "Exact expected current chunk content hash",
+    "Finite pgvector values and normalized dimensions/value checks",
+    "Current active source/lease and complete eligible coverage"
+  ],
+  "regression": {
+    "test": "test_fresh_dense_source_point_lookups_keep_all_coverage_gates_with_default_timeout",
+    "result": "PASS",
+    "default_statement_timeout_ms": 3000,
+    "measured_repository_call_ms": {
+      "baseline100": 17.11,
+      "missing_physical": 17.74,
+      "new_version_16_mapped": 14.726,
+      "new_version_complete": 17.521,
+      "new_version_zero_mapped": 14.951,
+      "repaired": 17.043
+    },
+    "post_fix_tests": 49,
+    "core_delta_embedding_db_tests": 24,
+    "failed": 0
+  },
+  "limitation": "Local synthetic SQL shape/physical-value proof; not a GPU throughput or production latency qualification"
+}

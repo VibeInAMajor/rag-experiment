@@ -1,0 +1,29 @@
+{
+  "contract": "delta-runtime-proof-v1",
+  "recorded_at": "2026-12-03T20:13:30.797025+00:00",
+  "status": "READ_ONLY_MAIN_INSPECTION",
+  "mode": "inspect-main",
+  "poll_interval_seconds": 0.2,
+  "answer_generation": "NOT_TESTED",
+  "kernel_gpu_time_avoided": "NOT_MEASURED",
+  "schema_revision": "0006",
+  "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+  "version_id": "851d20670141408991ff2a0a2a04670e",
+  "content_sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+  "chunk_count": 15,
+  "provider_calls": 0,
+  "writes": 0,
+  "coverage": {
+    "workspace_id": "development",
+    "profile_id": "qwen3-embedding-4b-local",
+    "profile_revision": "qwen3-4b-capacity-32k-r1",
+    "profile_fingerprint": "5e3513dc019d264f3009f81febe768b0121d65a3eb9c26c3d304bc7550318354",
+    "index_generation": 127,
+    "eligible_active_chunks": 710,
+    "ready_embeddings": 34,
+    "stale_embeddings": 0,
+    "coverage_fraction": 0.04788732394366197,
+    "ready": false,
+    "checkpoint": null
+  }
+}

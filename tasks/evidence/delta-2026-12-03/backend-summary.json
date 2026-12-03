@@ -1,0 +1,106 @@
+{
+  "task": "TASK-RAG-DELTA-001",
+  "date": "2026-12-03",
+  "base_revision": "c7b96d3c527e7d9c534acd32f488df24edc5f080",
+  "scope": "Workbench backend regression; fixture-owned disposable databases; no GPU or live embedding-provider inference",
+  "commands": [
+    "hatch run workbench-api:test --tb=short --junitxml=.local/delta-regression-2026-12-03/backend.xml",
+    "hatch run workbench-api:check",
+    "hatch run workbench-api:types",
+    "hatch run workbench-api:python -m pytest apps/workbench/ingestion/tests/test_delta_indexing.py -q"
+  ],
+  "environment": {
+    "configured_names": [
+      "WORKBENCH_TEST_ADMIN_DSN",
+      "WORKBENCH_TEST_APP_DSN",
+      "WORKBENCH_TEST_QWEN_TOKENIZER_DIR"
+    ],
+    "connection_values_recorded": false,
+    "native_tokenizer_assets_configured": true,
+    "gpu_opt_outs": {
+      "WORKBENCH_DENSE_LIVE_TEST": "0",
+      "WORKBENCH_TEST_EMBEDDING_LIVE": "0"
+    },
+    "real_pdf_device": "cpu"
+  },
+  "pytest": {
+    "tests": 1849,
+    "passed": 1845,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "duration_seconds": 359.658,
+    "skipped_cases": [
+      {
+        "class": "apps.workbench.api.tests.test_dense_model_smoke",
+        "test": "test_real_dense_http_matches_independent_sql_oracle",
+        "reason": "Set WORKBENCH_DENSE_LIVE_TEST=1 for explicit local GPU and disposable PostgreSQL evaluation"
+      },
+      {
+        "class": "apps.workbench.embedding.tests.test_embedding_model_smoke",
+        "test": "test_real_local_qwen_query_and_document_qualification",
+        "reason": "WORKBENCH_TEST_EMBEDDING_LIVE=1 explicitly enables bounded local GPU inference"
+      },
+      {
+        "class": "apps.workbench.embedding.tests.test_embedding_storage_benchmark",
+        "test": "test_large_disposable_storage_benchmark",
+        "reason": "Explicitly enable the large disposable storage benchmark"
+      },
+      {
+        "class": "apps.workbench.embedding.tests.test_embedding_storage_benchmark",
+        "test": "test_disposable_storage_survives_real_server_restart",
+        "reason": "An operator must coordinate the PostgreSQL restart"
+      }
+    ]
+  },
+  "final_planner_supplement": {
+    "reason": "Final planner revision changed after broad collection",
+    "tests": 23,
+    "passed": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ruff": {
+    "status": "PASS",
+    "formatted_files": 214
+  },
+  "mypy": {
+    "status": "PASS",
+    "checked_files": 214
+  },
+  "raw_logs_committed": false,
+  "post_sql_fix": {
+    "command": "hatch run workbench-api:python -m pytest apps/workbench/embedding/tests/test_delta_persistence.py apps/workbench/embedding/tests/test_embedding_persistence.py apps/workbench/embedding/tests/test_embedding_worker_database.py apps/workbench/postgres/tests/test_dense_persistence.py apps/workbench/api/tests/test_dense_routes.py -q",
+    "reason": "Final bounded physical-coverage lookup after fresh-RLS planner regression",
+    "tests": 49,
+    "passed": 49,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "core_embedding_delta_db_tests": 24,
+    "dense_sql_and_http_tests": 25,
+    "duration_seconds": 33.447,
+    "fresh_dense2560_coverage_elapsed_ms": {
+      "baseline100": 17.11,
+      "missing_physical": 17.74,
+      "new_version_16_mapped": 14.726,
+      "new_version_complete": 17.521,
+      "new_version_zero_mapped": 14.951,
+      "repaired": 17.043
+    },
+    "statement_timeout_ms": 3000,
+    "ruff": "PASS 214 files",
+    "mypy": "PASS 214 files"
+  },
+  "full_suite_before_final_sql_optimization": true,
+  "final_global_checks": {
+    "ruff": "PASS 215 files",
+    "mypy": "PASS 215 files",
+    "git_diff_check": "PASS",
+    "script_ruff_format_mypy": "PASS 3 files",
+    "offline_stage_oracles": "PASS 7 tests; no GPU or SQL; includes nonempty prefix/suffix/heading propagation and exact duplicate input/citation checks",
+    "frontend_checks": "Not repeated: no frontend source changes in DELTA-001; live browser verification recorded separately",
+    "docs_site_build": "Not run: docs-website dependencies are not installed; new page's five local links verified"
+  }
+}
