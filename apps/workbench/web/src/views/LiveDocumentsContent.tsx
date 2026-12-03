@@ -16,6 +16,7 @@ import {
   filterDocumentFolders,
 } from "../domain/documentFolders";
 import { DocumentFolderTable } from "./DocumentFolderTable";
+import { DocumentVersions } from "./DocumentVersions";
 
 export type LiveDocumentsProps = {
   controller: LiveDocumentsModel;
@@ -34,7 +35,9 @@ export function LiveDocumentsContent({
 }: LiveDocumentsProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
-  const [tab, setTab] = useState<"content" | "chunks" | "report">("content");
+  const [tab, setTab] = useState<"content" | "chunks" | "report" | "versions">(
+    "content",
+  );
   const [uploadOpen, setUploadOpen] = useState(false);
   const [replace, setReplace] = useState(false);
   const lastSelectedButton = useRef<HTMLButtonElement | null>(null);
@@ -269,7 +272,7 @@ export function LiveDocumentsContent({
                     </div>
                   </dl>
                   <p className="detail-caption">
-                    Original file bytes are unavailable through this API.
+                    Open Versions to download retained originals.
                   </p>
                   {detail.active_version_id && (
                     <div className="documents-local-source">
@@ -335,7 +338,7 @@ export function LiveDocumentsContent({
                   role="tablist"
                   aria-label="Document details"
                 >
-                  {(["content", "chunks", "report"] as const).map(
+                  {(["content", "chunks", "report", "versions"] as const).map(
                     (value, index, tabs) => (
                       <button
                         type="button"
@@ -370,7 +373,9 @@ export function LiveDocumentsContent({
                           ? "Indexed text"
                           : value === "chunks"
                             ? "Chunks"
-                            : "Parse report"}
+                            : value === "report"
+                              ? "Parse report"
+                              : "Versions"}
                       </button>
                     ),
                   )}
@@ -382,7 +387,13 @@ export function LiveDocumentsContent({
                   aria-labelledby={`live-document-tab-${tab}`}
                   tabIndex={0}
                 >
-                  {tab === "report" ? (
+                  {tab === "versions" ? (
+                    <DocumentVersions
+                      workspaceId={detail.workspace_id}
+                      sourceId={detail.source_id}
+                      activeVersionId={detail.active_version_id}
+                    />
+                  ) : tab === "report" ? (
                     <DocumentReport detail={detail} />
                   ) : (
                     <DocumentChunks model={model} compact={tab === "content"} />

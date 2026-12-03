@@ -75,6 +75,8 @@ class _DatabaseProbe(PersistencePort):
     get_source_detail = _unexpected
     list_active_chunks = _unexpected
     content_ready = _unexpected
+    list_source_versions = _unexpected
+    get_version_original = _unexpected
     get_evidence = _unexpected
     list_chunk_evidence = _unexpected
     asset_referenced = _unexpected

@@ -60,6 +60,14 @@ A whole-document container owns a chunk that spans several parsed occurrences; o
 
 Evidence routes use the requested source/version and never follow the active-version pointer. The same authorized reference continues to resolve after replacement. A mismatched version is a conflict; foreign/missing targets reveal no bytes. The returned asset descriptor contains byte identity and geometry, with no storage path or key. Downloads use an inert attachment, `nosniff`, `no-store`, a verified SHA256 ETag and an optional single bounded byte range.
 
+## Document version history
+
+Live Documents includes a **Versions** tab for the selected source. It lists the current and previous published versions newest first, their creation dates, identities and retained original sizes. **Load older versions** requests the next bounded page. An absent historical original is shown as unavailable; no source bytes are reconstructed from indexed text.
+
+`GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions` accepts `limit` (default 25, maximum 100) and an optional `after_version_id` scoped to that source. The response contains `items` and `next_after_version_id`; only active/superseded versions are listed. `content_sha256` is null for legacy non-SHA256 hashes. Original availability is checked against the configured byte store. The list remains useful without a byte store.
+
+`GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/original` downloads the exact retained root original whose hash matches that version. It reuses integrity checks, workspace authorization and inert attachment/Range handling. Derived crops and model representations are never substituted. The browser uses the shared API client, validates the bounded download and shows recoverable failures. Selecting another source or leaving the view cancels unfinished work. Search results and Preview are unchanged; this extension needs no additional migration.
+
 ## Publication and recovery
 
 The local `AssetStorePort` implementation uses an operator-owned root outside served web assets. Scoped directories are derived by the server; storage references are opaque. It rejects traversal, symlinks, Windows junctions and reparse paths, bounds each asset to 8 MiB and verifies the full hash before serving a range. Equal content in different workspaces remains separately scoped. File fsync and atomic rename persist bytes; Windows does not provide directory fsync through this adapter.

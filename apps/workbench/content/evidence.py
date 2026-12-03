@@ -1,11 +1,24 @@
 """Resolve version-bound metadata and verify bytes behind the existing workspace boundary."""
 
 import asyncio
+from collections.abc import Callable
+from functools import partial
 from hashlib import sha256
+from typing import TypeVar
+
+from pydantic import ValidationError
 
 from apps.workbench.content.asset_store import AssetStorePort
 from apps.workbench.content.content_models import ContentError, ContentScope, DocumentAsset, ResolvedEvidence
-from apps.workbench.persistence.models import PersistencePort, WorkspaceContext
+from apps.workbench.persistence.models import (
+    PersistencePort,
+    SourceVersionPage,
+    SourceVersionRecord,
+    VersionOriginal,
+    WorkspaceContext,
+)
+
+_T = TypeVar("_T")
 
 
 class EvidenceService:
@@ -26,6 +39,78 @@ class EvidenceService:
         if self._assets is None or self._repository is None:
             raise ContentError("ASSET_STORE_UNAVAILABLE")
         return self._repository
+
+    async def _run_asset_work(self, operation: Callable[[], _T]) -> _T:
+        async with self._workers:
+            work = asyncio.create_task(asyncio.to_thread(operation))
+            try:
+                return await asyncio.shield(work)
+            except asyncio.CancelledError:
+                # Preserve filesystem admission until the owned worker has actually stopped.
+                await work
+                raise
+
+    async def list_versions(
+        self, context: WorkspaceContext, *, source_id: str, limit: int = 25, after_version_id: str | None = None
+    ) -> SourceVersionPage:
+        """Keep history available without byte storage and verify each advertised original."""
+        if self._repository is None:
+            raise ContentError("ASSET_STORE_UNAVAILABLE")
+        page = await self._repository.list_source_versions(
+            context, source_id=source_id, limit=limit, after_version_id=after_version_id
+        )
+        if (page.workspace_id, page.source_id) != (context.workspace_id, source_id):
+            raise ContentError("EVIDENCE_NOT_AVAILABLE")
+        if len(page.items) > limit:
+            raise ContentError("CONTENT_CONTRACT_VIOLATION")
+        items = [await self._version_availability(context, source_id=source_id, item=item) for item in page.items]
+        return page.model_copy(update={"items": items})
+
+    async def _version_availability(
+        self, context: WorkspaceContext, *, source_id: str, item: SourceVersionRecord
+    ) -> SourceVersionRecord:
+        asset = item.original_asset
+        available = False
+        if asset is not None and item.content_sha256 is not None and self._assets is not None:
+            try:
+                original = VersionOriginal(
+                    workspace_id=context.workspace_id,
+                    source_id=source_id,
+                    version_id=item.version_id,
+                    content_sha256=item.content_sha256,
+                    asset=asset,
+                )
+                scope = ContentScope(workspace_id=context.workspace_id, source_id=source_id, version_id=item.version_id)
+                observed = await self._run_asset_work(partial(self._assets.stat, scope=scope, asset=original.asset))
+                VersionOriginal(**original.model_dump(exclude={"asset"}), asset=observed)
+                available = observed.model_dump(exclude={"storage_state"}) == asset.model_dump(
+                    exclude={"storage_state"}
+                )
+            except (ContentError, ValidationError):
+                available = False
+        return item.model_copy(update={"original_available": available})
+
+    async def original(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str
+    ) -> tuple[VersionOriginal, bytes]:
+        """Verify the root original selected by the exact version's immutable hash."""
+        repository = self._repository_or_fail()
+        original = await repository.get_version_original(context, source_id=source_id, version_id=version_id)
+        try:
+            original = VersionOriginal.model_validate_json(original.model_dump_json())
+        except ValidationError:
+            raise ContentError("EVIDENCE_INCOMPLETE") from None
+        if (original.workspace_id, original.source_id, original.version_id) != (
+            context.workspace_id,
+            source_id,
+            version_id,
+        ):
+            raise ContentError("EVIDENCE_NOT_AVAILABLE")
+        scope = ContentScope(workspace_id=context.workspace_id, source_id=source_id, version_id=version_id)
+        content = await self._run_asset_work(partial(self._asset_bytes, scope, original.asset))
+        if sha256(content).hexdigest() != original.content_sha256:
+            raise ContentError("ASSET_INTEGRITY_ERROR")
+        return original, content
 
     @staticmethod
     def _validate_scope(record: ResolvedEvidence, scope: ContentScope) -> None:
@@ -69,14 +154,7 @@ class EvidenceService:
     async def _bytes(self, record: ResolvedEvidence, scope: ContentScope) -> bytes:
         self._validate_scope(record, scope)
         if record.asset is not None:
-            async with self._workers:
-                work = asyncio.create_task(asyncio.to_thread(self._asset_bytes, scope, record.asset))
-                try:
-                    content = await asyncio.shield(work)
-                except asyncio.CancelledError:
-                    # Keep the admission slot until the owned filesystem worker has finished.
-                    await work
-                    raise
+            content = await self._run_asset_work(partial(self._asset_bytes, scope, record.asset))
         elif record.representation is not None and record.representation.text is not None:
             content = record.representation.text.encode("utf-8")
         else:

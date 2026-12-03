@@ -574,3 +574,83 @@ async def test_disabled_source_version_guard_removes_content_readiness(
         connection.execute("ALTER TABLE workbench.source_versions DISABLE TRIGGER immutable_evidence_source_version")
     assert not await content_repository.content_ready(_CONTEXT)
     assert not db_migrations.migration_status(disposable_database.admin_dsn).compatible
+
+
+async def test_version_history_pages_and_exact_originals_remain_scoped(
+    content_repository: PostgresPersistence, disposable_database: DisposableDatabase
+) -> None:
+    """Current and previous versions page without exposing staged rows or redirecting original lookups."""
+    old = await _publish(content_repository)
+    source, version, chunks, newer = _records(version_id="version-newer")
+    chunks = [chunk.model_copy(update={"title": "renamed.py"}) for chunk in chunks]
+    await content_repository.publish_source(_CONTEXT, source=source, version=version, chunks=chunks, content=newer)
+    with psycopg.connect(disposable_database.admin_dsn) as connection:
+        connection.execute(
+            "INSERT INTO workbench.source_versions(workspace_id,source_id,version_id,content_hash) "
+            "VALUES('development','source-original','not-published',%s)",
+            ("a" * 64,),
+        )
+    first = await content_repository.list_source_versions(_CONTEXT, source_id=source.source_id, limit=1)
+    assert [(item.version_id, item.status) for item in first.items] == [("version-newer", "active")]
+    assert first.next_after_version_id == "version-newer"
+    second = await content_repository.list_source_versions(
+        _CONTEXT, source_id=source.source_id, limit=1, after_version_id=first.next_after_version_id
+    )
+    assert [(item.version_id, item.status) for item in second.items] == [(old.version_id, "superseded")]
+    assert second.next_after_version_id is None
+    assert "original_asset" not in first.model_dump_json()
+    original = await content_repository.get_version_original(
+        _CONTEXT, source_id=source.source_id, version_id=old.version_id
+    )
+    assert original.asset == old.assets[0] and original.filename == "Exact original"
+    replacement = await content_repository.get_version_original(
+        _CONTEXT, source_id=source.source_id, version_id=newer.version_id
+    )
+    assert replacement.asset == newer.assets[0] and replacement.filename == "renamed.py"
+    with pytest.raises(ContentError, match="EVIDENCE_NOT_AVAILABLE"):
+        await content_repository.get_version_original(_FOREIGN, source_id=source.source_id, version_id=old.version_id)
+    with pytest.raises(ContentError, match="EVIDENCE_NOT_AVAILABLE"):
+        await content_repository.list_source_versions(_FOREIGN, source_id=source.source_id)
+    with pytest.raises(ContentError, match="EVIDENCE_VERSION_MISMATCH"):
+        await content_repository.list_source_versions(
+            _CONTEXT, source_id=source.source_id, after_version_id="foreign-anchor"
+        )
+
+
+async def test_version_pagination_orders_equal_timestamps_and_keeps_missing_original_honest(
+    content_repository: PostgresPersistence, disposable_database: DisposableDatabase
+) -> None:
+    """An immutable ID tie breaker prevents duplicate/missing rows, while old snippets do not become originals."""
+    for version_id in ("version-a", "version-c", "version-b"):
+        source, version, chunks, _ = _records(version_id=version_id)
+        await content_repository.publish_source(_CONTEXT, source=source, version=version, chunks=chunks)
+    with psycopg.connect(disposable_database.admin_dsn) as connection:
+        connection.execute("UPDATE workbench.source_versions SET created_at='2026-12-03T00:00:00Z'")
+    versions: list[str] = []
+    after = None
+    while True:
+        page = await content_repository.list_source_versions(
+            _CONTEXT, source_id="source-original", limit=1, after_version_id=after
+        )
+        versions.extend(item.version_id for item in page.items)
+        assert all(item.original_asset is None and not item.original_available for item in page.items)
+        after = page.next_after_version_id
+        if after is None:
+            break
+    assert versions == ["version-c", "version-b", "version-a"]
+    with pytest.raises(ContentError, match="EVIDENCE_NOT_AVAILABLE"):
+        await content_repository.get_version_original(_CONTEXT, source_id="source-original", version_id="version-b")
+
+
+async def test_derived_asset_is_never_selected_as_a_version_original(content_repository: PostgresPersistence) -> None:
+    """Even a matching hash cannot promote an explicitly derived asset to the uploaded original."""
+    source, version, chunks, content = _records()
+    derived = content.assets[0].model_copy(update={"retention_class": "derived"})
+    content = content.model_copy(update={"assets": (derived,)})
+    await content_repository.publish_source(_CONTEXT, source=source, version=version, chunks=chunks, content=content)
+    page = await content_repository.list_source_versions(_CONTEXT, source_id=source.source_id)
+    assert page.items[0].original_asset is None
+    with pytest.raises(ContentError, match="EVIDENCE_NOT_AVAILABLE"):
+        await content_repository.get_version_original(
+            _CONTEXT, source_id=source.source_id, version_id=version.version_id
+        )

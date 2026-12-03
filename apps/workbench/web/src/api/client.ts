@@ -17,6 +17,7 @@ import type {
   WorkspacePage,
   DocumentPage,
   DocumentDetail,
+  DocumentVersionPage,
   ActiveChunkPageResponse,
   IngestionResponse,
   IngestionJobResponse,
@@ -44,6 +45,7 @@ import {
   validateAgentProfileId,
   decodeDocumentPage,
   decodeDocumentDetail,
+  decodeDocumentVersions,
   decodeActiveChunkPage,
   decodeIngestionResponse,
   decodeIngestionJob,
@@ -69,6 +71,15 @@ type AgentRunDetailOptions = WorkspaceOptions & {
 export type DocumentContextOptions = RequestOptions & DocumentDecodeContext;
 export type DocumentPageOptions = WorkspaceOptions & DocumentDecodeContext;
 export type ChunkPageOptions = DocumentPageOptions;
+export type VersionPageOptions = RequestOptions & {
+  limit?: number;
+  afterVersionId?: string;
+};
+export type OriginalDownload = { blob: Blob; filename: string | null };
+export type OriginalDownloadOptions = RequestOptions & {
+  expectedSha256: string;
+  expectedByteLength: number;
+};
 export type DocumentUploadRequest = {
   file: File;
   idempotencyKey: string;
@@ -89,6 +100,17 @@ type RequestTransport = {
   | { body?: never; form: FormData; upload: true }
 );
 export type WorkbenchApiClient = {
+  listDocumentVersions(
+    workspaceId: string,
+    sourceId: string,
+    options?: VersionPageOptions,
+  ): Promise<DocumentVersionPage>;
+  downloadDocumentOriginal(
+    workspaceId: string,
+    sourceId: string,
+    versionId: string,
+    options: OriginalDownloadOptions,
+  ): Promise<OriginalDownload>;
   listDocuments(
     workspaceId: string,
     options?: DocumentPageOptions,
@@ -258,6 +280,146 @@ function validateUpload(body: DocumentUploadRequest): string {
   return mime || aliases[0];
 }
 
+async function readJsonResponse(
+  response: Response,
+  maximum = 1048576,
+): Promise<unknown> {
+  if (
+    response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  ) {
+    if (response.ok) invalidResponse();
+    throw new WorkbenchApiError(
+      "Backend is unavailable. Check the API service and proxy.",
+      {
+        kind: "transport",
+        code: "INVALID_GATEWAY_RESPONSE",
+        httpStatus: response.status,
+        retryable: true,
+      },
+    );
+  }
+  const body = await response.text();
+  if (body.length > maximum) invalidResponse();
+  let value: unknown;
+  try {
+    value = JSON.parse(body);
+  } catch {
+    return invalidResponse();
+  }
+  if (!response.ok) {
+    const failure = decodeFailure(value, response.status);
+    correlate(response, failure);
+    const messages: Record<string, string> = {
+      PAYLOAD_TOO_LARGE:
+        "The upload exceeds the server's file or request byte limit.",
+      DOCUMENT_PROCESSING_LIMIT_EXCEEDED:
+        "The file was received, but its processing exceeded a chunk count, text or metadata limit.",
+      CORPUS_LIMIT_EXCEEDED:
+        "The workspace has reached its indexed document capacity. This is not the file upload size limit.",
+      MODEL_TOKEN_LIMIT_EXCEEDED:
+        "A prepared passage exceeds the embedding model's token budget. This is not the file byte limit.",
+      EVIDENCE_NOT_AVAILABLE: "This version has no saved original file.",
+      ASSET_STORE_UNAVAILABLE:
+        "Original file storage is unavailable. Retry when the service is restored.",
+      ASSET_INTEGRITY_ERROR:
+        "The saved original could not be verified. Check the server's retained file.",
+      EVIDENCE_VERSION_MISMATCH:
+        "The original belongs to a different version. Refresh version history.",
+    };
+    throw new WorkbenchApiError(
+      messages[failure.error.code] ??
+        "Backend request failed. Check the reported code and retry when available.",
+      {
+        kind: "http",
+        code: failure.error.code,
+        httpStatus: response.status,
+        retryable: failure.error.retryable,
+        requestId: failure.request_id,
+        traceId: failure.trace_id,
+        runId: failure.error.run_id ?? undefined,
+        jobId: failure.error.job_id ?? undefined,
+      },
+    );
+  }
+  return value;
+}
+
+async function readOriginalResponse(
+  response: Response,
+  options: OriginalDownloadOptions,
+): Promise<OriginalDownload> {
+  if (!response.ok) {
+    await readJsonResponse(response);
+    return invalidResponse();
+  }
+  const declaredSize = response.headers.get("Content-Length");
+  if (
+    response.status !== 200 ||
+    response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
+      "application/octet-stream" ||
+    response.headers.get("ETag") !== `"${options.expectedSha256}"` ||
+    (declaredSize !== null &&
+      (!/^[0-9]{1,8}$/.test(declaredSize) ||
+        Number(declaredSize) !== options.expectedByteLength)) ||
+    !response.body
+  )
+    invalidResponse();
+  const reader = response.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > options.expectedByteLength || size > 8388608)
+        invalidResponse();
+      parts.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  if (size !== options.expectedByteLength) invalidResponse();
+  const content = new Uint8Array(size);
+  let offset = 0;
+  for (const part of parts) {
+    content.set(part, offset);
+    offset += part.byteLength;
+  }
+  if (!globalThis.crypto?.subtle)
+    throw new WorkbenchApiError(
+      "This browser cannot verify the original file's integrity.",
+      {
+        kind: "configuration",
+        code: "INTEGRITY_VERIFICATION_UNAVAILABLE",
+      },
+    );
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", content);
+  const hash = Array.from(new Uint8Array(digest), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+  if (hash !== options.expectedSha256) invalidResponse();
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const encodedName = /(?:^|;)\s*filename\*=UTF-8''([^;\r\n]+)/i.exec(
+    disposition,
+  )?.[1];
+  let filename =
+    /(?:^|;)\s*filename="([^"\r\n]+)"/i.exec(disposition)?.[1] ?? null;
+  if (encodedName) {
+    try {
+      filename = decodeURIComponent(encodedName);
+    } catch {
+      invalidResponse();
+    }
+  }
+  return {
+    blob: new Blob([content], { type: "application/octet-stream" }),
+    filename,
+  };
+}
+
 export function createWorkbenchApiClient({
   baseUrl = import.meta.env.VITE_WORKBENCH_API_BASE_URL ?? "/api/v1",
   fetchImpl = globalThis.fetch,
@@ -285,9 +447,9 @@ export function createWorkbenchApiClient({
       code: "INVALID_TIMEOUT",
     });
 
-  async function request<T extends ApiMeta>(
+  async function transportRequest<T>(
     path: string,
-    decode: (value: unknown, httpStatus: number) => T,
+    readResponse: (response: Response) => Promise<T>,
     { signal }: RequestOptions = {},
     transport: RequestTransport = {},
   ): Promise<T> {
@@ -369,68 +531,7 @@ export function createWorkbenchApiClient({
           cache: "no-store",
           redirect: "error",
         });
-        const contentType = response.headers
-          .get("Content-Type")
-          ?.split(";")[0]
-          .trim()
-          .toLowerCase();
-        if (contentType !== "application/json") {
-          if (response.ok) invalidResponse();
-          throw new WorkbenchApiError(
-            "Backend is unavailable. Check the API service and proxy.",
-            {
-              kind: "transport",
-              code: "INVALID_GATEWAY_RESPONSE",
-              httpStatus: response.status,
-              retryable: true,
-            },
-          );
-        }
-        const responseBody = await response.text();
-        if (responseBody.length > (transport.maxResponseChars ?? 1048576))
-          invalidResponse();
-        let value: unknown;
-        try {
-          value = JSON.parse(responseBody);
-        } catch {
-          return invalidResponse();
-        }
-        if (!response.ok) {
-          const failure = decodeFailure(value, response.status);
-          correlate(response, failure);
-          const messages: Record<string, string> = {
-            PAYLOAD_TOO_LARGE:
-              "The upload exceeds the server's file or request byte limit.",
-            DOCUMENT_PROCESSING_LIMIT_EXCEEDED:
-              "The file was received, but its processing exceeded a chunk count, text or metadata limit.",
-            CORPUS_LIMIT_EXCEEDED:
-              "The workspace has reached its indexed document capacity. This is not the file upload size limit.",
-            MODEL_TOKEN_LIMIT_EXCEEDED:
-              "A prepared passage exceeds the embedding model's token budget. This is not the file byte limit.",
-          };
-          throw new WorkbenchApiError(
-            messages[failure.error.code] ??
-              "Backend request failed. Check the reported code and retry when available.",
-            {
-              kind: "http",
-              code: failure.error.code,
-              httpStatus: response.status,
-              retryable: failure.error.retryable,
-              requestId: failure.request_id,
-              traceId: failure.trace_id,
-              runId: failure.error.run_id ?? undefined,
-              jobId: failure.error.job_id ?? undefined,
-            },
-          );
-        }
-        if (
-          response.status !== 200 &&
-          !(transport.upload && response.status === 201)
-        )
-          invalidResponse();
-        const data = decode(value, response.status);
-        correlate(response, data);
-        return data;
+        return await readResponse(response);
       };
       return await Promise.race([operation(), interrupted]);
     } catch (error) {
@@ -452,6 +553,33 @@ export function createWorkbenchApiClient({
     }
   }
 
+  async function request<T extends ApiMeta>(
+    path: string,
+    decode: (value: unknown, httpStatus: number) => T,
+    options: RequestOptions = {},
+    transport: RequestTransport = {},
+  ): Promise<T> {
+    return transportRequest(
+      path,
+      async (response) => {
+        const value = await readJsonResponse(
+          response,
+          transport.maxResponseChars,
+        );
+        if (
+          response.status !== 200 &&
+          !(transport.upload && response.status === 201)
+        )
+          invalidResponse();
+        const data = decode(value, response.status);
+        correlate(response, data);
+        return data;
+      },
+      options,
+      transport,
+    );
+  }
+
   const localFilePath = (
     workspaceId: string,
     sourceId: string,
@@ -464,6 +592,53 @@ export function createWorkbenchApiClient({
   };
 
   return {
+    listDocumentVersions: async (workspaceId, sourceId, options = {}) => {
+      const scope = validateResourceId(workspaceId);
+      const source = validateResourceId(sourceId);
+      const query = pageQuery({ limit: options.limit ?? 25 });
+      if (options.afterVersionId !== undefined)
+        query.set(
+          "after_version_id",
+          validateResourceId(options.afterVersionId),
+        );
+      return request(
+        `/workspaces/${encodeURIComponent(scope)}/sources/${encodeURIComponent(source)}/versions?${query}`,
+        (value) =>
+          decodeDocumentVersions(value, scope, source, options.afterVersionId),
+        options,
+      );
+    },
+    downloadDocumentOriginal: async (
+      workspaceId,
+      sourceId,
+      versionId,
+      options,
+    ) => {
+      const [workspace, source, version] = [
+        workspaceId,
+        sourceId,
+        versionId,
+      ].map((value) => encodeURIComponent(validateResourceId(value)));
+      if (
+        !/^[a-f0-9]{64}$/.test(options.expectedSha256) ||
+        !Number.isSafeInteger(options.expectedByteLength) ||
+        options.expectedByteLength < 1 ||
+        options.expectedByteLength > 8388608
+      )
+        throw new WorkbenchApiError(
+          "The saved original has no verified byte identity.",
+          {
+            kind: "configuration",
+            code: "ORIGINAL_IDENTITY_UNAVAILABLE",
+          },
+        );
+      return transportRequest(
+        `/workspaces/${workspace}/sources/${source}/versions/${version}/original`,
+        (response) => readOriginalResponse(response, options),
+        options,
+        { headers: { Accept: "application/octet-stream" }, timeoutMs: 15000 },
+      );
+    },
     listDocuments: async (workspaceId, options = {}) => {
       const scope = validateResourceId(workspaceId);
       return request(

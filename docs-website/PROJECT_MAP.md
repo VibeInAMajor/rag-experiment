@@ -4,6 +4,8 @@
 **Updated:** 2026-12-03
 
 **Content foundation update (2026-12-03):** `content/` owns immutable elements, representations, scoped assets, parser-to-content mapping and verified evidence resolution. Additive migration `0006` and `postgres_content.py` extend the existing publication transaction; `api/content_http.py` exposes version-bound reads. The feature is disabled without an explicit private asset root. Existing search and v1 original flags remain compatible. See the [storage/retention/recovery contract](docs/architecture/original-evidence.md) and [CONTENT-001 qualification](../tasks/TASK-RAG-CONTENT-001-structured-elements-representations-and-original-evidence.md).
+
+**Version-history UI (2026-12-03):** Live Documents' `DocumentVersions.tsx` adds current/previous history and exact original downloads through the shared validated API client. The existing content service/PostgreSQL adapter own source-scoped keyset history and exact-version root-original lookup; no further migration is needed. Legacy missing originals remain unavailable. See the [version-history contract](docs/architecture/original-evidence.md#document-version-history).
 **Status:** Repository-verified navigation document; not a runtime architecture specification.  
 **Evidence:** GitHub recursive tree `5e7086364f62d4f15b7370e55767a8f84ed4dc14` (12,946 files; complete tree), plus relevant source and README files, inspected on 2026-11-20.
 

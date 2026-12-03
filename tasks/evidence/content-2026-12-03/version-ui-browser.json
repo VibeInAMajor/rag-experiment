@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "source_id": "665c6c51e7704db5ad71675fa0a31efb",
+  "downloads": [
+    {
+      "version_id": "851d20670141408991ff2a0a2a04670e",
+      "suggested_filename": "ENGINEERING.md",
+      "path": "output/playwright/document-version-851d20670141408991ff2a0a2a04670e.md",
+      "expected_sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1",
+      "actual_sha256": "4600973ca1299d1f6d1a91a1f9fbafd51cd0f910f2144408ddd4770bb50c01b1"
+    },
+    {
+      "version_id": "07eca6466dca4cddb48716bc923f440a",
+      "suggested_filename": "ENGINEERING.md",
+      "path": "output/playwright/document-version-07eca6466dca4cddb48716bc923f440a.md",
+      "expected_sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988",
+      "actual_sha256": "353c22e077de67bbf8d35fc104bbdf2cebd0adf126e68d3ade96511c45b93988"
+    }
+  ],
+  "legacy_original_unavailable": true,
+  "registry_unchanged": true,
+  "viewports": [
+    1440,
+    390
+  ],
+  "page_errors": []
+}

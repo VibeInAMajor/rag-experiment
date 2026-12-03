@@ -333,6 +333,34 @@
   gap: 0;
   padding: 0 16px;
   border-bottom: 1px solid var(--border-hairline);
+  overflow-x: auto;
+}
+
+.document-versions-toolbar,
+.document-version-heading,
+.document-version-download,
+.document-version-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.document-version-heading {
+  margin-bottom: 10px;
+}
+.document-version-identity {
+  justify-content: flex-start;
+}
+.document-version-identity code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.document-version-download {
+  margin-top: 10px;
+}
+.document-versions-more {
+  margin-top: 16px;
 }
 .detail-tabs button {
   border: 0;

@@ -77,6 +77,7 @@ def _evidence_content_path(scope: Scope) -> bool:
     return (
         re.fullmatch(r"/api/v1/workspaces/[^/]+/sources/[^/]+/versions/[^/]+/evidence/[^/]+/content", scope["path"])
         is not None
+        or re.fullmatch(r"/api/v1/workspaces/[^/]+/sources/[^/]+/versions/[^/]+/original", scope["path"]) is not None
     )
 
 
@@ -105,6 +106,7 @@ def _list_path(scope: Scope) -> bool:
         scope["path"] == "/api/v1/workspaces"
         or re.fullmatch(r"/api/v1/workspaces/[^/]+/documents", scope["path"]) is not None
         or re.fullmatch(r"/api/v1/workspaces/[^/]+/documents/[^/]+/chunks", scope["path"]) is not None
+        or re.fullmatch(r"/api/v1/workspaces/[^/]+/sources/[^/]+/versions", scope["path"]) is not None
     )
 
 
@@ -379,7 +381,9 @@ class RequestBoundary:
         if scope["method"] != "GET" or len(scope["query_string"]) > 2048:
             return False
         allowed = {"limit", "cursor"}
-        if scope["path"] == "/api/v1/agents/runs":
+        if re.fullmatch(r"/api/v1/workspaces/[^/]+/sources/[^/]+/versions", scope["path"]):
+            allowed = {"limit", "after_version_id"}
+        elif scope["path"] == "/api/v1/agents/runs":
             allowed.update(("agent_id", "status", "model"))
         elif re.fullmatch(r"/api/v1/agents/runs/[^/]+", scope["path"]):
             allowed.add("direction")

@@ -162,6 +162,7 @@ apps/workbench/web/dist/
 apps/workbench/web/coverage/
 apps/workbench/web/*.tsbuildinfo
 output/playwright/
+apps/workbench/web/output/playwright/
 .playwright-cli/
 models
 saved_models
@@ -432,3 +433,6 @@ tasks/evidence/content-2026-12-03/*
 !tasks/evidence/content-2026-12-03/live-proof-before-final-review.json
 !tasks/evidence/content-2026-12-03/local-rollout.json
 !tasks/evidence/content-2026-12-03/local-rollout.md
+!tasks/evidence/content-2026-12-03/version-ui.md
+!tasks/evidence/content-2026-12-03/version-ui-browser.json
+!tasks/evidence/content-2026-12-03/version-ui-panel.png

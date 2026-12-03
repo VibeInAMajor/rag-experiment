@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
+from datetime import UTC
 from typing import TYPE_CHECKING, Any
 
 from psycopg import AsyncConnection
@@ -20,7 +22,14 @@ from apps.workbench.content.content_models import (
     PreparedContent,
     ResolvedEvidence,
 )
-from apps.workbench.persistence.models import Chunk, SourceVersion, WorkspaceContext
+from apps.workbench.persistence.models import (
+    Chunk,
+    SourceVersion,
+    SourceVersionPage,
+    SourceVersionRecord,
+    VersionOriginal,
+    WorkspaceContext,
+)
 
 if TYPE_CHECKING:
     from apps.workbench.postgres.postgres import PostgresPersistence
@@ -44,6 +53,123 @@ _RESOLVED_FROM = (
     "LEFT JOIN workbench.document_assets a ON (a.workspace_id,a.source_id,a.version_id,a.asset_id)="
     "(e.workspace_id,e.source_id,e.version_id,COALESCE(e.asset_id,r.asset_id)) "
 )
+_ORIGINAL_JOIN = (
+    "LEFT JOIN LATERAL(SELECT a.record FROM workbench.document_assets a WHERE "
+    "(a.workspace_id,a.source_id,a.version_id)=(v.workspace_id,v.source_id,v.version_id) "
+    "AND a.derivation_parent_asset_id IS NULL AND a.content_sha256=v.content_hash "
+    "AND a.record->>'retention_class'='original' AND a.record->>'storage_state'<>'orphaned' "
+    'ORDER BY a.created_at,a.asset_id COLLATE "C" LIMIT 1) original ON true '
+)
+_ABSENT_ORIGINAL_JOIN = "LEFT JOIN LATERAL(SELECT NULL::jsonb AS record) original ON true "
+_SHA256 = re.compile(r"[a-f0-9]{64}")
+
+
+def _version_record(row: dict[str, Any]) -> SourceVersionRecord:
+    asset = None
+    if row["original_asset"] is not None:
+        try:
+            asset = DocumentAsset.model_validate_json(json.dumps(row["original_asset"]))
+        except ValidationError:
+            # History remains inspectable when an original's metadata cannot qualify.
+            asset = None
+    digest = row["content_hash"]
+    return SourceVersionRecord(
+        version_id=row["version_id"],
+        status=row["status"],
+        created_at=row["created_at"].astimezone(UTC).isoformat(),
+        content_sha256=digest if _SHA256.fullmatch(digest) is not None else None,
+        original_byte_length=asset.byte_length if asset is not None else None,
+        original_asset=asset,
+    )
+
+
+async def list_source_versions(
+    repository: PostgresPersistence,
+    context: WorkspaceContext,
+    *,
+    source_id: str,
+    limit: int = 25,
+    after_version_id: str | None = None,
+) -> SourceVersionPage:
+    """Read published history without requiring a byte store or inventing historical originals."""
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ContentError("CONTENT_CONTRACT_VIOLATION")
+    async with repository._transaction(context, operation="list_source_versions", repeatable_read=True) as connection:
+        revision = await repository._verify_schema(connection)
+        source = await (
+            await connection.execute(
+                "SELECT 1 FROM workbench.sources WHERE workspace_id=%s AND source_id=%s",
+                (context.workspace_id, source_id),
+            )
+        ).fetchone()
+        if source is None:
+            raise ContentError("EVIDENCE_NOT_AVAILABLE")
+        anchor = None
+        if after_version_id is not None:
+            anchor = await (
+                await connection.execute(
+                    "SELECT created_at,version_id FROM workbench.source_versions WHERE workspace_id=%s "
+                    "AND source_id=%s AND version_id=%s AND status IN ('active','superseded')",
+                    (context.workspace_id, source_id, after_version_id),
+                )
+            ).fetchone()
+            if anchor is None:
+                raise ContentError("EVIDENCE_VERSION_MISMATCH")
+        original_join = _ORIGINAL_JOIN if revision >= "0006" else _ABSENT_ORIGINAL_JOIN
+        query = (
+            "SELECT v.version_id,v.status,v.created_at,v.content_hash,original.record AS original_asset "
+            f"FROM workbench.source_versions v {original_join} WHERE v.workspace_id=%s AND v.source_id=%s "
+            "AND v.status IN ('active','superseded') "
+        )
+        parameters: list[Any] = [context.workspace_id, source_id]
+        if anchor is not None:
+            query += 'AND (v.created_at,v.version_id COLLATE "C")<(%s,%s COLLATE "C") '
+            parameters.extend((anchor["created_at"], anchor["version_id"]))
+        query += 'ORDER BY v.created_at DESC,v.version_id COLLATE "C" DESC LIMIT %s'
+        parameters.append(limit + 1)
+        rows = await (await connection.execute(query, parameters)).fetchall()
+        items = [_version_record(row) for row in rows[:limit]]
+        return SourceVersionPage(
+            workspace_id=context.workspace_id,
+            source_id=source_id,
+            items=items,
+            next_after_version_id=items[-1].version_id if len(rows) > limit else None,
+        )
+
+
+async def get_version_original(
+    repository: PostgresPersistence, context: WorkspaceContext, *, source_id: str, version_id: str
+) -> VersionOriginal:
+    """Select a root original by the immutable version hash, never a caption, crop or active pointer."""
+    async with repository._transaction(context, operation="get_version_original", repeatable_read=True) as connection:
+        revision = await repository._verify_schema(connection)
+        if revision < "0006":
+            raise ContentError("EVIDENCE_NOT_AVAILABLE")
+        row = await (
+            await connection.execute(
+                "SELECT v.content_hash,original.record AS original_asset,"
+                "(SELECT c.title FROM workbench.chunks c WHERE "
+                "(c.workspace_id,c.source_id,c.version_id)=(v.workspace_id,v.source_id,v.version_id) "
+                'ORDER BY c.chunk_id COLLATE "C" LIMIT 1) AS original_filename '
+                f"FROM workbench.source_versions v {_ORIGINAL_JOIN} "
+                "WHERE v.workspace_id=%s AND v.source_id=%s AND v.version_id=%s "
+                "AND v.status IN ('active','superseded')",
+                (context.workspace_id, source_id, version_id),
+            )
+        ).fetchone()
+        if row is None or row["original_asset"] is None:
+            raise ContentError("EVIDENCE_NOT_AVAILABLE")
+        try:
+            return VersionOriginal(
+                workspace_id=context.workspace_id,
+                source_id=source_id,
+                version_id=version_id,
+                content_sha256=row["content_hash"],
+                filename=row["original_filename"],
+                asset=DocumentAsset.model_validate_json(json.dumps(row["original_asset"])),
+            )
+        except ValidationError:
+            raise ContentError("EVIDENCE_INCOMPLETE") from None
 
 
 async def content_ready(repository: PostgresPersistence, context: WorkspaceContext) -> bool:

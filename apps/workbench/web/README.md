@@ -135,6 +135,8 @@ Successful replacement reports the actual outcome/replay flag, source/version/jo
 
 Navigating away interrupts pending document reads and single-file replacement requests locally, retaining the same-workspace replacement intent for recovery; the file/folder queue continues. Closing Upload alone leaves either flow running; use the explicit local Stop control to interrupt it. Mode/workspace changes stop and clear the queue, private files and passages; a browser refresh clears all session intent and keys. Persisted sources and durable jobs remain in PostgreSQL. Original bytes cannot be downloaded through these routes. A registered version-specific filename link only reveals a local original on the API host, as described in [Local source names](#local-source-names).
 
+The selected Live document's **Versions** tab lists current and previous published versions with creation dates, IDs and retained-original sizes. **Download original** requests that exact version, checks the bounded binary response and SHA256, and saves the version's filename. Missing historical originals remain explicitly unavailable. **Load older versions** pages through retained history; switching source, workspace or mode cancels unfinished requests. This uses the separate version-history/original routes documented in the [evidence contract](../../../docs-website/docs/architecture/original-evidence.md#document-version-history), not the local filename reveal link. Preview remains unchanged.
+
 For rollback, disable the Live Documents entry and retain explicit Preview mode, PostgreSQL source/version/chunk/job rows, local registrations and the named database volume. No database downgrade, reseed or volume deletion is required.
 
 ### Authoritative validation

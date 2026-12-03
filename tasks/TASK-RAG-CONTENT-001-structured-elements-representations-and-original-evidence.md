@@ -167,6 +167,12 @@ New schema revision only; existing source/version/chunk identities and postgres-
 
 ## O. Mandatory Completion Checklist
 
+### Authorized UI follow-up — 2026-12-03
+
+The user requested a document-version list and downloads for the current and previous original. This additive follow-up leaves the completed foundation qualification above intact. The existing Live Documents details gain a Versions tab; Preview remains unchanged. A source-scoped history route returns active/superseded versions newest first, with bounded keyset pagination and honest nullable SHA256 for legacy records whose stored hash is not SHA256. The UI presents unavailable originals without inventing bytes. A version-original route resolves only a root original asset whose hash matches that exact version, reuses the byte-store integrity checks and inert attachment response, and never follows the active pointer. No schema migration, ranking change or backfill is introduced. Verification covers legacy absence, scoped pagination, exact current/previous downloads, UI request cancellation and real browser interaction against the existing local source.
+
+**Follow-up COMPLETE:** [UI qualification](evidence/content-2026-12-03/version-ui.md) records 66 relevant backend tests, all 463 frontend tests, Ruff/mypy/format/build and actual browser downloads of current/previous ENGINEERING.md with independently matching SHA256. The local API/UI were updated through their existing launcher; no corpus mutation was required for verification.
+
 - [x] Reinspect current repository and active PDF work before implementation; update C/I if materially changed.
 - [x] Reuse current parser, upload jobs, active-version publication, Chunk and WorkspaceContext paths.
 - [x] Confirm asset, representation, evidence and error contracts with downstream task owners.

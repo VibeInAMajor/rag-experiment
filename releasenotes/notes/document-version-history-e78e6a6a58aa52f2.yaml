@@ -1,0 +1,8 @@
+---
+features:
+  - |
+    Live Documents now includes a Versions tab listing current and previous
+    document versions. Download the retained original for each version, with
+    integrity checks and clear feedback when an older original is unavailable.
+    Version history uses bounded pagination and does not change search results
+    or reconstruct missing originals. No new database migration is required.

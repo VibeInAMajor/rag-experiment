@@ -31,6 +31,9 @@ async def test_populated_ingestion_schema_upgrades_without_original_fabrication(
         await seed_development(repository)
         before = await repository.corpus_snapshot(context)
         assert not await repository.content_ready(context)
+        history = await repository.list_source_versions(context, source_id=before.documents[0].source_id)
+        assert len(history.items) == 1
+        assert history.items[0].original_asset is None and not history.items[0].original_available
     finally:
         await repository.close()
     checksums = {revision: db_migrations.migration_checksum(revision=revision) for revision in ("0001", "0002")}

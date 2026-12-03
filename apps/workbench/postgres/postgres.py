@@ -44,9 +44,11 @@ from apps.workbench.persistence.models import (
     Source,
     SourceDetail,
     SourceVersion,
+    SourceVersionPage,
     UploadReservation,
     VectorHit,
     VectorSearchSnapshot,
+    VersionOriginal,
     Workspace,
     WorkspaceContext,
     WorkspaceNotFound,
@@ -687,6 +689,24 @@ class PostgresPersistence(PostgresEmbeddingMixin):
             from apps.workbench.postgres.postgres_indexes import commit_source_generation
 
             await commit_source_generation(connection, context, source_id=source.source_id)
+
+    async def list_source_versions(
+        self, context: WorkspaceContext, *, source_id: str, limit: int = 25, after_version_id: str | None = None
+    ) -> SourceVersionPage:
+        """Read a bounded newest-first history, including versions without retained original bytes."""
+        from apps.workbench.postgres.postgres_content import list_source_versions
+
+        return await list_source_versions(
+            self, context, source_id=source_id, limit=limit, after_version_id=after_version_id
+        )
+
+    async def get_version_original(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str
+    ) -> VersionOriginal:
+        """Read only a root original matching the exact immutable source-version hash."""
+        from apps.workbench.postgres.postgres_content import get_version_original
+
+        return await get_version_original(self, context, source_id=source_id, version_id=version_id)
 
     async def content_ready(self, context: WorkspaceContext) -> bool:
         """Qualify metadata isolation and immutability independently from blob availability."""

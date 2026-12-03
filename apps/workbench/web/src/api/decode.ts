@@ -33,6 +33,7 @@ import {
   type DocumentItem,
   type DocumentPage,
   type DocumentDetail,
+  type DocumentVersionPage,
   type ActiveChunkPageResponse,
   type IngestionResponse,
   type IngestionJobResponse,
@@ -475,6 +476,9 @@ export function decodeCapabilities(value: unknown): BackendCapabilities {
       ...(features.agent_operations === undefined
         ? {}
         : { agent_operations: boolean(features.agent_operations) }),
+      ...(features.original_evidence === undefined
+        ? {}
+        : { original_evidence: literal(features.original_evidence, true) }),
     },
     pdf_ingestion: decodePdfCapabilities(item.pdf_ingestion),
     dependencies: {
@@ -1578,6 +1582,61 @@ export function decodeDocumentPage(
     items,
     next_cursor:
       item.next_cursor === null ? null : validateCursor(item.next_cursor),
+  };
+}
+
+export function decodeDocumentVersions(
+  value: unknown,
+  workspaceId: string,
+  sourceId: string,
+  afterVersionId?: string,
+): DocumentVersionPage {
+  const item = object(value);
+  if (item.workspace_id !== workspaceId || item.source_id !== sourceId)
+    invalidResponse();
+  const items = array(item.items, 100).map((value) => {
+    const entry = object(value);
+    const hash = entry.content_sha256;
+    if (
+      hash !== null &&
+      (typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash))
+    )
+      invalidResponse();
+    const available = boolean(entry.original_available);
+    const size =
+      entry.original_byte_length == null
+        ? null
+        : boundedPositiveInteger(entry.original_byte_length, 8388608);
+    if (available && (hash === null || size === null)) invalidResponse();
+    return {
+      version_id: identifier(entry.version_id),
+      status: choice(entry.status, ["active", "superseded"] as const),
+      created_at: timestamp(entry.created_at),
+      content_sha256: hash,
+      original_available: available,
+      original_byte_length: size,
+    };
+  });
+  const next = nullableId(item.next_after_version_id);
+  if (
+    new Set(items.map((entry) => entry.version_id)).size !== items.length ||
+    items.some((entry) => entry.version_id === afterVersionId) ||
+    items.filter((entry) => entry.status === "active").length > 1 ||
+    items.some(
+      (entry, index) =>
+        index > 0 &&
+        Date.parse(entry.created_at) > Date.parse(items[index - 1].created_at),
+    ) ||
+    (next !== null &&
+      (next !== items.at(-1)?.version_id || next === afterVersionId))
+  )
+    invalidResponse();
+  return {
+    ...meta(item),
+    workspace_id: identifier(item.workspace_id),
+    source_id: identifier(item.source_id),
+    items,
+    next_after_version_id: next,
   };
 }
 

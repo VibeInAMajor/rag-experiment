@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, Protocol
 
 from pydantic import ConfigDict, Field, JsonValue, field_validator, model_validator
 
+from apps.workbench.content.content_models import DocumentAsset
 from apps.workbench.contracts.schemas import ContractModel, Identifier, UploadLocation
 
 if TYPE_CHECKING:
@@ -335,7 +336,66 @@ class ActiveChunkPage(ContractModel):
     next_after: Identifier | None = None
 
 
+class SourceVersionRecord(ContractModel):
+    """Published version metadata; byte availability is verified by the content service."""
+
+    version_id: Identifier
+    status: Literal["active", "superseded"]
+    created_at: str
+    content_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    original_available: bool = False
+    original_byte_length: int | None = Field(default=None, ge=1, le=8_388_608)
+    original_asset: DocumentAsset | None = Field(default=None, exclude=True)
+
+
+class SourceVersionPage(ContractModel):
+    """Newest-first immutable keyset page; staged and failed versions are excluded."""
+
+    workspace_id: Identifier
+    source_id: Identifier
+    items: list[SourceVersionRecord] = Field(max_length=100)
+    next_after_version_id: Identifier | None = None
+
+
+class VersionOriginal(ContractModel):
+    """Only a retained root original matching the exact source-version SHA256."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    workspace_id: Identifier
+    source_id: Identifier
+    version_id: Identifier
+    content_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    filename: str | None = Field(default=None, max_length=500)
+    asset: DocumentAsset
+
+    @model_validator(mode="after")
+    def _exact_original(self) -> VersionOriginal:
+        if (
+            (self.asset.workspace_id, self.asset.source_id, self.asset.version_id)
+            != (self.workspace_id, self.source_id, self.version_id)
+            or self.asset.retention_class != "original"
+            or self.asset.derivation_parent_asset_id is not None
+            or self.asset.bbox is not None
+            or self.asset.content_sha256 != self.content_sha256
+            or self.asset.storage_state == "orphaned"
+        ):
+            raise ValueError("The asset is not the exact source-version original")
+        return self
+
+
 class PersistencePort(Protocol):
+    async def list_source_versions(
+        self, context: WorkspaceContext, *, source_id: str, limit: int = 25, after_version_id: str | None = None
+    ) -> SourceVersionPage:
+        """List one source's published history with an exact scoped keyset anchor."""
+        ...
+
+    async def get_version_original(
+        self, context: WorkspaceContext, *, source_id: str, version_id: str
+    ) -> VersionOriginal:
+        """Read the retained original root asset for the exact requested version."""
+        ...
+
     async def content_ready(self, context: WorkspaceContext) -> bool:
         """Qualify the additive immutable content metadata schema without changing it."""
         ...

@@ -73,6 +73,7 @@ export type BackendCapabilities = ApiMeta & {
     document_details: boolean;
     jobs: boolean;
     agent_operations?: boolean;
+    original_evidence?: boolean;
   };
   pdf_ingestion: PdfIngestionCapabilities;
   dependencies: {
@@ -471,6 +472,22 @@ export type DocumentItem = {
         status: "ready" | "processing" | "error";
       }[]
     | null;
+};
+
+export type DocumentVersion = {
+  version_id: string;
+  status: "active" | "superseded";
+  created_at: string;
+  content_sha256: string | null;
+  original_available: boolean;
+  original_byte_length: number | null;
+};
+
+export type DocumentVersionPage = ApiMeta & {
+  workspace_id: string;
+  source_id: string;
+  items: DocumentVersion[];
+  next_after_version_id: string | null;
 };
 
 export type DocumentPage = ApiMeta & {

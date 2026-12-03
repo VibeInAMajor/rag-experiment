@@ -354,6 +354,10 @@ These are example IDs/paths; registration creates no source and performs no inge
 
 The metadata GET returns only `name`, `can_reveal`, optional safe `reason` and correlation. A reveal POST accepts only JSON `{}`, requires an explicit allowed Origin and rechecks current scope/version, allowed-root containment, regular-file identity and byte SHA before native dispatch. Originals are limited to 512 MiB with a five-second verification deadline. UNC/device/ADS/reparse paths and network drives are refused. The browser never submits/receives the local path. See the [local originals guide](../../../docs-website/docs/architecture/local-source-reveal.md) for exact errors, deployment limits and verification.
 
+## Published version history and originals
+
+Live Documents also uses `GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions` (newest first; `limit` defaults to 25, maximum 100; optional `after_version_id`) and `GET /api/v1/workspaces/{workspace_id}/sources/{source_id}/versions/{version_id}/original`. History includes active and superseded versions with verified original availability; it does not fabricate bytes for legacy rows. Original downloads preserve the exact version's filename and hash, use the existing scoped private store/inert attachment/Range policy and never redirect to the active version. Missing byte storage does not hide version metadata. These additive routes require no new migration beyond the existing content foundation. See the [canonical version-history contract](../../../docs-website/docs/architecture/original-evidence.md#document-version-history).
+
 ## Python source ingestion
 
 The existing multipart `POST /api/v1/workspaces/{workspace_id}/documents` also accepts strict UTF-8 `.py` with `text/x-python`, `application/x-python-code`, `text/plain`, or an omitted MIME. Contradictory MIME, unsupported languages and invalid source refuse explicitly. A `.txt` containing code remains prose. The same job, idempotency key, workspace/RLS and atomic publication rules apply; no migration, provider or new upload endpoint is introduced.
